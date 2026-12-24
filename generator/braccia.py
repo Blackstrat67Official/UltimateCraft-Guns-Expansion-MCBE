@@ -6,7 +6,9 @@ BASE_POS=np.array([-13.5,-10,12.]); BASE_ROT=np.array([-95,45,115.])
 inv=np.linalg.inv
 def nrm(v): v=np.array(v,float); return v/np.linalg.norm(v)
 def arma_modello(id):
-    m=ARMI[id](); m.cubi=[q for q in m.cubi if not q.bone.startswith('mano')]; return m
+    m=ARMI[id](); m.cubi=[q for q in m.cubi if not q.bone.startswith('mano')]; smussa(m)
+    if id in ARMI_FUOCO: m.info['marchi']=marchi_di(id); m.info['marchi_corti']=corti_di(id)
+    return m
 def sR(M): s=np.linalg.norm(M[:3,:3],axis=0); return M[:3,:3]/s,s,M[:3,3]
 def braccio(h,d,lato,sc=None,rollio=0):
     """trasformazione camera del braccio: h=mano, d=direzione spalla->mano, lato=+1 destro"""
@@ -81,6 +83,10 @@ def canale(c,v,tp=None,fatt=''):
         if tp is not None and abs(tp[i])>.01: e.append(f"{n2(tp[i])} * (1.0 - {FPV})")
         o.append(' + '.join(e) if e else 0.0)
     return o
+IMP=np.array([0,-2.6,-1.2]) # impugnatura rispetto al perno del polso, in terza persona
+def fermo(g):
+    """spostamento che tiene l'impugnatura nella mano mentre il polso ruota di g gradi"""
+    return IMP-euler(-g,0,0)@IMP
 def anim_delta(S,L,loop,tp=None,fatt=''):
     B={}
     for b in S[0][1]:
@@ -89,6 +95,7 @@ def anim_delta(S,L,loop,tp=None,fatt=''):
             k={}
             for x in S:
                 t=x[0]; T=liscia(tp[b],t/L) if tp and c=='rot' and b in tp else None
+                if tp and c=='pos' and b=='rightitem' and b in tp: T=fermo(liscia(tp[b],t/L)[0])
                 k[f"{t:.3f}" if t else "0.0"]=canale(c,x[1][b][c],T,fatt)
             if any(any(q!=0.0 for q in v) for v in k.values()): ch[n]=k
         if ch: B[b]=ch

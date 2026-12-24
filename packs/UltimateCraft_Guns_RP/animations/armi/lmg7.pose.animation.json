@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.lmg7.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      70.478,
+      56.8041,
+      -63.6142
+     ],
+     "position": [
+      -5.3805,
+      3.3827,
+      -8.172
+     ],
+     "scale": [
+      0.84,
+      0.84,
+      0.84
+     ]
+    }
+   }
+  },
+  "animation.arsenale.lmg7.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.6,
+      -2.86
+     ],
+     "scale": [
+      0.96,
+      0.96,
+      0.96
+     ]
+    }
+   }
+  }
+ }
+}

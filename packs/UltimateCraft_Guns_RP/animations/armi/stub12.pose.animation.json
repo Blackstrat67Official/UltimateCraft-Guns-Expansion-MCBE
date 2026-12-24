@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.stub12.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      70.405,
+      58.0474,
+      -62.38
+     ],
+     "position": [
+      -5.9769,
+      3.2463,
+      -9.2368
+     ],
+     "scale": [
+      0.86,
+      0.86,
+      0.86
+     ]
+    }
+   }
+  },
+  "animation.arsenale.stub12.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.6,
+      -2.5
+     ],
+     "scale": [
+      0.86,
+      0.86,
+      0.86
+     ]
+    }
+   }
+  }
+ }
+}

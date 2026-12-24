@@ -1,0 +1,22 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:muni_cell",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_muni_cell"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.muni_cell.name"
+   },
+   "minecraft:max_stack_size": 64
+  }
+ }
+}

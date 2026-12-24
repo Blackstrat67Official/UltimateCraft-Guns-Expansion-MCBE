@@ -639,6 +639,116 @@
     }
    ]
   },
+  "arsenale.sparo_stub12": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_stub12_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_stub12_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_stub12_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_p9b": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_p9b_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_p9b_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_p9b_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_c9": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_c9_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_c9_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_c9_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_hr50": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_hr50_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_hr50_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_hr50_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_lmg7": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_lmg7_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_lmg7_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_lmg7_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
   "arsenale.sparo_tempesta": {
    "category": "player",
    "min_distance": 10.0,
@@ -1855,6 +1965,103 @@
    "sounds": [
     {
      "name": "sounds/arsenale/spruzzo_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_ft2": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_ft2_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_ft2_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_ft2_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_xb4": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_xb4_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_xb4_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_xb4_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_rg1": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_rg1_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_rg1_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.rail_carica": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/rail_carica",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.rail_pronto": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/rail_pronto",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.balestra_tendi": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/balestra_tendi_1",
      "volume": 1.0,
      "load_on_low_memory": true
     }

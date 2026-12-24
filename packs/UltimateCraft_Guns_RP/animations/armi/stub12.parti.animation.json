@@ -1,0 +1,110 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.stub12.riposo": {
+   "loop": true,
+   "bones": {
+    "fiamma": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "animation.arsenale.stub12.sparo": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.237,
+   "bones": {
+    "fiamma": {
+     "scale": {
+      "0.0": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "0.05": [
+       0.75,
+       0.75,
+       0.75
+      ],
+      "0.055": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.05": [
+       0.0,
+       0.0,
+       40.0
+      ]
+     }
+    },
+    "grilletto": {
+     "rotation": {
+      "0.0": [
+       14.0,
+       0.0,
+       0.0
+      ],
+      "0.19": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "animation.arsenale.stub12.ricarica": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.8,
+   "bones": {
+    "canne": {
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.216": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.45": [
+       34.0,
+       0.0,
+       0.0
+      ],
+      "1.296": [
+       34.0,
+       0.0,
+       0.0
+      ],
+      "1.512": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "fiamma": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

@@ -366,6 +366,54 @@
     }
    },
    {
+    "a049@hud.ars_arma": {
+     "$id": "ars:049",
+     "$tex": "textures/ui/arsenale/049"
+    }
+   },
+   {
+    "a050@hud.ars_arma": {
+     "$id": "ars:050",
+     "$tex": "textures/ui/arsenale/050"
+    }
+   },
+   {
+    "a051@hud.ars_arma": {
+     "$id": "ars:051",
+     "$tex": "textures/ui/arsenale/051"
+    }
+   },
+   {
+    "a052@hud.ars_arma": {
+     "$id": "ars:052",
+     "$tex": "textures/ui/arsenale/052"
+    }
+   },
+   {
+    "a053@hud.ars_arma": {
+     "$id": "ars:053",
+     "$tex": "textures/ui/arsenale/053"
+    }
+   },
+   {
+    "a054@hud.ars_arma": {
+     "$id": "ars:054",
+     "$tex": "textures/ui/arsenale/054"
+    }
+   },
+   {
+    "a055@hud.ars_arma": {
+     "$id": "ars:055",
+     "$tex": "textures/ui/arsenale/055"
+    }
+   },
+   {
+    "a056@hud.ars_arma": {
+     "$id": "ars:056",
+     "$tex": "textures/ui/arsenale/056"
+    }
+   },
+   {
     "a101@hud.ars_arma": {
      "$id": "ars:101",
      "$tex": "textures/ui/arsenale/101"
@@ -654,45 +702,1101 @@
     }
    },
    {
-    "a049@hud.ars_arma": {
-     "$id": "ars:049",
-     "$tex": "textures/ui/arsenale/049"
+    "a149@hud.ars_arma": {
+     "$id": "ars:149",
+     "$tex": "textures/ui/arsenale/149"
     }
    },
    {
-    "a050@hud.ars_arma": {
-     "$id": "ars:050",
-     "$tex": "textures/ui/arsenale/050"
+    "a150@hud.ars_arma": {
+     "$id": "ars:150",
+     "$tex": "textures/ui/arsenale/150"
     }
    },
    {
-    "a051@hud.ars_arma": {
-     "$id": "ars:051",
-     "$tex": "textures/ui/arsenale/051"
+    "a151@hud.ars_arma": {
+     "$id": "ars:151",
+     "$tex": "textures/ui/arsenale/151"
     }
    },
    {
-    "a052@hud.ars_arma": {
-     "$id": "ars:052",
-     "$tex": "textures/ui/arsenale/052"
+    "a152@hud.ars_arma": {
+     "$id": "ars:152",
+     "$tex": "textures/ui/arsenale/152"
     }
    },
    {
-    "a053@hud.ars_arma": {
-     "$id": "ars:053",
-     "$tex": "textures/ui/arsenale/053"
+    "a153@hud.ars_arma": {
+     "$id": "ars:153",
+     "$tex": "textures/ui/arsenale/153"
     }
    },
    {
-    "a054@hud.ars_arma": {
-     "$id": "ars:054",
-     "$tex": "textures/ui/arsenale/054"
+    "a154@hud.ars_arma": {
+     "$id": "ars:154",
+     "$tex": "textures/ui/arsenale/154"
     }
    },
    {
-    "a055@hud.ars_arma": {
-     "$id": "ars:055",
-     "$tex": "textures/ui/arsenale/055"
+    "a155@hud.ars_arma": {
+     "$id": "ars:155",
+     "$tex": "textures/ui/arsenale/155"
+    }
+   },
+   {
+    "a156@hud.ars_arma": {
+     "$id": "ars:156",
+     "$tex": "textures/ui/arsenale/156"
+    }
+   },
+   {
+    "a201@hud.ars_arma": {
+     "$id": "ars:201",
+     "$tex": "textures/ui/arsenale/201"
+    }
+   },
+   {
+    "a202@hud.ars_arma": {
+     "$id": "ars:202",
+     "$tex": "textures/ui/arsenale/202"
+    }
+   },
+   {
+    "a203@hud.ars_arma": {
+     "$id": "ars:203",
+     "$tex": "textures/ui/arsenale/203"
+    }
+   },
+   {
+    "a204@hud.ars_arma": {
+     "$id": "ars:204",
+     "$tex": "textures/ui/arsenale/204"
+    }
+   },
+   {
+    "a205@hud.ars_arma": {
+     "$id": "ars:205",
+     "$tex": "textures/ui/arsenale/205"
+    }
+   },
+   {
+    "a206@hud.ars_arma": {
+     "$id": "ars:206",
+     "$tex": "textures/ui/arsenale/206"
+    }
+   },
+   {
+    "a207@hud.ars_arma": {
+     "$id": "ars:207",
+     "$tex": "textures/ui/arsenale/207"
+    }
+   },
+   {
+    "a208@hud.ars_arma": {
+     "$id": "ars:208",
+     "$tex": "textures/ui/arsenale/208"
+    }
+   },
+   {
+    "a209@hud.ars_arma": {
+     "$id": "ars:209",
+     "$tex": "textures/ui/arsenale/209"
+    }
+   },
+   {
+    "a210@hud.ars_arma": {
+     "$id": "ars:210",
+     "$tex": "textures/ui/arsenale/210"
+    }
+   },
+   {
+    "a211@hud.ars_arma": {
+     "$id": "ars:211",
+     "$tex": "textures/ui/arsenale/211"
+    }
+   },
+   {
+    "a212@hud.ars_arma": {
+     "$id": "ars:212",
+     "$tex": "textures/ui/arsenale/212"
+    }
+   },
+   {
+    "a213@hud.ars_arma": {
+     "$id": "ars:213",
+     "$tex": "textures/ui/arsenale/213"
+    }
+   },
+   {
+    "a214@hud.ars_arma": {
+     "$id": "ars:214",
+     "$tex": "textures/ui/arsenale/214"
+    }
+   },
+   {
+    "a215@hud.ars_arma": {
+     "$id": "ars:215",
+     "$tex": "textures/ui/arsenale/215"
+    }
+   },
+   {
+    "a216@hud.ars_arma": {
+     "$id": "ars:216",
+     "$tex": "textures/ui/arsenale/216"
+    }
+   },
+   {
+    "a217@hud.ars_arma": {
+     "$id": "ars:217",
+     "$tex": "textures/ui/arsenale/217"
+    }
+   },
+   {
+    "a218@hud.ars_arma": {
+     "$id": "ars:218",
+     "$tex": "textures/ui/arsenale/218"
+    }
+   },
+   {
+    "a219@hud.ars_arma": {
+     "$id": "ars:219",
+     "$tex": "textures/ui/arsenale/219"
+    }
+   },
+   {
+    "a220@hud.ars_arma": {
+     "$id": "ars:220",
+     "$tex": "textures/ui/arsenale/220"
+    }
+   },
+   {
+    "a221@hud.ars_arma": {
+     "$id": "ars:221",
+     "$tex": "textures/ui/arsenale/221"
+    }
+   },
+   {
+    "a222@hud.ars_arma": {
+     "$id": "ars:222",
+     "$tex": "textures/ui/arsenale/222"
+    }
+   },
+   {
+    "a223@hud.ars_arma": {
+     "$id": "ars:223",
+     "$tex": "textures/ui/arsenale/223"
+    }
+   },
+   {
+    "a224@hud.ars_arma": {
+     "$id": "ars:224",
+     "$tex": "textures/ui/arsenale/224"
+    }
+   },
+   {
+    "a225@hud.ars_arma": {
+     "$id": "ars:225",
+     "$tex": "textures/ui/arsenale/225"
+    }
+   },
+   {
+    "a226@hud.ars_arma": {
+     "$id": "ars:226",
+     "$tex": "textures/ui/arsenale/226"
+    }
+   },
+   {
+    "a227@hud.ars_arma": {
+     "$id": "ars:227",
+     "$tex": "textures/ui/arsenale/227"
+    }
+   },
+   {
+    "a228@hud.ars_arma": {
+     "$id": "ars:228",
+     "$tex": "textures/ui/arsenale/228"
+    }
+   },
+   {
+    "a229@hud.ars_arma": {
+     "$id": "ars:229",
+     "$tex": "textures/ui/arsenale/229"
+    }
+   },
+   {
+    "a230@hud.ars_arma": {
+     "$id": "ars:230",
+     "$tex": "textures/ui/arsenale/230"
+    }
+   },
+   {
+    "a231@hud.ars_arma": {
+     "$id": "ars:231",
+     "$tex": "textures/ui/arsenale/231"
+    }
+   },
+   {
+    "a232@hud.ars_arma": {
+     "$id": "ars:232",
+     "$tex": "textures/ui/arsenale/232"
+    }
+   },
+   {
+    "a233@hud.ars_arma": {
+     "$id": "ars:233",
+     "$tex": "textures/ui/arsenale/233"
+    }
+   },
+   {
+    "a234@hud.ars_arma": {
+     "$id": "ars:234",
+     "$tex": "textures/ui/arsenale/234"
+    }
+   },
+   {
+    "a235@hud.ars_arma": {
+     "$id": "ars:235",
+     "$tex": "textures/ui/arsenale/235"
+    }
+   },
+   {
+    "a236@hud.ars_arma": {
+     "$id": "ars:236",
+     "$tex": "textures/ui/arsenale/236"
+    }
+   },
+   {
+    "a237@hud.ars_arma": {
+     "$id": "ars:237",
+     "$tex": "textures/ui/arsenale/237"
+    }
+   },
+   {
+    "a238@hud.ars_arma": {
+     "$id": "ars:238",
+     "$tex": "textures/ui/arsenale/238"
+    }
+   },
+   {
+    "a239@hud.ars_arma": {
+     "$id": "ars:239",
+     "$tex": "textures/ui/arsenale/239"
+    }
+   },
+   {
+    "a240@hud.ars_arma": {
+     "$id": "ars:240",
+     "$tex": "textures/ui/arsenale/240"
+    }
+   },
+   {
+    "a241@hud.ars_arma": {
+     "$id": "ars:241",
+     "$tex": "textures/ui/arsenale/241"
+    }
+   },
+   {
+    "a242@hud.ars_arma": {
+     "$id": "ars:242",
+     "$tex": "textures/ui/arsenale/242"
+    }
+   },
+   {
+    "a243@hud.ars_arma": {
+     "$id": "ars:243",
+     "$tex": "textures/ui/arsenale/243"
+    }
+   },
+   {
+    "a244@hud.ars_arma": {
+     "$id": "ars:244",
+     "$tex": "textures/ui/arsenale/244"
+    }
+   },
+   {
+    "a245@hud.ars_arma": {
+     "$id": "ars:245",
+     "$tex": "textures/ui/arsenale/245"
+    }
+   },
+   {
+    "a246@hud.ars_arma": {
+     "$id": "ars:246",
+     "$tex": "textures/ui/arsenale/246"
+    }
+   },
+   {
+    "a247@hud.ars_arma": {
+     "$id": "ars:247",
+     "$tex": "textures/ui/arsenale/247"
+    }
+   },
+   {
+    "a248@hud.ars_arma": {
+     "$id": "ars:248",
+     "$tex": "textures/ui/arsenale/248"
+    }
+   },
+   {
+    "a249@hud.ars_arma": {
+     "$id": "ars:249",
+     "$tex": "textures/ui/arsenale/249"
+    }
+   },
+   {
+    "a250@hud.ars_arma": {
+     "$id": "ars:250",
+     "$tex": "textures/ui/arsenale/250"
+    }
+   },
+   {
+    "a251@hud.ars_arma": {
+     "$id": "ars:251",
+     "$tex": "textures/ui/arsenale/251"
+    }
+   },
+   {
+    "a252@hud.ars_arma": {
+     "$id": "ars:252",
+     "$tex": "textures/ui/arsenale/252"
+    }
+   },
+   {
+    "a253@hud.ars_arma": {
+     "$id": "ars:253",
+     "$tex": "textures/ui/arsenale/253"
+    }
+   },
+   {
+    "a254@hud.ars_arma": {
+     "$id": "ars:254",
+     "$tex": "textures/ui/arsenale/254"
+    }
+   },
+   {
+    "a255@hud.ars_arma": {
+     "$id": "ars:255",
+     "$tex": "textures/ui/arsenale/255"
+    }
+   },
+   {
+    "a256@hud.ars_arma": {
+     "$id": "ars:256",
+     "$tex": "textures/ui/arsenale/256"
+    }
+   },
+   {
+    "a301@hud.ars_arma": {
+     "$id": "ars:301",
+     "$tex": "textures/ui/arsenale/301"
+    }
+   },
+   {
+    "a302@hud.ars_arma": {
+     "$id": "ars:302",
+     "$tex": "textures/ui/arsenale/302"
+    }
+   },
+   {
+    "a303@hud.ars_arma": {
+     "$id": "ars:303",
+     "$tex": "textures/ui/arsenale/303"
+    }
+   },
+   {
+    "a304@hud.ars_arma": {
+     "$id": "ars:304",
+     "$tex": "textures/ui/arsenale/304"
+    }
+   },
+   {
+    "a305@hud.ars_arma": {
+     "$id": "ars:305",
+     "$tex": "textures/ui/arsenale/305"
+    }
+   },
+   {
+    "a306@hud.ars_arma": {
+     "$id": "ars:306",
+     "$tex": "textures/ui/arsenale/306"
+    }
+   },
+   {
+    "a307@hud.ars_arma": {
+     "$id": "ars:307",
+     "$tex": "textures/ui/arsenale/307"
+    }
+   },
+   {
+    "a308@hud.ars_arma": {
+     "$id": "ars:308",
+     "$tex": "textures/ui/arsenale/308"
+    }
+   },
+   {
+    "a309@hud.ars_arma": {
+     "$id": "ars:309",
+     "$tex": "textures/ui/arsenale/309"
+    }
+   },
+   {
+    "a310@hud.ars_arma": {
+     "$id": "ars:310",
+     "$tex": "textures/ui/arsenale/310"
+    }
+   },
+   {
+    "a311@hud.ars_arma": {
+     "$id": "ars:311",
+     "$tex": "textures/ui/arsenale/311"
+    }
+   },
+   {
+    "a312@hud.ars_arma": {
+     "$id": "ars:312",
+     "$tex": "textures/ui/arsenale/312"
+    }
+   },
+   {
+    "a313@hud.ars_arma": {
+     "$id": "ars:313",
+     "$tex": "textures/ui/arsenale/313"
+    }
+   },
+   {
+    "a314@hud.ars_arma": {
+     "$id": "ars:314",
+     "$tex": "textures/ui/arsenale/314"
+    }
+   },
+   {
+    "a315@hud.ars_arma": {
+     "$id": "ars:315",
+     "$tex": "textures/ui/arsenale/315"
+    }
+   },
+   {
+    "a316@hud.ars_arma": {
+     "$id": "ars:316",
+     "$tex": "textures/ui/arsenale/316"
+    }
+   },
+   {
+    "a317@hud.ars_arma": {
+     "$id": "ars:317",
+     "$tex": "textures/ui/arsenale/317"
+    }
+   },
+   {
+    "a318@hud.ars_arma": {
+     "$id": "ars:318",
+     "$tex": "textures/ui/arsenale/318"
+    }
+   },
+   {
+    "a319@hud.ars_arma": {
+     "$id": "ars:319",
+     "$tex": "textures/ui/arsenale/319"
+    }
+   },
+   {
+    "a320@hud.ars_arma": {
+     "$id": "ars:320",
+     "$tex": "textures/ui/arsenale/320"
+    }
+   },
+   {
+    "a321@hud.ars_arma": {
+     "$id": "ars:321",
+     "$tex": "textures/ui/arsenale/321"
+    }
+   },
+   {
+    "a322@hud.ars_arma": {
+     "$id": "ars:322",
+     "$tex": "textures/ui/arsenale/322"
+    }
+   },
+   {
+    "a323@hud.ars_arma": {
+     "$id": "ars:323",
+     "$tex": "textures/ui/arsenale/323"
+    }
+   },
+   {
+    "a324@hud.ars_arma": {
+     "$id": "ars:324",
+     "$tex": "textures/ui/arsenale/324"
+    }
+   },
+   {
+    "a325@hud.ars_arma": {
+     "$id": "ars:325",
+     "$tex": "textures/ui/arsenale/325"
+    }
+   },
+   {
+    "a326@hud.ars_arma": {
+     "$id": "ars:326",
+     "$tex": "textures/ui/arsenale/326"
+    }
+   },
+   {
+    "a327@hud.ars_arma": {
+     "$id": "ars:327",
+     "$tex": "textures/ui/arsenale/327"
+    }
+   },
+   {
+    "a328@hud.ars_arma": {
+     "$id": "ars:328",
+     "$tex": "textures/ui/arsenale/328"
+    }
+   },
+   {
+    "a329@hud.ars_arma": {
+     "$id": "ars:329",
+     "$tex": "textures/ui/arsenale/329"
+    }
+   },
+   {
+    "a330@hud.ars_arma": {
+     "$id": "ars:330",
+     "$tex": "textures/ui/arsenale/330"
+    }
+   },
+   {
+    "a331@hud.ars_arma": {
+     "$id": "ars:331",
+     "$tex": "textures/ui/arsenale/331"
+    }
+   },
+   {
+    "a332@hud.ars_arma": {
+     "$id": "ars:332",
+     "$tex": "textures/ui/arsenale/332"
+    }
+   },
+   {
+    "a333@hud.ars_arma": {
+     "$id": "ars:333",
+     "$tex": "textures/ui/arsenale/333"
+    }
+   },
+   {
+    "a334@hud.ars_arma": {
+     "$id": "ars:334",
+     "$tex": "textures/ui/arsenale/334"
+    }
+   },
+   {
+    "a335@hud.ars_arma": {
+     "$id": "ars:335",
+     "$tex": "textures/ui/arsenale/335"
+    }
+   },
+   {
+    "a336@hud.ars_arma": {
+     "$id": "ars:336",
+     "$tex": "textures/ui/arsenale/336"
+    }
+   },
+   {
+    "a337@hud.ars_arma": {
+     "$id": "ars:337",
+     "$tex": "textures/ui/arsenale/337"
+    }
+   },
+   {
+    "a338@hud.ars_arma": {
+     "$id": "ars:338",
+     "$tex": "textures/ui/arsenale/338"
+    }
+   },
+   {
+    "a339@hud.ars_arma": {
+     "$id": "ars:339",
+     "$tex": "textures/ui/arsenale/339"
+    }
+   },
+   {
+    "a340@hud.ars_arma": {
+     "$id": "ars:340",
+     "$tex": "textures/ui/arsenale/340"
+    }
+   },
+   {
+    "a341@hud.ars_arma": {
+     "$id": "ars:341",
+     "$tex": "textures/ui/arsenale/341"
+    }
+   },
+   {
+    "a342@hud.ars_arma": {
+     "$id": "ars:342",
+     "$tex": "textures/ui/arsenale/342"
+    }
+   },
+   {
+    "a343@hud.ars_arma": {
+     "$id": "ars:343",
+     "$tex": "textures/ui/arsenale/343"
+    }
+   },
+   {
+    "a344@hud.ars_arma": {
+     "$id": "ars:344",
+     "$tex": "textures/ui/arsenale/344"
+    }
+   },
+   {
+    "a345@hud.ars_arma": {
+     "$id": "ars:345",
+     "$tex": "textures/ui/arsenale/345"
+    }
+   },
+   {
+    "a346@hud.ars_arma": {
+     "$id": "ars:346",
+     "$tex": "textures/ui/arsenale/346"
+    }
+   },
+   {
+    "a347@hud.ars_arma": {
+     "$id": "ars:347",
+     "$tex": "textures/ui/arsenale/347"
+    }
+   },
+   {
+    "a348@hud.ars_arma": {
+     "$id": "ars:348",
+     "$tex": "textures/ui/arsenale/348"
+    }
+   },
+   {
+    "a349@hud.ars_arma": {
+     "$id": "ars:349",
+     "$tex": "textures/ui/arsenale/349"
+    }
+   },
+   {
+    "a350@hud.ars_arma": {
+     "$id": "ars:350",
+     "$tex": "textures/ui/arsenale/350"
+    }
+   },
+   {
+    "a351@hud.ars_arma": {
+     "$id": "ars:351",
+     "$tex": "textures/ui/arsenale/351"
+    }
+   },
+   {
+    "a352@hud.ars_arma": {
+     "$id": "ars:352",
+     "$tex": "textures/ui/arsenale/352"
+    }
+   },
+   {
+    "a353@hud.ars_arma": {
+     "$id": "ars:353",
+     "$tex": "textures/ui/arsenale/353"
+    }
+   },
+   {
+    "a354@hud.ars_arma": {
+     "$id": "ars:354",
+     "$tex": "textures/ui/arsenale/354"
+    }
+   },
+   {
+    "a355@hud.ars_arma": {
+     "$id": "ars:355",
+     "$tex": "textures/ui/arsenale/355"
+    }
+   },
+   {
+    "a356@hud.ars_arma": {
+     "$id": "ars:356",
+     "$tex": "textures/ui/arsenale/356"
+    }
+   },
+   {
+    "a401@hud.ars_arma": {
+     "$id": "ars:401",
+     "$tex": "textures/ui/arsenale/401"
+    }
+   },
+   {
+    "a402@hud.ars_arma": {
+     "$id": "ars:402",
+     "$tex": "textures/ui/arsenale/402"
+    }
+   },
+   {
+    "a403@hud.ars_arma": {
+     "$id": "ars:403",
+     "$tex": "textures/ui/arsenale/403"
+    }
+   },
+   {
+    "a404@hud.ars_arma": {
+     "$id": "ars:404",
+     "$tex": "textures/ui/arsenale/404"
+    }
+   },
+   {
+    "a405@hud.ars_arma": {
+     "$id": "ars:405",
+     "$tex": "textures/ui/arsenale/405"
+    }
+   },
+   {
+    "a406@hud.ars_arma": {
+     "$id": "ars:406",
+     "$tex": "textures/ui/arsenale/406"
+    }
+   },
+   {
+    "a407@hud.ars_arma": {
+     "$id": "ars:407",
+     "$tex": "textures/ui/arsenale/407"
+    }
+   },
+   {
+    "a408@hud.ars_arma": {
+     "$id": "ars:408",
+     "$tex": "textures/ui/arsenale/408"
+    }
+   },
+   {
+    "a409@hud.ars_arma": {
+     "$id": "ars:409",
+     "$tex": "textures/ui/arsenale/409"
+    }
+   },
+   {
+    "a410@hud.ars_arma": {
+     "$id": "ars:410",
+     "$tex": "textures/ui/arsenale/410"
+    }
+   },
+   {
+    "a411@hud.ars_arma": {
+     "$id": "ars:411",
+     "$tex": "textures/ui/arsenale/411"
+    }
+   },
+   {
+    "a412@hud.ars_arma": {
+     "$id": "ars:412",
+     "$tex": "textures/ui/arsenale/412"
+    }
+   },
+   {
+    "a413@hud.ars_arma": {
+     "$id": "ars:413",
+     "$tex": "textures/ui/arsenale/413"
+    }
+   },
+   {
+    "a414@hud.ars_arma": {
+     "$id": "ars:414",
+     "$tex": "textures/ui/arsenale/414"
+    }
+   },
+   {
+    "a415@hud.ars_arma": {
+     "$id": "ars:415",
+     "$tex": "textures/ui/arsenale/415"
+    }
+   },
+   {
+    "a416@hud.ars_arma": {
+     "$id": "ars:416",
+     "$tex": "textures/ui/arsenale/416"
+    }
+   },
+   {
+    "a417@hud.ars_arma": {
+     "$id": "ars:417",
+     "$tex": "textures/ui/arsenale/417"
+    }
+   },
+   {
+    "a418@hud.ars_arma": {
+     "$id": "ars:418",
+     "$tex": "textures/ui/arsenale/418"
+    }
+   },
+   {
+    "a419@hud.ars_arma": {
+     "$id": "ars:419",
+     "$tex": "textures/ui/arsenale/419"
+    }
+   },
+   {
+    "a420@hud.ars_arma": {
+     "$id": "ars:420",
+     "$tex": "textures/ui/arsenale/420"
+    }
+   },
+   {
+    "a421@hud.ars_arma": {
+     "$id": "ars:421",
+     "$tex": "textures/ui/arsenale/421"
+    }
+   },
+   {
+    "a422@hud.ars_arma": {
+     "$id": "ars:422",
+     "$tex": "textures/ui/arsenale/422"
+    }
+   },
+   {
+    "a423@hud.ars_arma": {
+     "$id": "ars:423",
+     "$tex": "textures/ui/arsenale/423"
+    }
+   },
+   {
+    "a424@hud.ars_arma": {
+     "$id": "ars:424",
+     "$tex": "textures/ui/arsenale/424"
+    }
+   },
+   {
+    "a425@hud.ars_arma": {
+     "$id": "ars:425",
+     "$tex": "textures/ui/arsenale/425"
+    }
+   },
+   {
+    "a426@hud.ars_arma": {
+     "$id": "ars:426",
+     "$tex": "textures/ui/arsenale/426"
+    }
+   },
+   {
+    "a427@hud.ars_arma": {
+     "$id": "ars:427",
+     "$tex": "textures/ui/arsenale/427"
+    }
+   },
+   {
+    "a428@hud.ars_arma": {
+     "$id": "ars:428",
+     "$tex": "textures/ui/arsenale/428"
+    }
+   },
+   {
+    "a429@hud.ars_arma": {
+     "$id": "ars:429",
+     "$tex": "textures/ui/arsenale/429"
+    }
+   },
+   {
+    "a430@hud.ars_arma": {
+     "$id": "ars:430",
+     "$tex": "textures/ui/arsenale/430"
+    }
+   },
+   {
+    "a431@hud.ars_arma": {
+     "$id": "ars:431",
+     "$tex": "textures/ui/arsenale/431"
+    }
+   },
+   {
+    "a432@hud.ars_arma": {
+     "$id": "ars:432",
+     "$tex": "textures/ui/arsenale/432"
+    }
+   },
+   {
+    "a433@hud.ars_arma": {
+     "$id": "ars:433",
+     "$tex": "textures/ui/arsenale/433"
+    }
+   },
+   {
+    "a434@hud.ars_arma": {
+     "$id": "ars:434",
+     "$tex": "textures/ui/arsenale/434"
+    }
+   },
+   {
+    "a435@hud.ars_arma": {
+     "$id": "ars:435",
+     "$tex": "textures/ui/arsenale/435"
+    }
+   },
+   {
+    "a436@hud.ars_arma": {
+     "$id": "ars:436",
+     "$tex": "textures/ui/arsenale/436"
+    }
+   },
+   {
+    "a437@hud.ars_arma": {
+     "$id": "ars:437",
+     "$tex": "textures/ui/arsenale/437"
+    }
+   },
+   {
+    "a438@hud.ars_arma": {
+     "$id": "ars:438",
+     "$tex": "textures/ui/arsenale/438"
+    }
+   },
+   {
+    "a439@hud.ars_arma": {
+     "$id": "ars:439",
+     "$tex": "textures/ui/arsenale/439"
+    }
+   },
+   {
+    "a440@hud.ars_arma": {
+     "$id": "ars:440",
+     "$tex": "textures/ui/arsenale/440"
+    }
+   },
+   {
+    "a441@hud.ars_arma": {
+     "$id": "ars:441",
+     "$tex": "textures/ui/arsenale/441"
+    }
+   },
+   {
+    "a442@hud.ars_arma": {
+     "$id": "ars:442",
+     "$tex": "textures/ui/arsenale/442"
+    }
+   },
+   {
+    "a443@hud.ars_arma": {
+     "$id": "ars:443",
+     "$tex": "textures/ui/arsenale/443"
+    }
+   },
+   {
+    "a444@hud.ars_arma": {
+     "$id": "ars:444",
+     "$tex": "textures/ui/arsenale/444"
+    }
+   },
+   {
+    "a445@hud.ars_arma": {
+     "$id": "ars:445",
+     "$tex": "textures/ui/arsenale/445"
+    }
+   },
+   {
+    "a446@hud.ars_arma": {
+     "$id": "ars:446",
+     "$tex": "textures/ui/arsenale/446"
+    }
+   },
+   {
+    "a447@hud.ars_arma": {
+     "$id": "ars:447",
+     "$tex": "textures/ui/arsenale/447"
+    }
+   },
+   {
+    "a448@hud.ars_arma": {
+     "$id": "ars:448",
+     "$tex": "textures/ui/arsenale/448"
+    }
+   },
+   {
+    "a449@hud.ars_arma": {
+     "$id": "ars:449",
+     "$tex": "textures/ui/arsenale/449"
+    }
+   },
+   {
+    "a450@hud.ars_arma": {
+     "$id": "ars:450",
+     "$tex": "textures/ui/arsenale/450"
+    }
+   },
+   {
+    "a451@hud.ars_arma": {
+     "$id": "ars:451",
+     "$tex": "textures/ui/arsenale/451"
+    }
+   },
+   {
+    "a452@hud.ars_arma": {
+     "$id": "ars:452",
+     "$tex": "textures/ui/arsenale/452"
+    }
+   },
+   {
+    "a453@hud.ars_arma": {
+     "$id": "ars:453",
+     "$tex": "textures/ui/arsenale/453"
+    }
+   },
+   {
+    "a454@hud.ars_arma": {
+     "$id": "ars:454",
+     "$tex": "textures/ui/arsenale/454"
+    }
+   },
+   {
+    "a455@hud.ars_arma": {
+     "$id": "ars:455",
+     "$tex": "textures/ui/arsenale/455"
+    }
+   },
+   {
+    "a456@hud.ars_arma": {
+     "$id": "ars:456",
+     "$tex": "textures/ui/arsenale/456"
+    }
+   },
+   {
+    "a057@hud.ars_arma": {
+     "$id": "ars:057",
+     "$tex": "textures/ui/arsenale/057"
+    }
+   },
+   {
+    "a058@hud.ars_arma": {
+     "$id": "ars:058",
+     "$tex": "textures/ui/arsenale/058"
+    }
+   },
+   {
+    "a059@hud.ars_arma": {
+     "$id": "ars:059",
+     "$tex": "textures/ui/arsenale/059"
+    }
+   },
+   {
+    "a060@hud.ars_arma": {
+     "$id": "ars:060",
+     "$tex": "textures/ui/arsenale/060"
+    }
+   },
+   {
+    "a061@hud.ars_arma": {
+     "$id": "ars:061",
+     "$tex": "textures/ui/arsenale/061"
+    }
+   },
+   {
+    "a062@hud.ars_arma": {
+     "$id": "ars:062",
+     "$tex": "textures/ui/arsenale/062"
+    }
+   },
+   {
+    "a063@hud.ars_arma": {
+     "$id": "ars:063",
+     "$tex": "textures/ui/arsenale/063"
     }
    }
   ]

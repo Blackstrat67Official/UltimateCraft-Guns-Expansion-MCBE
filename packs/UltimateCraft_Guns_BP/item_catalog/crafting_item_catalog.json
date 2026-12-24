@@ -19,7 +19,8 @@
        "arsenale:titano",
        "arsenale:sceriffo",
        "arsenale:mastino",
-       "arsenale:tk30"
+       "arsenale:tk30",
+       "arsenale:p9b"
       ]
      },
      {
@@ -32,7 +33,8 @@
        "arsenale:cobra",
        "arsenale:gangster",
        "arsenale:mantide",
-       "arsenale:um45"
+       "arsenale:um45",
+       "arsenale:c9"
       ]
      },
      {
@@ -48,7 +50,8 @@
        "arsenale:spettro",
        "arsenale:veterano",
        "arsenale:gx36",
-       "arsenale:av9"
+       "arsenale:av9",
+       "arsenale:hr50"
       ]
      },
      {
@@ -61,7 +64,8 @@
        "arsenale:artico",
        "arsenale:tuono",
        "arsenale:cacciatore",
-       "arsenale:svk63"
+       "arsenale:svk63",
+       "arsenale:xb4"
       ]
      },
      {
@@ -73,7 +77,8 @@
        "arsenale:rinoceronte",
        "arsenale:doppietta",
        "arsenale:bufalo",
-       "arsenale:ks12"
+       "arsenale:ks12",
+       "arsenale:stub12"
       ]
      },
      {
@@ -85,7 +90,10 @@
        "arsenale:martello_mg",
        "arsenale:tempesta",
        "arsenale:gl6",
-       "arsenale:rl7"
+       "arsenale:rl7",
+       "arsenale:ft2",
+       "arsenale:lmg7",
+       "arsenale:rg1"
       ]
      },
      {
@@ -181,6 +189,9 @@
        "arsenale:muni_50",
        "arsenale:muni_40mm",
        "arsenale:muni_rocket",
+       "arsenale:muni_fuel",
+       "arsenale:muni_bolt",
+       "arsenale:muni_cell",
        "arsenale:short_barrel",
        "arsenale:canna",
        "arsenale:heavy_barrel",
@@ -240,7 +251,10 @@
        "arsenale:v_he",
        "arsenale:v_guid",
        "arsenale:v_belt",
-       "arsenale:coat_black"
+       "arsenale:coat_black",
+       "arsenale:coat_crimson",
+       "arsenale:coat_ender",
+       "arsenale:coat_woodland"
       ]
      },
      {

@@ -143,19 +143,24 @@ function gas(o, at) {
 function fire(o, at) {
   const { dim, g } = o, wet = (q) => attempt(() => dim.getBlock(q)?.isLiquid) === true;
   if (wet(at)) { sound(dim, "gran_fumo", at, 1); return; }
-  sound(dim, "gran_vampata", at, 2.5); attempt(() => dim.spawnParticle(`${NS}lampo`, at));
+  const small = g.radius < 2, count = small ? 7 : 26; if (!small) { sound(dim, "gran_vampata", at, 2.5); attempt(() => dim.spawnParticle(`${NS}lampo`, at)); }
   zone(o, at, (z) => {
-    if (!z.spots.length) for (let i = 0; i < 26; i++) { // where the flames stand: on the ground, not behind walls
-      const a = i * 2.4, r = g.radius * Math.sqrt((i + .5) / 26), q = { x: at.x + Math.cos(a) * r, y: at.y + .9, z: at.z + Math.sin(a) * r }, b = attempt(() => dim.getBlockFromRay(q, { x: 0, y: -1, z: 0 }, { maxDistance: 4, ...solid }));
+    if (!z.spots.length) for (let i = 0; i < count; i++) { // where the flames stand: on the ground, not behind walls
+      const a = i * 2.4, r = g.radius * Math.sqrt((i + .5) / count), q = { x: at.x + Math.cos(a) * r, y: at.y + .9, z: at.z + Math.sin(a) * r }, b = attempt(() => dim.getBlockFromRay(q, { x: 0, y: -1, z: 0 }, { maxDistance: 4, ...solid }));
       const spot = b ? { x: q.x, y: b.block.location.y + b.faceLocation.y, z: q.z } : undefined; if (spot && !wet(add(spot, { x: 0, y: .2, z: 0 })) && clear(dim, add(at, { x: 0, y: .5, z: 0 }), add(spot, { x: 0, y: .4, z: 0 }))) z.spots.push(spot);
     }
     if (!z.spots.length) { z.age = z.ticks; return; }
     const fading = z.ticks - z.age < 40;
-    if (z.age % 3 === 0) for (let i = 0; i < (fading ? 3 : 8); i++) attempt(() => dim.spawnParticle(`${NS}fiammata`, add(z.spots[Math.random() * z.spots.length | 0], { x: (Math.random() - .5) * .8, y: .1, z: (Math.random() - .5) * .8 })));
-    if (z.age % 45 === 0 && !fading) sound(dim, "gran_fuoco", at, 1.2);
+    if (z.age % 3 === 0) for (let i = 0; i < (small ? 2 : fading ? 3 : 8); i++) attempt(() => dim.spawnParticle(`${NS}fiammata`, add(z.spots[Math.random() * z.spots.length | 0], { x: (Math.random() - .5) * .8, y: .1, z: (Math.random() - .5) * .8 })));
+    if (z.age % 45 === 0 && !fading && !small) sound(dim, "gran_fuoco", at, 1.2);
     if (z.age % 10 === 5) for (const e of inside(z, 1)) {
       if (e.typeId === "minecraft:player") { const q = /** @type {any} */ (e); if (perksOf(q).fireproof || q.getGameMode() === GameMode.Creative || q.getGameMode() === GameMode.Spectator || (q.id !== z.p.id && !world.gameRules.pvp)) continue; attempt(() => q.setOnFire(3, true)); attempt(() => q.applyDamage(2, { cause: EntityDamageCause.fire })); }
       else if (game.isTarget(e, z.p)) { attempt(() => e.setOnFire(4, true)); game.hurt(e, 2, z.p); }
     }
   });
+}
+/** a small patch of flames, left by the flamethrower; the same spot only burns longer */
+export function burnGround(p, dim, at, radius, lasts) {
+  const old = zones.find((z) => z.patch && z.dim.id === dim.id && distance(z.at, at) < radius); if (old) { old.age = Math.min(old.age, 5); return; }
+  if (zones.filter((z) => z.patch).length >= 24) return; const before = zones.length; fire({ dim, p, g: { radius, lasts } }, at); if (zones.length > before) zones[zones.length - 1].patch = true;
 }

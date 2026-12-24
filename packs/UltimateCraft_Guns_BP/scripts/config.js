@@ -37,6 +37,14 @@ export const GUNS = {
   ks12: {"name": "Volkov KS-12", "group": "shotguns", "damage": 2.8, "fireDelay": 7, "auto": false, "magazine": 8, "reload": 2.5, "ammo": "cal12", "range": 26, "spread": 6.0, "pellets": 8, "fov": 54, "sound": "ks12", "tail": "pompa", "quiet": "pompa", "recoil": 2.4, "pierce": 1, "scope": false, "hud": 46, "reloadSounds": [[0.2, "via_grande"], [0.62, "dentro_grande"], [0.84, "arma_grande"]], "mods": ["g_reflex", "g_choke", "g_duck", "g_grip", "g_mag"]},
   gl6: {"name": "Ravelin GL-6", "group": "heavy", "damage": 14, "fireDelay": 14, "auto": false, "magazine": 6, "reload": 4.0, "ammo": "40mm", "range": 90, "spread": 1.2, "pellets": 1, "fov": 50, "sound": "gl6", "tail": "pompa", "quiet": "grosso", "recoil": 2.0, "pierce": 1, "scope": false, "hud": 47, "reloadSounds": [[0.14, "canne_apri"], [0.3, "cartuccia"], [0.42, "cartuccia"], [0.54, "cartuccia"], [0.66, "cartuccia"], [0.86, "canne_chiudi"]], "blast": {"radius": 3.2, "speed": 1.7, "gravity": 0.045}, "mods": ["v_sight", "v_he"]},
   rl7: {"name": "Volkov RL-7", "group": "heavy", "damage": 30, "fireDelay": 8, "auto": false, "magazine": 1, "reload": 3.4, "ammo": "rocket", "range": 140, "spread": 0.8, "pellets": 1, "fov": 46, "sound": "rl7", "tail": "pesante", "quiet": "grosso", "recoil": 2.8, "pierce": 1, "scope": false, "hud": 48, "reloadSounds": [[0.3, "via_grande"], [0.72, "razzo_dentro"]], "blast": {"radius": 4.6, "speed": 3.0, "gravity": 0.004}, "mods": ["v_sight", "v_he", "v_guid"]},
+  ft2: {"name": "Ravelin FT-2 Salamander", "group": "heavy", "damage": 2.2, "fireDelay": 2, "auto": true, "magazine": 80, "reload": 4.4, "ammo": "fuel", "range": 10, "spread": 5.0, "pellets": 1, "fov": 58, "sound": "ft2", "tail": "fucile", "quiet": "grosso", "recoil": 0.25, "pierce": 1, "scope": false, "hud": 49, "reloadSounds": [[0.2, "via_grande"], [0.62, "dentro_grande"], [0.84, "selettore"]], "flames": 15, "mods": ["v_sight"]},
+  xb4: {"name": "Norden XB-4 Crossbow", "group": "snipers", "damage": 20, "fireDelay": 10, "auto": false, "magazine": 1, "reload": 1.9, "ammo": "bolt", "range": 90, "spread": 0.6, "pellets": 1, "fov": 32, "sound": "xb4", "tail": "silenziata", "quiet": "grosso", "recoil": 0.5, "pierce": 1, "scope": true, "hud": 50, "reloadSounds": [[0.42, "balestra_tendi"], [0.8, "cartuccia_leva"]], "arrow": {"speed": 3.4, "gravity": 0.018, "recover": 0.85}, "mods": ["n_thermal"]},
+  stub12: {"name": "Cordell Stub 12", "group": "shotguns", "damage": 3.2, "fireDelay": 5, "auto": false, "magazine": 2, "reload": 1.8, "ammo": "cal12", "range": 16, "spread": 11.0, "pellets": 10, "fov": 60, "sound": "stub12", "tail": "pompa", "quiet": "pompa", "recoil": 3.2, "pierce": 1, "scope": false, "hud": 51, "reloadSounds": [[0.15, "canne_apri"], [0.42, "cartuccia"], [0.6, "cartuccia"], [0.86, "canne_chiudi"]], "mods": ["g_reflex"]},
+  p9b: {"name": "Kessler P9 Burst", "group": "handguns", "damage": 5, "fireDelay": 9, "auto": false, "magazine": 21, "reload": 1.7, "ammo": "9mm", "range": 50, "spread": 2.0, "pellets": 1, "fov": 56, "sound": "p9b", "tail": "pistola", "quiet": "pistola", "recoil": 0.9, "pierce": 1, "scope": false, "hud": 52, "reloadSounds": [[0.2, "via_pistola"], [0.62, "dentro_pistola"], [0.84, "arma_pistola"]], "burst": 3, "mods": ["h_dot", "h_sup", "h_mag"]},
+  c9: {"name": "Varga C-9 Carbine", "group": "smgs", "damage": 6, "fireDelay": 3, "auto": true, "magazine": 33, "reload": 2.1, "ammo": "9mm", "range": 78, "spread": 1.9, "pellets": 1, "fov": 48, "sound": "c9", "tail": "pistola", "quiet": "mitra", "recoil": 0.7, "pierce": 1, "scope": false, "hud": 53, "reloadSounds": [[0.2, "via_mitra"], [0.62, "dentro_mitra"], [0.84, "arma_mitra"]], "mods": ["s_holo", "s_sup", "s_barrel", "s_laser", "s_mag"]},
+  hr50: {"name": "Arden HR-50 Grizzly", "group": "rifles", "damage": 16, "fireDelay": 6, "auto": true, "magazine": 12, "reload": 2.7, "ammo": "50", "range": 105, "spread": 2.6, "pellets": 1, "fov": 44, "sound": "hr50", "tail": "fucile", "quiet": "fucile", "recoil": 2.2, "pierce": 1, "scope": false, "hud": 54, "reloadSounds": [[0.2, "via_fucile"], [0.62, "dentro_fucile"], [0.84, "arma_fucile"]], "mods": ["a_holo", "a_scope", "a_sup", "a_brake", "a_grip", "a_mag"]},
+  lmg7: {"name": "Harlan LMG-7", "group": "heavy", "damage": 6, "fireDelay": 2, "auto": true, "magazine": 75, "reload": 3.6, "ammo": "556", "range": 95, "spread": 3.0, "pellets": 1, "fov": 50, "sound": "lmg7", "tail": "fucile", "quiet": "grosso", "recoil": 0.9, "pierce": 1, "scope": false, "hud": 55, "reloadSounds": [[0.2, "via_grande"], [0.62, "nastro_dentro"], [0.84, "arma_grande"]], "mods": ["v_sight", "v_barrel"]},
+  rg1: {"name": "Norden RG-1 Railgun", "group": "heavy", "damage": 60, "fireDelay": 20, "auto": false, "magazine": 4, "reload": 3.4, "ammo": "cell", "range": 200, "spread": 0.3, "pellets": 1, "fov": 30, "sound": "rg1", "tail": "pesante", "quiet": "grosso", "recoil": 3.4, "pierce": 6, "scope": true, "hud": 56, "reloadSounds": [[0.2, "via_grande"], [0.62, "dentro_grande"], [0.86, "rail_pronto"]], "charge": 18, "mods": ["v_sight"]},
 };
 
 // cooldown = seconds between two special moves
@@ -56,20 +64,20 @@ export const MELEE = {
   motosega: {"damage": 5, "special": "chainsaw", "cooldown": 0, "heavy": false, "hud": 40, "name": "Timberline CS-50 Chainsaw", "twoHanded": true},
 };
 
-export const AMMO = {"9mm": "9mm Ammo", "magnum": ".357 Magnum / .45 Ammo", "556": "5.56mm Ammo", "762": "7.62mm Ammo", "cal12": "12 Gauge Shells", "50": ".50 Cal Ammo", "40mm": "40mm Grenade", "rocket": "HE Rocket"};
+export const AMMO = {"9mm": "9mm Ammo", "magnum": ".357 Magnum / .45 Ammo", "556": "5.56mm Ammo", "762": "7.62mm Ammo", "cal12": "12 Gauge Shells", "50": ".50 Cal Ammo", "40mm": "40mm Grenade", "rocket": "HE Rocket", "fuel": "Flamethrower Fuel", "bolt": "Crossbow Bolts", "cell": "Energy Cell"};
 
 // Grenades and rockets: set breakBlocks to true to let them destroy the terrain
 export const EXPLOSIONS = { breakBlocks: false, causeFire: false };
 
 // Hand grenades: fuse, stuck and lasts in seconds, radius and reach in blocks
 export const GRENADES = {
-  gr_frag: {"name": "Harlan MK-4 Frag Grenade", "hud": 49, "kind": "frag", "fuse": 3.0, "radius": 3.2, "shrapnel": 9, "reach": 8},
-  gr_impact: {"name": "Volkov IG-5 Impact Grenade", "hud": 50, "kind": "impact", "fuse": 6.0, "radius": 2.5, "shrapnel": 6, "reach": 5},
-  gr_sticky: {"name": "Falk S-9 Sticky Grenade", "hud": 51, "kind": "sticky", "fuse": 8.0, "stuck": 2.0, "radius": 2.9, "shrapnel": 5, "reach": 5},
-  gr_smoke: {"name": "Norden SM-2 Smoke Grenade", "hud": 52, "kind": "smoke", "fuse": 1.8, "radius": 4.5, "lasts": 14},
-  gr_flash: {"name": "Kessler FB-7 Flashbang", "hud": 53, "kind": "flash", "fuse": 1.6, "radius": 14},
-  gr_fire: {"name": "Ravelin IN-3 Incendiary", "hud": 54, "kind": "fire", "fuse": 2.6, "radius": 3.4, "lasts": 9},
-  gr_gas: {"name": "Varga TG-4 Gas Grenade", "hud": 55, "kind": "gas", "fuse": 1.8, "radius": 4.0, "lasts": 12},
+  gr_frag: {"name": "Harlan MK-4 Frag Grenade", "hud": 57, "kind": "frag", "fuse": 3.0, "radius": 3.2, "shrapnel": 9, "reach": 8},
+  gr_impact: {"name": "Volkov IG-5 Impact Grenade", "hud": 58, "kind": "impact", "fuse": 6.0, "radius": 2.5, "shrapnel": 6, "reach": 5},
+  gr_sticky: {"name": "Falk S-9 Sticky Grenade", "hud": 59, "kind": "sticky", "fuse": 8.0, "stuck": 2.0, "radius": 2.9, "shrapnel": 5, "reach": 5},
+  gr_smoke: {"name": "Norden SM-2 Smoke Grenade", "hud": 60, "kind": "smoke", "fuse": 1.8, "radius": 4.5, "lasts": 14},
+  gr_flash: {"name": "Kessler FB-7 Flashbang", "hud": 61, "kind": "flash", "fuse": 1.6, "radius": 14},
+  gr_fire: {"name": "Ravelin IN-3 Incendiary", "hud": 62, "kind": "fire", "fuse": 2.6, "radius": 3.4, "lasts": 9},
+  gr_gas: {"name": "Varga TG-4 Gas Grenade", "hud": 63, "kind": "gas", "fuse": 1.8, "radius": 4.0, "lasts": 12},
 };
 
 export const GEAR = ["combat_helmet", "plate_carrier", "combat_pants", "combat_boots", "bulwark_helmet", "bulwark_armor", "bulwark_legs", "bulwark_boots", "vest_soft", "vest_patrol", "vest_tactical", "vest_ceramic", "nv_helmet", "gas_mask", "wraith_hood", "wraith_cloak", "wraith_pants", "wraith_boots", "mastiff_helmet", "mastiff_jacket", "mastiff_legs", "mastiff_boots", "biosafe_hood", "biosafe_suit", "biosafe_pants", "biosafe_boots", "airborne_helmet", "airborne_harness", "airborne_pants", "airborne_boots"];
@@ -78,10 +86,10 @@ export const GEAR = ["combat_helmet", "plate_carrier", "combat_pants", "combat_b
 export const VESTS = {"vest_soft": 0.15, "vest_patrol": 0.25, "vest_tactical": 0.35, "vest_ceramic": 0.5, "plate_carrier": 0.3, "bulwark_armor": 0.45, "wraith_cloak": 0.15, "mastiff_jacket": 0.45, "biosafe_suit": 0.05, "airborne_harness": 0.25};
 
 // Coatings (skins): the number is the last digit of the item id, 'item' is what the Weapon Mod Bench uses up
-export const SKINS = {"1": {"name": "All Black", "item": "coat_black"}};
+export const SKINS = {"1": {"name": "All Black", "item": "coat_black"}, "2": {"name": "Crimson Tiger", "item": "coat_crimson"}, "3": {"name": "Ender", "item": "coat_ender"}, "4": {"name": "Woodland", "item": "coat_woodland"}};
 
 // Ticks between the start of a recording and its loudest click, so that the reload sounds match the animation
-export const SOUND_LEAD = {"via_pistola": 1, "dentro_pistola": 2, "via_fucile": 3, "dentro_fucile": 7, "via_ak": 1, "dentro_ak": 2, "via_mitra": 1, "dentro_mitra": 4, "via_bolt": 1, "dentro_bolt": 1, "via_grande": 5, "dentro_grande": 2, "arma_pistola": 1, "arma_fucile": 2, "arma_ak": 5, "arma_mitra": 2, "arma_grande": 7, "pompa_azione": 3, "leva_azione": 1, "otturatore": 3, "cartuccia": 5, "cartuccia_leva": 5, "tamburo_apri": 2, "tamburo_espelli": 1, "tamburo_colpi": 5, "tamburo_chiudi": 7, "canne_apri": 4, "canne_chiudi": 5, "nastro_dentro": 3, "razzo_dentro": 5};
+export const SOUND_LEAD = {"via_pistola": 1, "dentro_pistola": 2, "via_fucile": 3, "dentro_fucile": 7, "via_ak": 1, "dentro_ak": 2, "via_mitra": 1, "dentro_mitra": 4, "via_bolt": 1, "dentro_bolt": 1, "via_grande": 5, "dentro_grande": 2, "arma_pistola": 1, "arma_fucile": 2, "arma_ak": 5, "arma_mitra": 2, "arma_grande": 7, "pompa_azione": 3, "leva_azione": 1, "otturatore": 3, "cartuccia": 5, "cartuccia_leva": 5, "tamburo_apri": 2, "tamburo_espelli": 1, "tamburo_colpi": 5, "tamburo_chiudi": 7, "canne_apri": 4, "canne_chiudi": 5, "nastro_dentro": 3, "razzo_dentro": 5, "rail_pronto": 1, "balestra_tendi": 4};
 
 // Attachments: slot 0 optic, 1 muzzle, 2 rail, 3 magazine. The numbers multiply the values of the gun; fov is added, fovSet replaces it
 export const MODS = {

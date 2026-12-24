@@ -18,6 +18,7 @@
    "animations": {
     "fp": "animation.arsenale.veterano.fp",
     "tp": "animation.arsenale.veterano.tp",
+    "ottica": "animation.arsenale.veterano.ottica",
     "riposo": "animation.arsenale.veterano.riposo",
     "sparo": "animation.arsenale.veterano.sparo",
     "ricarica": "animation.arsenale.veterano.ricarica",

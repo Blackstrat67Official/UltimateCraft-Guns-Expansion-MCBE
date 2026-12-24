@@ -18,6 +18,7 @@
    "animations": {
     "fp": "animation.arsenale.gx36.fp",
     "tp": "animation.arsenale.gx36.tp",
+    "ottica": "animation.arsenale.gx36.ottica",
     "riposo": "animation.arsenale.gx36.riposo",
     "sparo": "animation.arsenale.gx36.sparo",
     "ricarica": "animation.arsenale.gx36.ricarica",

@@ -42,6 +42,42 @@
       0.84,
       0.84
      ]
+    },
+    "ottica": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "animation.arsenale.spettro.ottica": {
+   "loop": true,
+   "bones": {
+    "rinculo": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "ottica": {
+     "rotation": [
+      1.6444,
+      7.0915,
+      -2.7758
+     ],
+     "position": [
+      5.8119,
+      7.0179,
+      2.5012
+     ],
+     "scale": [
+      1.3514,
+      1.3514,
+      1.3514
+     ]
     }
    }
   }

@@ -18,6 +18,7 @@
    "animations": {
     "fp": "animation.arsenale.spettro.fp",
     "tp": "animation.arsenale.spettro.tp",
+    "ottica": "animation.arsenale.spettro.ottica",
     "riposo": "animation.arsenale.spettro.riposo",
     "sparo": "animation.arsenale.spettro.sparo",
     "ricarica": "animation.arsenale.spettro.ricarica",

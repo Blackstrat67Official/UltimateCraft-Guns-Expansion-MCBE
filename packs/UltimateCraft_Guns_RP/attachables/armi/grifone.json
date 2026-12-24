@@ -18,6 +18,7 @@
    "animations": {
     "fp": "animation.arsenale.grifone.fp",
     "tp": "animation.arsenale.grifone.tp",
+    "ottica": "animation.arsenale.grifone.ottica",
     "riposo": "animation.arsenale.grifone.riposo",
     "sparo": "animation.arsenale.grifone.sparo",
     "ricarica": "animation.arsenale.grifone.ricarica",

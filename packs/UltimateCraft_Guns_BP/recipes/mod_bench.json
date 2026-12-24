@@ -1,0 +1,42 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shaped": {
+  "description": {
+   "identifier": "arsenale:mod_bench"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "pattern": [
+   "IRI",
+   "ITI",
+   "WCW"
+  ],
+  "key": {
+   "I": {
+    "item": "minecraft:iron_ingot"
+   },
+   "R": {
+    "item": "minecraft:redstone"
+   },
+   "W": {
+    "tag": "minecraft:planks"
+   },
+   "T": {
+    "item": "minecraft:crafting_table"
+   },
+   "C": {
+    "item": "minecraft:chest"
+   }
+  },
+  "unlock": [
+   {
+    "item": "minecraft:iron_ingot"
+   }
+  ],
+  "result": {
+   "item": "arsenale:mod_bench",
+   "count": 1
+  }
+ }
+}

@@ -18,6 +18,7 @@
    "animations": {
     "fp": "animation.arsenale.cacciatore.fp",
     "tp": "animation.arsenale.cacciatore.tp",
+    "ottica": "animation.arsenale.cacciatore.ottica",
     "riposo": "animation.arsenale.cacciatore.riposo",
     "sparo": "animation.arsenale.cacciatore.sparo",
     "ricarica": "animation.arsenale.cacciatore.ricarica",

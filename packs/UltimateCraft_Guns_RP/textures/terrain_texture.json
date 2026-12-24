@@ -9,6 +9,9 @@
   },
   "arsenale_assembly_bench": {
    "textures": "textures/blocks/arsenale/assembly_bench"
+  },
+  "arsenale_mod_bench": {
+   "textures": "textures/blocks/arsenale/mod_bench"
   }
  }
 }

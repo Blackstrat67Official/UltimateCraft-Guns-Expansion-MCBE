@@ -3,6 +3,8 @@
 import { system, world, ItemStack } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { BENCHES, MATERIALS } from "./recipes.js";
+import { GUNS, MODS, AMMO } from "./config.js";
+import { parse, itemOf, fits as modFits, hasSlot, mounted, withMod, statsOf, bars, SLOTS } from "./mods.js";
 
 const TITLE = "§u§c§g§e", SELECTED = "§0§1", READY = "§0§2", LOCKED = "§0§3"; // invisible marks read by the window
 const TABS = 7, CELLS = 20, COSTS = 8;
@@ -59,6 +61,56 @@ function buildForm(p, bench, view) {
   for (const [label, icon] of slots) form.button(label, icon);
   return form;
 }
+// ---------------------------------------------------------------- attachments
+// the same places of the window, used differently: first two rows = guns carried, last two = attachments that fit
+const GUN_CELLS = 10;
+function carriedGuns(p) {
+  const c = container(p), list = []; if (!c) return list;
+  for (let i = 0; i < c.size && list.length < GUN_CELLS; i++) { const { id, code } = parse(c.getItem(i)?.typeId); if (GUNS[id]) list.push({ slot: i, id, code }); }
+  return list;
+}
+const carriedMods = (p, id) => Object.keys(MODS).filter((k) => modFits(id, k) && count(p, { items: [`arsenale:${k}`] }) > 0).slice(0, CELLS - GUN_CELLS);
+function buildInstallForm(p, bench, view) {
+  const guns = carriedGuns(p); view.cell = Math.max(0, Math.min(view.cell, guns.length - 1)); const gun = guns[view.cell];
+  const slots = Array.from({ length: SLOT.total }, () => ["", undefined]);
+  bench.tabs.forEach((t, i) => { slots[SLOT.tab + i] = [t.name + (i === view.tab ? SELECTED : ""), t.icon]; });
+  slots[SLOT.category] = ["Your weapons"]; slots[SLOT.message] = [gun ? view.message : "Carry a gun to modify it here."];
+  guns.forEach((g, i) => { slots[SLOT.cell + i] = [GUNS[g.id].name + (i === view.cell ? SELECTED : ""), `textures/items/arsenale/${g.id}${g.code === "0000" ? "" : "_mod"}`]; });
+  if (gun) {
+    const g = statsOf(gun.id, gun.code), on = mounted(gun.id, gun.code), list = bars(g);
+    slots[SLOT.about] = ["Attachments that fit"]; slots[SLOT.result] = [g.name, `textures/ui/ucge/${gun.id}`]; slots[SLOT.name] = [`${g.name}`];
+    carriedMods(p, gun.id).forEach((k, i) => { slots[SLOT.cell + GUN_CELLS + i] = [MODS[k].name, `textures/items/arsenale/${k}`]; });
+    on.forEach((k, i) => { slots[SLOT.cost + i] = [SLOTS[i] + (hasSlot(gun.id, i) ? "" : LOCKED), k ? `textures/items/arsenale/${k}` : undefined]; });
+    slots[SLOT.statNames] = [list.map((s) => s[0]).join("\n")]; slots[SLOT.statValues] = [list.map((s) => bar(s[1])).join("\n")];
+  }
+  const form = new ActionFormData().title(TITLE + bench.install).body(`${bench.name}${gun ? `: ${GUNS[gun.id].name}` : ""}`);
+  for (const [label, icon] of slots) form.button(label, icon);
+  return form;
+}
+function swapGun(p, gun, code) {
+  const c = container(p), old = c.getItem(gun.slot); if (!old || parse(old.typeId).id !== gun.id) return false;
+  const fresh = new ItemStack(itemOf(gun.id, code), 1); if (old.nameTag) fresh.nameTag = old.nameTag;
+  fresh.setLore(mounted(gun.id, code).filter(Boolean).map((k) => `§7${MODS[k].name}`)); c.setItem(gun.slot, fresh); return true;
+}
+/** @returns {string} what happened; starts with §2 when something changed */
+function pressInstall(p, view, n) {
+  const guns = carriedGuns(p), gun = guns[view.cell], cell = n - SLOT.cell;
+  if (cell >= 0 && cell < GUN_CELLS) { if (guns[cell]) { view.cell = cell; const g = statsOf(guns[cell].id, guns[cell].code); return `${g.magazine} rounds, ${AMMO[g.ammo]}`; } return view.message; }
+  if (!gun) return "";
+  if (cell >= GUN_CELLS && cell < CELLS) {
+    const k = carriedMods(p, gun.id)[cell - GUN_CELLS]; if (!k) return view.message;
+    const m = MODS[k], old = mounted(gun.id, gun.code)[m.slot]; if (old === k) return `${m.name} is already mounted.`;
+    if (!swapGun(p, gun, withMod(gun.code, m.slot, m.index))) return "";
+    take(p, { items: [`arsenale:${k}`] }, 1); if (old) give(p, `arsenale:${old}`, 1);
+    return `§2Mounted ${m.name}`;
+  }
+  const slot = n - SLOT.cost;
+  if (slot >= 0 && slot < SLOTS.length) {
+    const k = mounted(gun.id, gun.code)[slot]; if (!k) return hasSlot(gun.id, slot) ? `${SLOTS[slot]}: empty. Tap an attachment on the left.` : `This gun has no place for a ${SLOTS[slot].toLowerCase()} attachment.`;
+    if (!swapGun(p, gun, withMod(gun.code, slot, 0))) return ""; give(p, `arsenale:${k}`, 1); return `§2Removed ${MODS[k].name}`;
+  }
+  return view.message;
+}
 function craft(p, recipe, times) {
   if (craftable(p, recipe) < times) {
     const missing = recipe.cost.filter(([m, n]) => count(p, MATERIALS[m]) < n).map(([m, n]) => `${n - count(p, MATERIALS[m])} ${MATERIALS[m].name}`);
@@ -71,17 +123,21 @@ function craft(p, recipe, times) {
 const pause = (ticks) => new Promise((done) => system.runTimeout(() => done(undefined), ticks));
 async function openBench(p, block, bench) {
   if (open.has(p.id)) return; open.add(p.id); game.beforeOpen(p);
-  const view = { tab: 0, cell: 0, message: bench.hint }, { typeId, dimension } = block, centre = block.center();
+  const first = bench.tabs[0].install ? "Tap an attachment to mount it, tap a slot to remove it." : bench.hint, view = { tab: 0, cell: 0, message: first }, { typeId, dimension } = block, centre = block.center();
   try {
     for (let busy = 0; p.isValid;) {
-      const answer = await buildForm(p, bench, view).show(p);
+      const answer = await (bench.tabs[view.tab].install ? buildInstallForm : buildForm)(p, bench, view).show(p);
       if (!p.isValid) return;
       if (answer.canceled) { if (answer.cancelationReason !== FormCancelationReason.UserBusy || ++busy > 20) return; await pause(4); continue; }
       busy = 0;
       const gone = !block.isValid || block.typeId !== typeId || p.dimension.id !== dimension.id || Math.hypot(p.location.x - centre.x, p.location.y - centre.y, p.location.z - centre.z) > 8;
       if (gone) return;
       const n = answer.selection ?? -1, tab = bench.tabs[view.tab], recipe = tab.recipes[view.cell];
-      if (n < SLOT.tab + TABS) { if (bench.tabs[n]) { view.tab = n; view.cell = 0; view.message = bench.hint; } }
+      if (n < SLOT.tab + TABS) { if (bench.tabs[n]) { view.tab = n; view.cell = 0; view.message = bench.tabs[n].install ? first : bench.hint; } }
+      else if (tab.install) {
+        view.message = pressInstall(p, view, n);
+        if (view.message.startsWith("§2")) game.playSound(p, view.message.startsWith("§2Mounted") ? bench.sounds[1] : bench.sounds[0], .8);
+      }
       else if (n < SLOT.cell + CELLS) { if (tab.recipes[n - SLOT.cell]) { view.cell = n - SLOT.cell; view.message = bench.hint; } }
       else if (n >= SLOT.cost && n < SLOT.cost + COSTS && recipe.cost[n - SLOT.cost]) { const [m, need] = recipe.cost[n - SLOT.cost]; view.message = `${MATERIALS[m].name}\nYou have ${count(p, MATERIALS[m])}, you need ${need}`; }
       else if (n === SLOT.craft || n === SLOT.craftMany) {

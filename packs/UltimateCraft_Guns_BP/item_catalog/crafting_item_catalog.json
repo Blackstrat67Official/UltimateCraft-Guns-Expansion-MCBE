@@ -123,6 +123,10 @@
        "arsenale:bulwark_armor",
        "arsenale:bulwark_legs",
        "arsenale:bulwark_boots",
+       "arsenale:vest_soft",
+       "arsenale:vest_patrol",
+       "arsenale:vest_tactical",
+       "arsenale:vest_ceramic",
        "arsenale:nv_helmet",
        "arsenale:gas_mask"
       ]
@@ -170,12 +174,52 @@
      },
      {
       "group_identifier": {
+       "icon": "arsenale:a_scope",
+       "name": "arsenale:itemGroup.name.mod"
+      },
+      "items": [
+       "arsenale:h_dot",
+       "arsenale:h_sup",
+       "arsenale:h_comp",
+       "arsenale:h_laser",
+       "arsenale:h_mag",
+       "arsenale:s_holo",
+       "arsenale:s_sup",
+       "arsenale:s_barrel",
+       "arsenale:s_laser",
+       "arsenale:s_mag",
+       "arsenale:a_holo",
+       "arsenale:a_scope",
+       "arsenale:a_sup",
+       "arsenale:a_brake",
+       "arsenale:a_grip",
+       "arsenale:a_mag",
+       "arsenale:n_thermal",
+       "arsenale:n_sup",
+       "arsenale:n_brake",
+       "arsenale:n_bipod",
+       "arsenale:n_mag",
+       "arsenale:g_reflex",
+       "arsenale:g_choke",
+       "arsenale:g_duck",
+       "arsenale:g_grip",
+       "arsenale:g_mag",
+       "arsenale:v_sight",
+       "arsenale:v_barrel",
+       "arsenale:v_he",
+       "arsenale:v_guid",
+       "arsenale:v_belt"
+      ]
+     },
+     {
+      "group_identifier": {
        "icon": "arsenale:assembly_bench",
        "name": "arsenale:itemGroup.name.banchi"
       },
       "items": [
        "arsenale:parts_bench",
-       "arsenale:assembly_bench"
+       "arsenale:assembly_bench",
+       "arsenale:mod_bench"
       ]
      }
     ]

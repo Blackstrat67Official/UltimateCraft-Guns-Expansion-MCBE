@@ -1,0 +1,22 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:s_mag",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_s_mag"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.s_mag.name"
+   },
+   "minecraft:max_stack_size": 16
+  }
+ }
+}

@@ -18,6 +18,7 @@
    "animations": {
     "fp": "animation.arsenale.lupo.fp",
     "tp": "animation.arsenale.lupo.tp",
+    "ottica": "animation.arsenale.lupo.ottica",
     "riposo": "animation.arsenale.lupo.riposo",
     "sparo": "animation.arsenale.lupo.sparo",
     "ricarica": "animation.arsenale.lupo.ricarica",

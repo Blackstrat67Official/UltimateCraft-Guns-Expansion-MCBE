@@ -41,15 +41,15 @@ export const MATERIALS = {
 };
 
 export const BENCHES = {
-  parts_bench: { name: "Gunsmith Parts Bench", theme: "§1", hint: "Red means that some materials are missing. Tap an ingredient to see its name.", sounds: ["arsenale.motosega_taglio", "arsenale.cartuccia"], tabs: [
-    { name: "Barrels & Frames", icon: "textures/items/arsenale/canna", recipes: [
+  parts_bench: { install: null, name: "Gunsmith Parts Bench", theme: "§1", hint: "Red means that some materials are missing. Tap an ingredient to see its name.", sounds: ["arsenale.motosega_taglio", "arsenale.cartuccia"], tabs: [
+    { name: "Barrels & Frames", icon: "textures/items/arsenale/canna", install: false, recipes: [
       {"id": "short_barrel", "name": "Short Barrel", "icon": "textures/items/arsenale/short_barrel", "count": 1, "about": "Machined tube for handguns and compact weapons.", "cost": [["iron", 1], ["copper", 1]]},
       {"id": "canna", "name": "Steel Barrel", "icon": "textures/items/arsenale/canna", "count": 1, "about": "Rifled barrel, the heart of most weapons.", "cost": [["iron", 2], ["copper", 1]]},
       {"id": "heavy_barrel", "name": "Heavy Barrel", "icon": "textures/items/arsenale/heavy_barrel", "count": 1, "about": "Thick barrel with a muzzle brake for powerful rounds.", "cost": [["iron", 4], ["copper", 2], ["quartz", 1]]},
       {"id": "polymer_frame", "name": "Polymer Frame", "icon": "textures/items/arsenale/polymer_frame", "count": 1, "about": "Light frame for modern handguns and PDWs.", "cost": [["iron", 1], ["coal", 2], ["nugget", 2]]},
       {"id": "steel_receiver", "name": "Steel Receiver", "icon": "textures/items/arsenale/steel_receiver", "count": 1, "about": "Solid body that holds every other part together.", "cost": [["iron", 3], ["redstone", 1]]},
     ] },
-    { name: "Mechanisms", icon: "textures/items/arsenale/bolt_carrier", recipes: [
+    { name: "Mechanisms", icon: "textures/items/arsenale/bolt_carrier", install: false, recipes: [
       {"id": "meccanismo", "name": "Trigger Assembly", "icon": "textures/items/arsenale/meccanismo", "count": 1, "about": "Trigger, spring and hammer.", "cost": [["iron", 1], ["redstone", 1], ["nugget", 1]]},
       {"id": "bolt_carrier", "name": "Bolt Carrier Group", "icon": "textures/items/arsenale/bolt_carrier", "count": 1, "about": "Loads and locks each round.", "cost": [["iron", 2], ["nugget", 3]]},
       {"id": "revolver_cylinder", "name": "Revolver Cylinder", "icon": "textures/items/arsenale/revolver_cylinder", "count": 1, "about": "Six chambers, perfectly aligned.", "cost": [["iron", 2], ["copper", 1]]},
@@ -57,22 +57,22 @@ export const BENCHES = {
       {"id": "drum_magazine", "name": "Drum Magazine", "icon": "textures/items/arsenale/drum_magazine", "count": 1, "about": "High capacity for heavy fire.", "cost": [["iron", 3], ["copper", 2], ["redstone", 1]]},
       {"id": "rotary_motor", "name": "Rotary Motor", "icon": "textures/items/arsenale/rotary_motor", "count": 1, "about": "Spins the barrels of a minigun.", "cost": [["iron_block", 1], ["redstone_block", 1], ["copper", 4], ["gold", 2]]},
     ] },
-    { name: "Grips & Stocks", icon: "textures/items/arsenale/wood_stock", recipes: [
+    { name: "Grips & Stocks", icon: "textures/items/arsenale/wood_stock", install: false, recipes: [
       {"id": "impugnatura", "name": "Weapon Grip", "icon": "textures/items/arsenale/impugnatura", "count": 1, "about": "Checkered grip for a firm hold.", "cost": [["planks", 2], ["coal", 1], ["nugget", 1]]},
       {"id": "wood_stock", "name": "Wooden Stock", "icon": "textures/items/arsenale/wood_stock", "count": 1, "about": "Classic walnut stock.", "cost": [["planks", 4], ["nugget", 2]]},
       {"id": "tactical_stock", "name": "Tactical Stock", "icon": "textures/items/arsenale/tactical_stock", "count": 1, "about": "Adjustable polymer stock.", "cost": [["iron", 1], ["coal", 2], ["leather", 1]]},
     ] },
-    { name: "Attachments", icon: "textures/items/arsenale/rifle_scope", recipes: [
+    { name: "Attachments", icon: "textures/items/arsenale/rifle_scope", install: false, recipes: [
       {"id": "reflex_sight", "name": "Reflex Sight", "icon": "textures/items/arsenale/reflex_sight", "count": 1, "about": "Red dot for quick aiming.", "cost": [["glass", 1], ["redstone", 2], ["gold", 1], ["iron", 1]]},
       {"id": "rifle_scope", "name": "Rifle Scope", "icon": "textures/items/arsenale/rifle_scope", "count": 1, "about": "Magnified optic for long range.", "cost": [["glass", 3], ["iron", 2], ["copper", 1], ["quartz", 1]]},
       {"id": "suppressor", "name": "Suppressor", "icon": "textures/items/arsenale/suppressor", "count": 1, "about": "Quiets the shot.", "cost": [["iron", 2], ["wool", 1], ["nugget", 2]]},
     ] },
-    { name: "Gear Parts", icon: "textures/items/arsenale/ballistic_plate", recipes: [
+    { name: "Gear Parts", icon: "textures/items/arsenale/ballistic_plate", install: false, recipes: [
       {"id": "kevlar_fabric", "name": "Kevlar Fabric", "icon": "textures/items/arsenale/kevlar_fabric", "count": 1, "about": "Tough woven cloth for body gear.", "cost": [["wool", 1], ["string", 2], ["coal", 1]]},
       {"id": "ballistic_plate", "name": "Ballistic Plate", "icon": "textures/items/arsenale/ballistic_plate", "count": 1, "about": "Stops bullets. Goes inside vests and helmets.", "cost": [["iron", 3], ["quartz", 1]]},
       {"id": "optic_tube", "name": "Night Vision Tube", "icon": "textures/items/arsenale/optic_tube", "count": 1, "about": "Turns faint light into a clear picture.", "cost": [["glass", 1], ["redstone", 2], ["copper", 1], ["gold", 1]]},
     ] },
-    { name: "Ammunition", icon: "textures/items/arsenale/muni_556", recipes: [
+    { name: "Ammunition", icon: "textures/items/arsenale/muni_556", install: false, recipes: [
       {"id": "muni_9mm", "name": "9mm Ammo", "icon": "textures/items/arsenale/muni_9mm", "count": 24, "about": "Makes 24 rounds at a time.", "cost": [["nugget", 1], ["copper", 1], ["gunpowder", 1]]},
       {"id": "muni_magnum", "name": ".357 Magnum / .45 Ammo", "icon": "textures/items/arsenale/muni_magnum", "count": 16, "about": "Makes 16 rounds at a time.", "cost": [["nugget", 2], ["copper", 1], ["gunpowder", 1]]},
       {"id": "muni_556", "name": "5.56mm Ammo", "icon": "textures/items/arsenale/muni_556", "count": 24, "about": "Makes 24 rounds at a time.", "cost": [["iron", 1], ["copper", 1], ["gunpowder", 1]]},
@@ -83,8 +83,8 @@ export const BENCHES = {
       {"id": "muni_rocket", "name": "HE Rocket", "icon": "textures/items/arsenale/muni_rocket", "count": 1, "about": "Makes 1 rounds at a time.", "cost": [["iron", 2], ["gunpowder", 3], ["redstone", 1]]},
     ] },
   ] },
-  assembly_bench: { name: "Weapon Assembly Bench", theme: "§2", hint: "Make the parts at the Gunsmith Parts Bench, then put them together here.", sounds: ["arsenale.caricatore_dentro", "arsenale.carrello"], tabs: [
-    { name: "Handguns", icon: "textures/items/arsenale/vipera", recipes: [
+  assembly_bench: { install: null, name: "Weapon Assembly Bench", theme: "§2", hint: "Make the parts at the Gunsmith Parts Bench, then put them together here.", sounds: ["arsenale.caricatore_dentro", "arsenale.carrello"], tabs: [
+    { name: "Handguns", icon: "textures/items/arsenale/vipera", install: false, recipes: [
       {"id": "vipera", "name": "Kessler P9 Compact", "icon": "textures/items/arsenale/vipera", "count": 1, "about": "15 rounds, 9mm Ammo", "stats": [["Damage", 0.34], ["Fire rate", 0.5], ["Range", 0.22], ["Control", 0.8]], "cost": [["short_barrel", 1], ["polymer_frame", 1], ["meccanismo", 1], ["impugnatura", 1], ["box_magazine", 1]]},
       {"id": "centurione", "name": "Harlan M45 Classic", "icon": "textures/items/arsenale/centurione", "count": 1, "about": "8 rounds, .357 Magnum / .45 Ammo", "stats": [["Damage", 0.4], ["Fire rate", 0.45], ["Range", 0.23], ["Control", 0.74]], "cost": [["short_barrel", 1], ["steel_receiver", 1], ["meccanismo", 1], ["impugnatura", 1], ["box_magazine", 1]]},
       {"id": "falco", "name": "Kessler P9 Match", "icon": "textures/items/arsenale/falco", "count": 1, "about": "17 rounds, 9mm Ammo", "stats": [["Damage", 0.37], ["Fire rate", 0.5], ["Range", 0.27], ["Control", 0.82]], "cost": [["canna", 1], ["polymer_frame", 1], ["meccanismo", 1], ["impugnatura", 1], ["box_magazine", 1], ["gold", 2]]},
@@ -95,14 +95,14 @@ export const BENCHES = {
       {"id": "mastino", "name": "Cordell Snub .357", "icon": "textures/items/arsenale/mastino", "count": 1, "about": "5 rounds, .357 Magnum / .45 Ammo", "stats": [["Damage", 0.45], ["Fire rate", 0.38], ["Range", 0.18], ["Control", 0.64]], "cost": [["short_barrel", 1], ["steel_receiver", 1], ["revolver_cylinder", 1], ["meccanismo", 1], ["impugnatura", 1]]},
       {"id": "tk30", "name": "Volkov TK-30", "icon": "textures/items/arsenale/tk30", "count": 1, "about": "8 rounds, 9mm Ammo", "stats": [["Damage", 0.4], ["Fire rate", 0.5], ["Range", 0.25], ["Control", 0.76]], "cost": [["short_barrel", 1], ["steel_receiver", 1], ["meccanismo", 1], ["impugnatura", 1], ["box_magazine", 1]]},
     ] },
-    { name: "Submachine Guns", icon: "textures/items/arsenale/cobra", recipes: [
+    { name: "Submachine Guns", icon: "textures/items/arsenale/cobra", install: false, recipes: [
       {"id": "vespa", "name": "Varga PDW-9", "icon": "textures/items/arsenale/vespa", "count": 1, "about": "32 rounds, 9mm Ammo", "stats": [["Damage", 0.3], ["Fire rate", 0.71], ["Range", 0.2], ["Control", 0.86]], "cost": [["short_barrel", 1], ["polymer_frame", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["box_magazine", 1], ["reflex_sight", 1]]},
       {"id": "cobra", "name": "Norden MP-95", "icon": "textures/items/arsenale/cobra", "count": 1, "about": "30 rounds, 9mm Ammo", "stats": [["Damage", 0.34], ["Fire rate", 0.71], ["Range", 0.24], ["Control", 0.86]], "cost": [["canna", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["tactical_stock", 1], ["box_magazine", 1]]},
       {"id": "gangster", "name": "Harlan M1926 SMG", "icon": "textures/items/arsenale/gangster", "count": 1, "about": "50 rounds, .357 Magnum / .45 Ammo", "stats": [["Damage", 0.35], ["Fire rate", 0.71], ["Range", 0.22], ["Control", 0.82]], "cost": [["canna", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["wood_stock", 1], ["drum_magazine", 1]]},
       {"id": "mantide", "name": "Falk TX-57", "icon": "textures/items/arsenale/mantide", "count": 1, "about": "50 rounds, 9mm Ammo", "stats": [["Damage", 0.26], ["Fire rate", 1], ["Range", 0.24], ["Control", 0.9]], "cost": [["short_barrel", 1], ["polymer_frame", 2], ["bolt_carrier", 1], ["meccanismo", 1], ["box_magazine", 2], ["reflex_sight", 1]]},
       {"id": "um45", "name": "Norden UM-45", "icon": "textures/items/arsenale/um45", "count": 1, "about": "25 rounds, .357 Magnum / .45 Ammo", "stats": [["Damage", 0.4], ["Fire rate", 0.58], ["Range", 0.25], ["Control", 0.82]], "cost": [["canna", 1], ["polymer_frame", 2], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["tactical_stock", 1], ["box_magazine", 1], ["reflex_sight", 1]]},
     ] },
-    { name: "Assault Rifles", icon: "textures/items/arsenale/lupo", recipes: [
+    { name: "Assault Rifles", icon: "textures/items/arsenale/lupo", install: false, recipes: [
       {"id": "lupo", "name": "Arden CR-556", "icon": "textures/items/arsenale/lupo", "count": 1, "about": "30 rounds, 5.56mm Ammo", "stats": [["Damage", 0.37], ["Fire rate", 0.71], ["Range", 0.41], ["Control", 0.82]], "cost": [["canna", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["tactical_stock", 1], ["box_magazine", 1], ["reflex_sight", 1]]},
       {"id": "orso", "name": "Volkov VK-62", "icon": "textures/items/arsenale/orso", "count": 1, "about": "30 rounds, 7.62mm Ammo", "stats": [["Damage", 0.43], ["Fire rate", 0.58], ["Range", 0.4], ["Control", 0.74]], "cost": [["canna", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["wood_stock", 1], ["box_magazine", 1]]},
       {"id": "grifone", "name": "Falk BX-21 Bullpup", "icon": "textures/items/arsenale/grifone", "count": 1, "about": "30 rounds, 5.56mm Ammo", "stats": [["Damage", 0.38], ["Fire rate", 0.71], ["Range", 0.41], ["Control", 0.82]], "cost": [["canna", 1], ["polymer_frame", 2], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["box_magazine", 1], ["reflex_sight", 1]]},
@@ -112,26 +112,26 @@ export const BENCHES = {
       {"id": "gx36", "name": "Norden GX-36", "icon": "textures/items/arsenale/gx36", "count": 1, "about": "30 rounds, 5.56mm Ammo", "stats": [["Damage", 0.38], ["Fire rate", 0.71], ["Range", 0.43], ["Control", 0.83]], "cost": [["canna", 1], ["polymer_frame", 2], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["tactical_stock", 1], ["box_magazine", 1], ["reflex_sight", 1]]},
       {"id": "av9", "name": "Volkov AV-9 Silent", "icon": "textures/items/arsenale/av9", "count": 1, "about": "20 rounds, 7.62mm Ammo", "stats": [["Damage", 0.48], ["Fire rate", 0.58], ["Range", 0.34], ["Control", 0.84]], "cost": [["heavy_barrel", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["wood_stock", 1], ["box_magazine", 1], ["suppressor", 1], ["reflex_sight", 1]]},
     ] },
-    { name: "Sniper & Marksman Rifles", icon: "textures/items/arsenale/artico", recipes: [
+    { name: "Sniper & Marksman Rifles", icon: "textures/items/arsenale/artico", install: false, recipes: [
       {"id": "aquila", "name": "Brenner Alpine .308", "icon": "textures/items/arsenale/aquila", "count": 1, "about": "5 rounds, 7.62mm Ammo", "stats": [["Damage", 0.77], ["Fire rate", 0.2], ["Range", 0.82], ["Control", 0.44]], "cost": [["heavy_barrel", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["wood_stock", 1], ["rifle_scope", 1]]},
       {"id": "artico", "name": "Norden LRS-7", "icon": "textures/items/arsenale/artico", "count": 1, "about": "5 rounds, 7.62mm Ammo", "stats": [["Damage", 0.85], ["Fire rate", 0.18], ["Range", 0.91], ["Control", 0.4]], "cost": [["heavy_barrel", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["tactical_stock", 1], ["box_magazine", 1], ["rifle_scope", 1]]},
       {"id": "tuono", "name": "Ravelin AMR-50", "icon": "textures/items/arsenale/tuono", "count": 1, "about": "10 rounds, .50 Cal Ammo", "stats": [["Damage", 1], ["Fire rate", 0.21], ["Range", 1], ["Control", 0.12]], "cost": [["heavy_barrel", 2], ["steel_receiver", 2], ["bolt_carrier", 2], ["meccanismo", 1], ["impugnatura", 1], ["tactical_stock", 1], ["box_magazine", 1], ["rifle_scope", 1]]},
       {"id": "cacciatore", "name": "Cordell 1891 Lever-Action", "icon": "textures/items/arsenale/cacciatore", "count": 1, "about": "8 rounds, .357 Magnum / .45 Ammo", "stats": [["Damage", 0.62], ["Fire rate", 0.27], ["Range", 0.45], ["Control", 0.6]], "cost": [["canna", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["wood_stock", 1]]},
       {"id": "svk63", "name": "Volkov SVK-63", "icon": "textures/items/arsenale/svk63", "count": 1, "about": "10 rounds, 7.62mm Ammo", "stats": [["Damage", 0.69], ["Fire rate", 0.32], ["Range", 0.77], ["Control", 0.56]], "cost": [["heavy_barrel", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["wood_stock", 1], ["box_magazine", 1], ["rifle_scope", 1]]},
     ] },
-    { name: "Shotguns", icon: "textures/items/arsenale/rinoceronte", recipes: [
+    { name: "Shotguns", icon: "textures/items/arsenale/rinoceronte", install: false, recipes: [
       {"id": "rinoceronte", "name": "Harlan PG-12", "icon": "textures/items/arsenale/rinoceronte", "count": 1, "about": "6 rounds, 12 Gauge Shells", "stats": [["Damage", 0.74], ["Fire rate", 0.24], ["Range", 0.12], ["Control", 0.44]], "cost": [["canna", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["wood_stock", 1]]},
       {"id": "doppietta", "name": "Brenner Double 12", "icon": "textures/items/arsenale/doppietta", "count": 1, "about": "2 rounds, 12 Gauge Shells", "stats": [["Damage", 0.89], ["Fire rate", 0.41], ["Range", 0.1], ["Control", 0.32]], "cost": [["canna", 2], ["steel_receiver", 1], ["meccanismo", 1], ["wood_stock", 1]]},
       {"id": "bufalo", "name": "Varga XS-12", "icon": "textures/items/arsenale/bufalo", "count": 1, "about": "12 rounds, 12 Gauge Shells", "stats": [["Damage", 0.63], ["Fire rate", 0.38], ["Range", 0.11], ["Control", 0.56]], "cost": [["canna", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["tactical_stock", 1], ["drum_magazine", 1], ["reflex_sight", 1]]},
       {"id": "ks12", "name": "Volkov KS-12", "icon": "textures/items/arsenale/ks12", "count": 1, "about": "8 rounds, 12 Gauge Shells", "stats": [["Damage", 0.71], ["Fire rate", 0.38], ["Range", 0.12], ["Control", 0.52]], "cost": [["heavy_barrel", 1], ["steel_receiver", 1], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["tactical_stock", 1], ["box_magazine", 1], ["reflex_sight", 1]]},
     ] },
-    { name: "Heavy Weapons", icon: "textures/items/arsenale/tempesta", recipes: [
+    { name: "Heavy Weapons", icon: "textures/items/arsenale/tempesta", install: false, recipes: [
       {"id": "martello_mg", "name": "Falk LMG-88", "icon": "textures/items/arsenale/martello_mg", "count": 1, "about": "100 rounds, 7.62mm Ammo", "stats": [["Damage", 0.4], ["Fire rate", 0.71], ["Range", 0.45], ["Control", 0.8]], "cost": [["heavy_barrel", 2], ["steel_receiver", 2], ["bolt_carrier", 1], ["meccanismo", 1], ["impugnatura", 1], ["tactical_stock", 1], ["drum_magazine", 1]]},
       {"id": "tempesta", "name": "Ravelin Cyclone XM-9", "icon": "textures/items/arsenale/tempesta", "count": 1, "about": "200 rounds, 5.56mm Ammo", "stats": [["Damage", 0.34], ["Fire rate", 1], ["Range", 0.41], ["Control", 0.88]], "cost": [["canna", 6], ["steel_receiver", 2], ["rotary_motor", 1], ["meccanismo", 1], ["impugnatura", 2], ["drum_magazine", 2], ["diamond", 2]]},
       {"id": "gl6", "name": "Ravelin GL-6", "icon": "textures/items/arsenale/gl6", "count": 1, "about": "6 rounds, 40mm Grenade", "stats": [["Damage", 1], ["Fire rate", 0.27], ["Range", 0.41], ["Control", 0.6]], "cost": [["heavy_barrel", 1], ["steel_receiver", 2], ["revolver_cylinder", 2], ["meccanismo", 1], ["impugnatura", 2], ["tactical_stock", 1], ["reflex_sight", 1]]},
       {"id": "rl7", "name": "Volkov RL-7", "icon": "textures/items/arsenale/rl7", "count": 1, "about": "1 rounds, HE Rocket", "stats": [["Damage", 1], ["Fire rate", 0.08], ["Range", 0.64], ["Control", 0.44]], "cost": [["heavy_barrel", 2], ["steel_receiver", 1], ["meccanismo", 1], ["impugnatura", 2], ["wood_stock", 1], ["rifle_scope", 1], ["diamond", 1]]},
     ] },
-    { name: "Body Gear", icon: "textures/items/arsenale/plate_carrier", recipes: [
+    { name: "Body Gear", icon: "textures/items/arsenale/plate_carrier", install: false, recipes: [
       {"id": "combat_helmet", "name": "Kessler TH-3 Combat Helmet", "icon": "textures/items/arsenale/combat_helmet", "count": 1, "about": "Light helmet with headset.", "stats": [["Armor", 0.25], ["Durability", 0.46]], "cost": [["kevlar_fabric", 2], ["ballistic_plate", 1]]},
       {"id": "plate_carrier", "name": "Kessler PC-2 Plate Carrier", "icon": "textures/items/arsenale/plate_carrier", "count": 1, "about": "Vest with pouches and radio. Full Kessler set: Speed.", "stats": [["Armor", 0.75], ["Durability", 0.66]], "cost": [["kevlar_fabric", 4], ["ballistic_plate", 2]]},
       {"id": "combat_pants", "name": "Kessler Combat Pants", "icon": "textures/items/arsenale/combat_pants", "count": 1, "about": "Knee pads and thigh holster.", "stats": [["Armor", 0.62], ["Durability", 0.62]], "cost": [["kevlar_fabric", 3], ["ballistic_plate", 1]]},
@@ -140,8 +140,59 @@ export const BENCHES = {
       {"id": "bulwark_armor", "name": "Ravelin Bulwark Armor", "icon": "textures/items/arsenale/bulwark_armor", "count": 1, "about": "Very strong, but heavy. Full Bulwark set: Resistance.", "stats": [["Armor", 1.0], ["Durability", 1.0]], "cost": [["kevlar_fabric", 4], ["ballistic_plate", 6], ["diamond", 1]]},
       {"id": "bulwark_legs", "name": "Ravelin Bulwark Leg Plates", "icon": "textures/items/arsenale/bulwark_legs", "count": 1, "about": "Steel over kevlar.", "stats": [["Armor", 0.75], ["Durability", 0.93]], "cost": [["kevlar_fabric", 3], ["ballistic_plate", 4]]},
       {"id": "bulwark_boots", "name": "Ravelin Bulwark Boots", "icon": "textures/items/arsenale/bulwark_boots", "count": 1, "about": "Plated boots.", "stats": [["Armor", 0.38], ["Durability", 0.81]], "cost": [["kevlar_fabric", 1], ["ballistic_plate", 2], ["leather", 2]]},
+      {"id": "vest_soft", "name": "Soft Vest IIA", "icon": "textures/items/arsenale/vest_soft", "count": 1, "about": "Thin and light, hides under clothes. Stops 15% of bullet damage.", "stats": [["Armor", 0.38], ["Durability", 0.38]], "cost": [["kevlar_fabric", 3]]},
+      {"id": "vest_patrol", "name": "Patrol Vest IIIA", "icon": "textures/items/arsenale/vest_patrol", "count": 1, "about": "Police vest with radio. Stops 25% of bullet damage.", "stats": [["Armor", 0.5], ["Durability", 0.51]], "cost": [["kevlar_fabric", 4], ["iron", 1]]},
+      {"id": "vest_tactical", "name": "Tactical Vest III", "icon": "textures/items/arsenale/vest_tactical", "count": 1, "about": "Steel plates and pouches. Stops 35% of bullet damage.", "stats": [["Armor", 0.75], ["Durability", 0.7]], "cost": [["kevlar_fabric", 4], ["ballistic_plate", 2], ["leather", 1]]},
+      {"id": "vest_ceramic", "name": "Ceramic Vest IV", "icon": "textures/items/arsenale/vest_ceramic", "count": 1, "about": "Ceramic plates, collar and shoulders. Stops 50% of bullet damage.", "stats": [["Armor", 0.88], ["Durability", 0.86]], "cost": [["kevlar_fabric", 4], ["ballistic_plate", 3], ["quartz", 4]]},
       {"id": "nv_helmet", "name": "Norden NV-4 Night Vision", "icon": "textures/items/arsenale/nv_helmet", "count": 1, "about": "Lets you see in the dark.", "stats": [["Armor", 0.25], ["Durability", 0.46]], "cost": [["kevlar_fabric", 2], ["ballistic_plate", 1], ["optic_tube", 2]]},
       {"id": "gas_mask", "name": "Norden GM-12 Gas Mask", "icon": "textures/items/arsenale/gas_mask", "count": 1, "about": "Stops poison and nausea.", "stats": [["Armor", 0.12], ["Durability", 0.35]], "cost": [["kevlar_fabric", 1], ["glass", 2], ["coal", 4], ["iron", 1]]},
+    ] },
+  ] },
+  mod_bench: { install: "§3", name: "Weapon Mod Bench", theme: "§4", hint: "Attachments fit only their own kind of weapon.", sounds: ["arsenale.caricatore_via", "arsenale.caricatore_dentro"], tabs: [
+    { name: "Your weapons", icon: "textures/ui/anvil_icon", install: true, recipes: [
+    ] },
+    { name: "Handgun Attachments", icon: "textures/items/arsenale/h_sup", install: false, recipes: [
+      {"id": "h_dot", "name": "Pistol Micro Dot", "icon": "textures/items/arsenale/h_dot", "count": 1, "about": "Tiny red dot for the slide. Steadier aim.", "cost": [["glass", 1], ["redstone", 1], ["iron", 1]]},
+      {"id": "h_sup", "name": "Pistol Suppressor", "icon": "textures/items/arsenale/h_sup", "count": 1, "about": "Quiet shots, no muzzle flash.", "cost": [["iron", 2], ["nugget", 2]]},
+      {"id": "h_comp", "name": "Pistol Compensator", "icon": "textures/items/arsenale/h_comp", "count": 1, "about": "Vents push the muzzle down: much less recoil.", "cost": [["iron", 2], ["copper", 1]]},
+      {"id": "h_laser", "name": "Pistol Laser", "icon": "textures/items/arsenale/h_laser", "count": 1, "about": "Shows where you hit. Accurate from the hip.", "cost": [["redstone", 2], ["glass", 1], ["copper", 1]]},
+      {"id": "h_mag", "name": "Extended Pistol Magazine", "icon": "textures/items/arsenale/h_mag", "count": 1, "about": "60% more rounds.", "cost": [["iron", 1], ["nugget", 3]]},
+    ] },
+    { name: "SMG Attachments", icon: "textures/items/arsenale/s_holo", install: false, recipes: [
+      {"id": "s_holo", "name": "SMG Holo Sight", "icon": "textures/items/arsenale/s_holo", "count": 1, "about": "Compact holographic sight.", "cost": [["glass", 1], ["redstone", 2], ["iron", 1]]},
+      {"id": "s_sup", "name": "SMG Suppressor", "icon": "textures/items/arsenale/s_sup", "count": 1, "about": "Quiet shots, no muzzle flash.", "cost": [["iron", 3], ["nugget", 2]]},
+      {"id": "s_barrel", "name": "SMG Extended Barrel", "icon": "textures/items/arsenale/s_barrel", "count": 1, "about": "More range and damage.", "cost": [["iron", 3], ["copper", 1]]},
+      {"id": "s_laser", "name": "SMG Laser", "icon": "textures/items/arsenale/s_laser", "count": 1, "about": "Shows where you hit. Accurate from the hip.", "cost": [["redstone", 2], ["glass", 1], ["copper", 1]]},
+      {"id": "s_mag", "name": "SMG Extended Magazine", "icon": "textures/items/arsenale/s_mag", "count": 1, "about": "70% more rounds.", "cost": [["iron", 2], ["nugget", 3]]},
+    ] },
+    { name: "Rifle Attachments", icon: "textures/items/arsenale/a_scope", install: false, recipes: [
+      {"id": "a_holo", "name": "Rifle Holo Sight", "icon": "textures/items/arsenale/a_holo", "count": 1, "about": "Wide holographic sight.", "cost": [["glass", 1], ["redstone", 2], ["iron", 2]]},
+      {"id": "a_scope", "name": "Rifle 4x Scope", "icon": "textures/items/arsenale/a_scope", "count": 1, "about": "Combat scope for long shots.", "cost": [["glass", 3], ["iron", 2], ["copper", 1]]},
+      {"id": "a_sup", "name": "Rifle Suppressor", "icon": "textures/items/arsenale/a_sup", "count": 1, "about": "Quiet shots, no muzzle flash.", "cost": [["iron", 4], ["nugget", 2]]},
+      {"id": "a_brake", "name": "Rifle Muzzle Brake", "icon": "textures/items/arsenale/a_brake", "count": 1, "about": "Much less recoil in long bursts.", "cost": [["iron", 3], ["copper", 1]]},
+      {"id": "a_grip", "name": "Rifle Angled Grip", "icon": "textures/items/arsenale/a_grip", "count": 1, "about": "Better control, also from the hip.", "cost": [["iron", 1], ["coal", 2], ["leather", 1]]},
+      {"id": "a_mag", "name": "Rifle Drum Magazine", "icon": "textures/items/arsenale/a_mag", "count": 1, "about": "Twice as many rounds.", "cost": [["iron", 3], ["nugget", 4], ["redstone", 1]]},
+    ] },
+    { name: "Sniper Attachments", icon: "textures/items/arsenale/n_thermal", install: false, recipes: [
+      {"id": "n_thermal", "name": "Sniper Thermal Scope", "icon": "textures/items/arsenale/n_thermal", "count": 1, "about": "Marks living targets while you aim, even in the dark.", "cost": [["glass", 2], ["redstone", 3], ["quartz", 2], ["gold", 2]]},
+      {"id": "n_sup", "name": "Sniper Suppressor", "icon": "textures/items/arsenale/n_sup", "count": 1, "about": "Quiet shots, no muzzle flash.", "cost": [["iron", 4], ["leather", 1]]},
+      {"id": "n_brake", "name": "Sniper Muzzle Brake", "icon": "textures/items/arsenale/n_brake", "count": 1, "about": "Halves the kick.", "cost": [["iron", 4], ["copper", 2]]},
+      {"id": "n_bipod", "name": "Sniper Bipod", "icon": "textures/items/arsenale/n_bipod", "count": 1, "about": "Crouch on the ground for perfect accuracy and less recoil.", "cost": [["iron", 3], ["leather", 1]]},
+      {"id": "n_mag", "name": "Extended Sniper Magazine", "icon": "textures/items/arsenale/n_mag", "count": 1, "about": "60% more rounds.", "cost": [["iron", 2], ["nugget", 3]]},
+    ] },
+    { name: "Shotgun Attachments", icon: "textures/items/arsenale/g_choke", install: false, recipes: [
+      {"id": "g_reflex", "name": "Shotgun Reflex Sight", "icon": "textures/items/arsenale/g_reflex", "count": 1, "about": "Open sight for quick shots.", "cost": [["glass", 1], ["redstone", 1], ["iron", 1]]},
+      {"id": "g_choke", "name": "Shotgun Choke", "icon": "textures/items/arsenale/g_choke", "count": 1, "about": "Tighter pattern, more range.", "cost": [["iron", 2], ["copper", 2]]},
+      {"id": "g_duck", "name": "Shotgun Duckbill", "icon": "textures/items/arsenale/g_duck", "count": 1, "about": "50% more pellets over a wider area.", "cost": [["iron", 3], ["redstone", 1]]},
+      {"id": "g_grip", "name": "Shotgun Foregrip", "icon": "textures/items/arsenale/g_grip", "count": 1, "about": "Solid grip against the kick.", "cost": [["planks", 2], ["iron", 1]]},
+      {"id": "g_mag", "name": "Shotgun Extended Tube", "icon": "textures/items/arsenale/g_mag", "count": 1, "about": "50% more shells. A longer magazine on the KS-12.", "cost": [["iron", 2], ["copper", 1]]},
+    ] },
+    { name: "Heavy Attachments", icon: "textures/items/arsenale/v_barrel", install: false, recipes: [
+      {"id": "v_sight", "name": "Heavy Reflex Sight", "icon": "textures/items/arsenale/v_sight", "count": 1, "about": "Large window for heavy weapons.", "cost": [["glass", 2], ["redstone", 2], ["iron", 2]]},
+      {"id": "v_barrel", "name": "Heavy Cooled Barrel", "icon": "textures/items/arsenale/v_barrel", "count": 1, "about": "Vented shroud: much more accurate long bursts.", "cost": [["iron", 5], ["copper", 3]]},
+      {"id": "v_he", "name": "High-Explosive Loader", "icon": "textures/items/arsenale/v_he", "count": 1, "about": "40% wider explosions.", "cost": [["iron", 2], ["redstone", 3], ["gunpowder", 4]]},
+      {"id": "v_guid", "name": "Rocket Guidance Unit", "icon": "textures/items/arsenale/v_guid", "count": 1, "about": "Rockets follow your crosshair in flight.", "cost": [["iron", 2], ["redstone", 4], ["quartz", 2], ["gold", 2]]},
+      {"id": "v_belt", "name": "Heavy Ammo Box", "icon": "textures/items/arsenale/v_belt", "count": 1, "about": "50% more rounds.", "cost": [["iron", 4], ["leather", 1]]},
     ] },
   ] },
 };

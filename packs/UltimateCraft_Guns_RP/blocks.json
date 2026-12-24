@@ -9,5 +9,8 @@
  },
  "arsenale:assembly_bench": {
   "sound": "wood"
+ },
+ "arsenale:mod_bench": {
+  "sound": "metal"
  }
 }

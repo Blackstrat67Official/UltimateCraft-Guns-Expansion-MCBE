@@ -18,6 +18,7 @@
    "animations": {
     "fp": "animation.arsenale.orso.fp",
     "tp": "animation.arsenale.orso.tp",
+    "ottica": "animation.arsenale.orso.ottica",
     "riposo": "animation.arsenale.orso.riposo",
     "sparo": "animation.arsenale.orso.sparo",
     "ricarica": "animation.arsenale.orso.ricarica",

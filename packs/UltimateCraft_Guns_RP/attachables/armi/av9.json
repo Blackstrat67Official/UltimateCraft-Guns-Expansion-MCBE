@@ -18,6 +18,7 @@
    "animations": {
     "fp": "animation.arsenale.av9.fp",
     "tp": "animation.arsenale.av9.tp",
+    "ottica": "animation.arsenale.av9.ottica",
     "riposo": "animation.arsenale.av9.riposo",
     "sparo": "animation.arsenale.av9.sparo",
     "ricarica": "animation.arsenale.av9.ricarica",

@@ -83,6 +83,31 @@
     }
    }
   },
+  "controller.animation.arsenale.granata": {
+   "initial_state": "riposo",
+   "states": {
+    "riposo": {
+     "animations": [
+      "riposo"
+     ],
+     "transitions": [
+      {
+       "ricarica": "q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"
+      }
+     ]
+    },
+    "ricarica": {
+     "animations": [
+      "ricarica"
+     ],
+     "transitions": [
+      {
+       "riposo": "!(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)"
+      }
+     ]
+    }
+   }
+  },
   "controller.animation.arsenale.motosega": {
    "initial_state": "riposo",
    "states": {

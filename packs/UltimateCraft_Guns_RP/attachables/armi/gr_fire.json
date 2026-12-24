@@ -1,0 +1,40 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "arsenale:gr_fire",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint"
+   },
+   "textures": {
+    "default": "textures/entity/arsenale/gr_fire",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.arsenale.gr_fire"
+   },
+   "animations": {
+    "fp": "animation.arsenale.gr_fire.fp",
+    "tp": "animation.arsenale.gr_fire.tp",
+    "riposo": "animation.arsenale.gr_fire.riposo",
+    "ricarica": "animation.arsenale.gr_fire.ricarica",
+    "azione": "controller.animation.arsenale.granata"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "fp": "c.is_first_person"
+     },
+     {
+      "tp": "!c.is_first_person"
+     },
+     "azione"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default"
+   ]
+  }
+ }
+}

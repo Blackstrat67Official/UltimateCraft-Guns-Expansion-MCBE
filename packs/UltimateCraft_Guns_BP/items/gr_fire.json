@@ -1,0 +1,39 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:gr_fire",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_gr_fire"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.gr_fire.name"
+   },
+   "minecraft:max_stack_size": 16,
+   "minecraft:hand_equipped": true,
+   "minecraft:tags": {
+    "tags": [
+     "arsenale:braccia"
+    ]
+   },
+   "minecraft:interact_button": "action.arsenale.lancia",
+   "minecraft:use_modifiers": {
+    "use_duration": 72000,
+    "movement_modifier": 1.0,
+    "emit_vibrations": false
+   },
+   "minecraft:cooldown": {
+    "category": "arsenale:granata",
+    "duration": 1.3,
+    "type": "use"
+   }
+  }
+ }
+}

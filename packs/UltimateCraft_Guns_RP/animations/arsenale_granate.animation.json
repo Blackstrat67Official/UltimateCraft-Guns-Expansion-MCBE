@@ -1,0 +1,17 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.granata.gira": {
+   "loop": true,
+   "bones": {
+    "gira": {
+     "rotation": [
+      "variable.gira",
+      0.0,
+      "variable.gira * 0.35"
+     ]
+    }
+   }
+  }
+ }
+}

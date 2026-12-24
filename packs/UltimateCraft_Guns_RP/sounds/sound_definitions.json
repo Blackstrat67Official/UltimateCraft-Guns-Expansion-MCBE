@@ -1859,6 +1859,205 @@
      "load_on_low_memory": true
     }
    ]
+  },
+  "arsenale.gran_spoletta": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/gran_spoletta_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/gran_spoletta_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.gran_lancio": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/gran_lancio_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/gran_lancio_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/gran_lancio_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.gran_rimbalzo": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/gran_rimbalzo_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/gran_rimbalzo_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/gran_rimbalzo_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.gran_fumo": {
+   "category": "player",
+   "min_distance": 3.0,
+   "max_distance": 24.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/gran_fumo_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/gran_fumo_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.gran_lampo": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/gran_lampo_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/gran_lampo_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.gran_acufene": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/gran_acufene",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.gran_adesiva": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/gran_adesiva_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/gran_adesiva_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.gran_bip": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/gran_bip",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.gran_vampata": {
+   "category": "player",
+   "min_distance": 3.0,
+   "max_distance": 24.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/gran_vampata",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.gran_fuoco": {
+   "category": "player",
+   "min_distance": 3.0,
+   "max_distance": 24.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/gran_fuoco_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/gran_fuoco_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.paracadute": {
+   "category": "player",
+   "min_distance": 3.0,
+   "max_distance": 24.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/paracadute",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.pagina": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/pagina_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/pagina_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/pagina_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
   }
  }
 }

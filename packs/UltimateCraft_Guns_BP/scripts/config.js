@@ -61,10 +61,21 @@ export const AMMO = {"9mm": "9mm Ammo", "magnum": ".357 Magnum / .45 Ammo", "556
 // Grenades and rockets: set breakBlocks to true to let them destroy the terrain
 export const EXPLOSIONS = { breakBlocks: false, causeFire: false };
 
-export const GEAR = ["combat_helmet", "plate_carrier", "combat_pants", "combat_boots", "bulwark_helmet", "bulwark_armor", "bulwark_legs", "bulwark_boots", "vest_soft", "vest_patrol", "vest_tactical", "vest_ceramic", "nv_helmet", "gas_mask"];
+// Hand grenades: fuse, stuck and lasts in seconds, radius and reach in blocks
+export const GRENADES = {
+  gr_frag: {"name": "Harlan MK-4 Frag Grenade", "hud": 49, "kind": "frag", "fuse": 3.0, "radius": 3.2, "shrapnel": 9, "reach": 8},
+  gr_impact: {"name": "Volkov IG-5 Impact Grenade", "hud": 50, "kind": "impact", "fuse": 6.0, "radius": 2.5, "shrapnel": 6, "reach": 5},
+  gr_sticky: {"name": "Falk S-9 Sticky Grenade", "hud": 51, "kind": "sticky", "fuse": 8.0, "stuck": 2.0, "radius": 2.9, "shrapnel": 5, "reach": 5},
+  gr_smoke: {"name": "Norden SM-2 Smoke Grenade", "hud": 52, "kind": "smoke", "fuse": 1.8, "radius": 4.5, "lasts": 14},
+  gr_flash: {"name": "Kessler FB-7 Flashbang", "hud": 53, "kind": "flash", "fuse": 1.6, "radius": 14},
+  gr_fire: {"name": "Ravelin IN-3 Incendiary", "hud": 54, "kind": "fire", "fuse": 2.6, "radius": 3.4, "lasts": 9},
+  gr_gas: {"name": "Varga TG-4 Gas Grenade", "hud": 55, "kind": "gas", "fuse": 1.8, "radius": 4.0, "lasts": 12},
+};
+
+export const GEAR = ["combat_helmet", "plate_carrier", "combat_pants", "combat_boots", "bulwark_helmet", "bulwark_armor", "bulwark_legs", "bulwark_boots", "vest_soft", "vest_patrol", "vest_tactical", "vest_ceramic", "nv_helmet", "gas_mask", "wraith_hood", "wraith_cloak", "wraith_pants", "wraith_boots", "mastiff_helmet", "mastiff_jacket", "mastiff_legs", "mastiff_boots", "biosafe_hood", "biosafe_suit", "biosafe_pants", "biosafe_boots", "airborne_helmet", "airborne_harness", "airborne_pants", "airborne_boots"];
 
 // Part of the bullet damage stopped by each vest
-export const VESTS = {"vest_soft": 0.15, "vest_patrol": 0.25, "vest_tactical": 0.35, "vest_ceramic": 0.5, "plate_carrier": 0.3, "bulwark_armor": 0.45};
+export const VESTS = {"vest_soft": 0.15, "vest_patrol": 0.25, "vest_tactical": 0.35, "vest_ceramic": 0.5, "plate_carrier": 0.3, "bulwark_armor": 0.45, "wraith_cloak": 0.15, "mastiff_jacket": 0.45, "biosafe_suit": 0.05, "airborne_harness": 0.25};
 
 // Coatings (skins): the number is the last digit of the item id, 'item' is what the Weapon Mod Bench uses up
 export const SKINS = {"1": {"name": "All Black", "item": "coat_black"}};

@@ -128,7 +128,38 @@
        "arsenale:vest_tactical",
        "arsenale:vest_ceramic",
        "arsenale:nv_helmet",
-       "arsenale:gas_mask"
+       "arsenale:gas_mask",
+       "arsenale:wraith_hood",
+       "arsenale:wraith_cloak",
+       "arsenale:wraith_pants",
+       "arsenale:wraith_boots",
+       "arsenale:mastiff_helmet",
+       "arsenale:mastiff_jacket",
+       "arsenale:mastiff_legs",
+       "arsenale:mastiff_boots",
+       "arsenale:biosafe_hood",
+       "arsenale:biosafe_suit",
+       "arsenale:biosafe_pants",
+       "arsenale:biosafe_boots",
+       "arsenale:airborne_helmet",
+       "arsenale:airborne_harness",
+       "arsenale:airborne_pants",
+       "arsenale:airborne_boots"
+      ]
+     },
+     {
+      "group_identifier": {
+       "icon": "arsenale:gr_frag",
+       "name": "arsenale:itemGroup.name.granate"
+      },
+      "items": [
+       "arsenale:gr_frag",
+       "arsenale:gr_impact",
+       "arsenale:gr_sticky",
+       "arsenale:gr_smoke",
+       "arsenale:gr_flash",
+       "arsenale:gr_fire",
+       "arsenale:gr_gas"
       ]
      }
     ]
@@ -220,7 +251,8 @@
       "items": [
        "arsenale:parts_bench",
        "arsenale:assembly_bench",
-       "arsenale:mod_bench"
+       "arsenale:mod_bench",
+       "arsenale:field_manual"
       ]
      }
     ]

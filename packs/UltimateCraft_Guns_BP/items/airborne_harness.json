@@ -1,0 +1,43 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:airborne_harness",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_airborne_harness"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.airborne_harness.name"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:wearable": {
+    "slot": "slot.armor.chest",
+    "protection": 5
+   },
+   "minecraft:durability": {
+    "max_durability": 460
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_torso",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "arsenale:kevlar_fabric"
+      ],
+      "repair_amount": "q.max_durability * 0.3"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -721,6 +721,78 @@
   },
   "arsenale_gas_mask": {
    "textures": "textures/items/arsenale/gas_mask"
+  },
+  "arsenale_wraith_hood": {
+   "textures": "textures/items/arsenale/wraith_hood"
+  },
+  "arsenale_wraith_cloak": {
+   "textures": "textures/items/arsenale/wraith_cloak"
+  },
+  "arsenale_wraith_pants": {
+   "textures": "textures/items/arsenale/wraith_pants"
+  },
+  "arsenale_wraith_boots": {
+   "textures": "textures/items/arsenale/wraith_boots"
+  },
+  "arsenale_mastiff_helmet": {
+   "textures": "textures/items/arsenale/mastiff_helmet"
+  },
+  "arsenale_mastiff_jacket": {
+   "textures": "textures/items/arsenale/mastiff_jacket"
+  },
+  "arsenale_mastiff_legs": {
+   "textures": "textures/items/arsenale/mastiff_legs"
+  },
+  "arsenale_mastiff_boots": {
+   "textures": "textures/items/arsenale/mastiff_boots"
+  },
+  "arsenale_biosafe_hood": {
+   "textures": "textures/items/arsenale/biosafe_hood"
+  },
+  "arsenale_biosafe_suit": {
+   "textures": "textures/items/arsenale/biosafe_suit"
+  },
+  "arsenale_biosafe_pants": {
+   "textures": "textures/items/arsenale/biosafe_pants"
+  },
+  "arsenale_biosafe_boots": {
+   "textures": "textures/items/arsenale/biosafe_boots"
+  },
+  "arsenale_airborne_helmet": {
+   "textures": "textures/items/arsenale/airborne_helmet"
+  },
+  "arsenale_airborne_harness": {
+   "textures": "textures/items/arsenale/airborne_harness"
+  },
+  "arsenale_airborne_pants": {
+   "textures": "textures/items/arsenale/airborne_pants"
+  },
+  "arsenale_airborne_boots": {
+   "textures": "textures/items/arsenale/airborne_boots"
+  },
+  "arsenale_gr_frag": {
+   "textures": "textures/items/arsenale/gr_frag"
+  },
+  "arsenale_gr_impact": {
+   "textures": "textures/items/arsenale/gr_impact"
+  },
+  "arsenale_gr_sticky": {
+   "textures": "textures/items/arsenale/gr_sticky"
+  },
+  "arsenale_gr_smoke": {
+   "textures": "textures/items/arsenale/gr_smoke"
+  },
+  "arsenale_gr_flash": {
+   "textures": "textures/items/arsenale/gr_flash"
+  },
+  "arsenale_gr_fire": {
+   "textures": "textures/items/arsenale/gr_fire"
+  },
+  "arsenale_gr_gas": {
+   "textures": "textures/items/arsenale/gr_gas"
+  },
+  "arsenale_field_manual": {
+   "textures": "textures/items/arsenale/field_manual"
   }
  }
 }

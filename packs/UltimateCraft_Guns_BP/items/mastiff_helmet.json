@@ -1,0 +1,43 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:mastiff_helmet",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_mastiff_helmet"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.mastiff_helmet.name"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:wearable": {
+    "slot": "slot.armor.head",
+    "protection": 3
+   },
+   "minecraft:durability": {
+    "max_durability": 560
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_head",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "arsenale:kevlar_fabric"
+      ],
+      "repair_amount": "q.max_durability * 0.3"
+     }
+    ]
+   }
+  }
+ }
+}

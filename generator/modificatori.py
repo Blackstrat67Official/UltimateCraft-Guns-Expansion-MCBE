@@ -1,6 +1,6 @@
 """Modificatori delle armi: ogni categoria ha i suoi. Disegni attorno al punto di attacco, posizioni calcolate sul modello di ogni arma.
 Posti: 0 mirino, 1 bocca, 2 binario, 3 caricatore. Un'arma modificata e' un oggetto a parte (arsenale:<arma>_m<4 cifre>), una cifra per posto."""
-from braccia import *; from componenti import I,CU,AU,NU,RE,CO,PL,GL,QZ,LE,DI
+from braccia import *; from componenti import I,CU,AU,NU,RE,CO,PL,GL,QZ,LE,DI,ST,BR,PM,CF,TI,CB
 MAT.update({'reticolo_t':((225,96,20),0,0,0,'reticolo'),'tela':((118,108,78),.12,.1,.05,'corda'),'blu_o':((40,74,118),.08,.2,.3,'polimero')})
 GRUPPO_M={'pistole':'h','mitragliette':'s','assalto':'a','precisione':'n','pompa':'g','pesanti':'v'}
 # ---- mirini: origine sul piano della slitta; info['asse'] = altezza della linea di mira
@@ -80,36 +80,36 @@ def v_belt(m): m.b((0,-.9,0),(3.0,1.9,4.2),'oliva_s'); m.b((0,.12,0),(3.1,.3,4.3
 # id: nome, gruppo, posto, cifra, disegno, effetti (moltiplicatori), descrizione, costo
 SI="silenced"
 MODS={
- 'h_dot':("Pistol Micro Dot",'pistole',0,1,h_dot,{'aimSpread':.6,'fov':-6},"Tiny red dot for the slide. Steadier aim.",{GL:1,RE:1,I:1}),
+ 'h_dot':("Pistol Micro Dot",'pistole',0,1,h_dot,{'aimSpread':.6,'fov':-6},"Tiny red dot for the slide. Steadier aim.",{GL:1,CB:1}),
  'h_sup':("Pistol Suppressor",'pistole',1,1,h_sup,{SI:1,'damage':.95},"Quiet shots, no muzzle flash.",{I:2,NU:2}),
  'h_comp':("Pistol Compensator",'pistole',1,2,h_comp,{'recoil':.55,'spread':.85},"Vents push the muzzle down: much less recoil.",{I:2,CU:1}),
- 'h_laser':("Pistol Laser",'pistole',2,1,h_laser,{'hipSpread':.5,'laser':1},"Shows where you hit. Accurate from the hip.",{RE:2,GL:1,CU:1}),
- 'h_mag':("Extended Pistol Magazine",'pistole',3,1,h_mag,{'magazine':1.6},"60% more rounds.",{I:1,NU:3}),
- 's_holo':("SMG Holo Sight",'mitragliette',0,1,s_holo,{'aimSpread':.6,'fov':-6},"Compact holographic sight.",{GL:1,RE:2,I:1}),
+ 'h_laser':("Pistol Laser",'pistole',2,1,h_laser,{'hipSpread':.5,'laser':1},"Shows where you hit. Accurate from the hip.",{CB:1,GL:1}),
+ 'h_mag':("Extended Pistol Magazine",'pistole',3,1,h_mag,{'magazine':1.6},"60% more rounds.",{PM:1,NU:3}),
+ 's_holo':("SMG Holo Sight",'mitragliette',0,1,s_holo,{'aimSpread':.6,'fov':-6},"Compact holographic sight.",{GL:1,CB:1,I:1}),
  's_sup':("SMG Suppressor",'mitragliette',1,1,s_sup,{SI:1,'damage':.95},"Quiet shots, no muzzle flash.",{I:3,NU:2}),
- 's_barrel':("SMG Extended Barrel",'mitragliette',1,2,s_barrel,{'range':1.4,'damage':1.1},"More range and damage.",{I:3,CU:1}),
- 's_laser':("SMG Laser",'mitragliette',2,1,s_laser,{'hipSpread':.5,'laser':1},"Shows where you hit. Accurate from the hip.",{RE:2,GL:1,CU:1}),
- 's_mag':("SMG Extended Magazine",'mitragliette',3,1,s_mag,{'magazine':1.7},"70% more rounds.",{I:2,NU:3}),
- 'a_holo':("Rifle Holo Sight",'assalto',0,1,a_holo,{'aimSpread':.55,'fov':-6},"Wide holographic sight.",{GL:1,RE:2,I:2}),
+ 's_barrel':("SMG Extended Barrel",'mitragliette',1,2,s_barrel,{'range':1.4,'damage':1.1},"More range and damage.",{ST:2}),
+ 's_laser':("SMG Laser",'mitragliette',2,1,s_laser,{'hipSpread':.5,'laser':1},"Shows where you hit. Accurate from the hip.",{CB:1,GL:1}),
+ 's_mag':("SMG Extended Magazine",'mitragliette',3,1,s_mag,{'magazine':1.7},"70% more rounds.",{PM:2,NU:3}),
+ 'a_holo':("Rifle Holo Sight",'assalto',0,1,a_holo,{'aimSpread':.55,'fov':-6},"Wide holographic sight.",{GL:1,CB:1,I:1}),
  'a_scope':("Rifle 4x Scope",'assalto',0,2,a_scope,{'aimSpread':.25,'scope':1,'fovSet':32,'range':1.2},"Combat scope for long shots.",{GL:3,I:2,CU:1}),
- 'a_sup':("Rifle Suppressor",'assalto',1,1,a_sup,{SI:1,'damage':.95},"Quiet shots, no muzzle flash.",{I:4,NU:2}),
- 'a_brake':("Rifle Muzzle Brake",'assalto',1,2,a_brake,{'recoil':.5,'spread':.85},"Much less recoil in long bursts.",{I:3,CU:1}),
+ 'a_sup':("Rifle Suppressor",'assalto',1,1,a_sup,{SI:1,'damage':.95},"Quiet shots, no muzzle flash.",{ST:2,NU:2}),
+ 'a_brake':("Rifle Muzzle Brake",'assalto',1,2,a_brake,{'recoil':.5,'spread':.85},"Much less recoil in long bursts.",{ST:2}),
  'a_grip':("Rifle Angled Grip",'assalto',2,1,a_grip,{'recoil':.7,'hipSpread':.65},"Better control, also from the hip.",{I:1,CO:2,LE:1}),
- 'a_mag':("Rifle Drum Magazine",'assalto',3,1,a_mag,{'magazine':2},"Twice as many rounds.",{I:3,NU:4,RE:1}),
- 'n_thermal':("Sniper Thermal Scope",'precisione',0,1,n_thermal,{'aimSpread':.8,'scope':1,'fovSet':30,'thermal':1},"Marks living targets while you aim, even in the dark.",{GL:2,RE:3,QZ:2,AU:2}),
- 'n_sup':("Sniper Suppressor",'precisione',1,1,n_sup,{SI:1,'damage':.95},"Quiet shots, no muzzle flash.",{I:4,LE:1}),
- 'n_brake':("Sniper Muzzle Brake",'precisione',1,2,n_brake,{'recoil':.5,'damage':1.05},"Halves the kick.",{I:4,CU:2}),
- 'n_bipod':("Sniper Bipod",'precisione',2,1,n_bipod,{'bipod':1},"Crouch on the ground for perfect accuracy and less recoil.",{I:3,LE:1}),
- 'n_mag':("Extended Sniper Magazine",'precisione',3,1,n_mag,{'magazine':1.6},"60% more rounds.",{I:2,NU:3}),
+ 'a_mag':("Rifle Drum Magazine",'assalto',3,1,a_mag,{'magazine':2},"Twice as many rounds.",{PM:2,ST:1,NU:4}),
+ 'n_thermal':("Sniper Thermal Scope",'precisione',0,1,n_thermal,{'aimSpread':.8,'scope':1,'fovSet':30,'thermal':1},"Marks living targets while you aim, even in the dark.",{GL:2,CB:2,QZ:2}),
+ 'n_sup':("Sniper Suppressor",'precisione',1,1,n_sup,{SI:1,'damage':.95},"Quiet shots, no muzzle flash.",{ST:2,LE:1}),
+ 'n_brake':("Sniper Muzzle Brake",'precisione',1,2,n_brake,{'recoil':.5,'damage':1.05},"Halves the kick.",{TI:1,ST:1}),
+ 'n_bipod':("Sniper Bipod",'precisione',2,1,n_bipod,{'bipod':1},"Crouch on the ground for perfect accuracy and less recoil.",{CF:1,I:2}),
+ 'n_mag':("Extended Sniper Magazine",'precisione',3,1,n_mag,{'magazine':1.6},"60% more rounds.",{PM:1,ST:1,NU:3}),
  'g_reflex':("Shotgun Reflex Sight",'pompa',0,1,g_reflex,{'aimSpread':.75,'fov':-5},"Open sight for quick shots.",{GL:1,RE:1,I:1}),
  'g_choke':("Shotgun Choke",'pompa',1,1,g_choke,{'spread':.55,'range':1.35},"Tighter pattern, more range.",{I:2,CU:2}),
  'g_duck':("Shotgun Duckbill",'pompa',1,2,g_duck,{'pellets':1.5,'spread':1.35},"50% more pellets over a wider area.",{I:3,RE:1}),
  'g_grip':("Shotgun Foregrip",'pompa',2,1,g_grip,{'recoil':.55},"Solid grip against the kick.",{PL:2,I:1}),
  'g_mag':("Shotgun Extended Tube",'pompa',3,1,g_tube,{'magazine':1.5},"50% more shells. A longer magazine on the KS-12.",{I:2,CU:1}),
- 'v_sight':("Heavy Reflex Sight",'pesanti',0,1,v_sight,{'aimSpread':.6,'fov':-6},"Large window for heavy weapons.",{GL:2,RE:2,I:2}),
- 'v_barrel':("Heavy Cooled Barrel",'pesanti',1,1,v_barrel,{'spread':.55,'recoil':.8},"Vented shroud: much more accurate long bursts.",{I:5,CU:3}),
+ 'v_sight':("Heavy Reflex Sight",'pesanti',0,1,v_sight,{'aimSpread':.6,'fov':-6},"Large window for heavy weapons.",{GL:2,CB:1,I:2}),
+ 'v_barrel':("Heavy Cooled Barrel",'pesanti',1,1,v_barrel,{'spread':.55,'recoil':.8},"Vented shroud: much more accurate long bursts.",{TI:1,ST:2}),
  'v_he':("High-Explosive Loader",'pesanti',2,1,v_he,{'blast':1.4},"40% wider explosions.",{I:2,RE:3,'gunpowder':4}),
- 'v_guid':("Rocket Guidance Unit",'pesanti',2,2,v_guid,{'guided':1},"Rockets follow your crosshair in flight.",{I:2,RE:4,QZ:2,AU:2}),
+ 'v_guid':("Rocket Guidance Unit",'pesanti',2,2,v_guid,{'guided':1},"Rockets follow your crosshair in flight.",{ST:1,CB:3,QZ:2}),
  'v_belt':("Heavy Ammo Box",'pesanti',3,1,v_belt,{'magazine':1.5},"50% more rounds.",{I:4,LE:1}),
 }
 ESCLUSI={'ombra':'h_sup h_comp h_laser','sceriffo':'h_sup h_mag','mastino':'h_sup h_mag','scorpione':'h_mag','gangster':'s_mag','mantide':'s_mag','spettro':'a_sup a_brake','av9':'a_sup a_brake','tuono':'n_bipod','cacciatore':'n_mag n_bipod','bufalo':'g_mag','doppietta':'g_choke g_duck g_mag',

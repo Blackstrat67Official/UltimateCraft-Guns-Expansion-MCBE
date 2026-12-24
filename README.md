@@ -1,6 +1,6 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 48 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, wearable body gear and three workbenches. No experiments required.
+Minecraft Bedrock add-on (26.0 or newer): 48 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, seven hand grenades, wearable body gear, three workbenches and an in-game manual. No experiments required.
 
 **Status: beta.** Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
@@ -10,11 +10,19 @@ Preview computed from the models, not an in-game screenshot:
 
 ![First person](docs/first-person.png)
 
+## Field Manual
+
+A book with its own window: ratings, recipes and compatible attachments of everything in the add-on, plus a short guide. New players get one the first time they join; more can be made from a book and an iron nugget.
+
+Preview computed from the window file, not an in-game screenshot:
+
+![Field Manual](docs/manual.png)
+
 ## Crafting
 
 Three workbenches, made on the normal crafting table, each with its own window built from Minecraft's own interface pieces, so it follows your texture pack:
 
-- **Gunsmith Parts Bench**: turns materials into barrels, frames, mechanisms, stocks, sights, gear parts and ammunition. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
+- **Gunsmith Parts Bench**: turns materials into barrels, frames, mechanisms, stocks, sights, gear parts, ammunition and grenades. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
 - **Weapon Assembly Bench**: puts the parts together into the 35 firearms and the body gear. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
 - **Weapon Mod Bench**: makes the attachments and the coatings and puts them on your weapons. Recipe: 4 iron ingots, 1 redstone dust, 2 planks, 1 crafting table, 1 chest.
 
@@ -55,6 +63,22 @@ A coating repaints a whole weapon, attachments included, whether they are mounte
 
 Shots, reloads and blades come from real public domain recordings, layered and mastered for the game: each firearm has its own voice. The echo changes in the open, in a room or in a cave, and far players hear the shot later and muffled. Credits in [SOUND_CREDITS.md](SOUND_CREDITS.md).
 
+## Grenades
+
+![Grenades](docs/grenades.png)
+
+| Grenade | What it does |
+|---|---|
+| Harlan MK-4 Frag Grenade | Bounces, explodes after 3 seconds and throws shrapnel |
+| Volkov IG-5 Impact Grenade | Explodes on the first thing it touches |
+| Falk S-9 Sticky Grenade | Sticks to walls and targets, explodes 2 seconds later |
+| Norden SM-2 Smoke Grenade | 14 seconds of thick smoke that slows and weakens monsters |
+| Kessler FB-7 Flashbang | Blinds players who look at it, stuns monsters |
+| Ravelin IN-3 Incendiary | 9 seconds of flames that do not spread to blocks |
+| Varga TG-4 Gas Grenade | 12 seconds of toxic gas, stopped by a gas mask |
+
+Use throws, crouching makes a short toss. Numbers are in `scripts/config.js`.
+
 ## Body gear
 
 ![Body gear](docs/gear.png)
@@ -65,6 +89,17 @@ Shots, reloads and blades come from real public domain recordings, layered and m
 | Ravelin Bulwark set (helmet, armor, leg plates, boots) | The strongest protection. Three or more pieces slow you down, full set: Resistance I |
 | Norden NV-4 Night Vision | See in the dark |
 | Norden GM-12 Gas Mask | Removes poison and nausea |
+
+Special sets:
+
+![Special gear](docs/special-gear.png)
+
+| Set | Bonus of the full set |
+|---|---|
+| Norden Wraith (ghillie suit) | Crouched shots are twice as tight, with less recoil |
+| Ravelin Mastiff (bomb suit) | 80% less explosion damage, but slower. The helmet alone stops flashbangs |
+| Varga Biosafe (hazmat suit) | Fire does not hurt you. The hood alone stops gas and poison |
+| Falk Airborne (paratrooper) | Crouch while falling to open the parachute. The boots alone soften landings |
 
 Single bulletproof vests, to wear on their own:
 
@@ -90,9 +125,10 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 | Fire | Use / hold (the "Fire" button on touch) |
 | Aim | Sneak |
 | Reload | Swing at the air, or run out of rounds |
+| Throw a grenade | Use. Crouch for a short toss |
 | Melee combo | Attack repeatedly: three different swings in a row |
 | Melee special move | Use |
-| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments`, `coatings` |
+| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments`, `coatings`, `grenades`, `manual` |
 
 All brands and model names are fictional.
 

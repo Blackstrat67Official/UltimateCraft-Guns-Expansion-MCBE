@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0-beta
+- Seven hand grenades with 3D models: frag, impact, sticky, smoke, flashbang, incendiary and toxic gas. The left hand pulls the ring, the right one throws; crouch for a short toss. Grenades bounce on walls and floors, and the counter at the top right shows how many you have left.
+- Four new armor sets (16 pieces), each with its own bonus: Norden Wraith ghillie suit (tighter crouched shots), Ravelin Mastiff bomb suit (80% less explosion damage, no blinding), Varga Biosafe hazmat suit (no gas, poison or fire) and Falk Airborne (crouch while falling to open a parachute, seen by the other players).
+- Field Manual: a book with its own window that covers every weapon, attachment, grenade, part and piece of gear, with ratings and recipes. Tap a part to jump to its page. Everyone gets a copy the first time they join; it can also be made from a book and an iron nugget.
+- New tabs: Grenades in the Gunsmith Parts Bench, Special Gear in the Weapon Assembly Bench.
+- `/ucge:kit grenades` and `/ucge:kit manual`.
+
 ## 1.7.0-beta
 - Coatings, a new kind of customization. The first one is All Black: blued steel, matte polymer and ebony instead of the factory colors, with grain, wear and engravings still visible. Every one of the 48 weapons has its own version, melee included, and the coating also covers the attachments mounted on a gun, now or later.
 - All Black Coating: made in the new Coatings tab of the Weapon Mod Bench and applied in the first tab, in the new Skin slot. Taking it off gives it back. A painted melee weapon keeps its wear, enchantments and name.

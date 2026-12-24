@@ -1,10 +1,11 @@
 // UltimateCraft: Guns Expansion - game logic. Tweak damage, fire rate and ammo in scripts/config.js
 import { world, system, EquipmentSlot, EntityDamageCause, GameMode, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, EntitySwingSource } from "@minecraft/server";
-import { GUNS, MELEE, AMMO, EXPLOSIONS, GEAR, VESTS, MODS, SKINS, SOUND_LEAD, GRENADES } from "./config.js";
+import { GUNS, MELEE, AMMO, EXPLOSIONS, GEAR, VESTS, MODS, SKINS, SOUND_LEAD, GRENADES, MEDICINE, MATERIALS, TITANIUM } from "./config.js";
 import { parse, statsOf, hudOf } from "./mods.js";
 import { registerBenches, pointsAtBench } from "./benches.js";
 import { perksOf, shieldFromBlast } from "./gear.js";
 import { setupGrenades, throwGrenade, countGrenades, burnGround } from "./grenades.js";
+import { setupMedicine, useMedicine, isHealing, showSupply } from "./medicine.js";
 import { openManual, isManual } from "./manual.js";
 
 const NS = "arsenale:"; // item namespace, kept from the first release so worlds keep their weapons
@@ -15,7 +16,7 @@ const specialCategory = (id) => `${NS}mossa_${id}`;
 
 function stateOf(p) {
   let s = states.get(p.id);
-  if (!s) { s = { weapon: "", raw: "", gun: undefined, held: false, tapped: -999, lastShot: -999, lastKick: -999, reload: undefined, aiming: false, spin: 0, posed: -999, specials: {}, rounds: {}, combo: 0, lastSwing: -999, burst: -999, lastHit: -999, skin: 0, tailAt: -999, place: "aperto", placeAt: -999, casingAt: -999, charging: -999, flameAt: -999 }; states.set(p.id, s); }
+  if (!s) { s = { weapon: "", raw: "", gun: undefined, held: false, tapped: -999, lastShot: -999, lastKick: -999, reload: undefined, aiming: false, spin: 0, posed: -999, specials: {}, rounds: {}, combo: 0, lastSwing: -999, burst: -999, lastHit: -999, skin: 0, tailAt: -999, place: "aperto", placeAt: -999, casingAt: -999, charging: -999, flameAt: -999, running: false, runAt: 0 }; states.set(p.id, s); }
   return s;
 }
 const heldItem = (p) => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId ?? "";
@@ -70,8 +71,16 @@ function holdPose(p, id) {
 }
 /** both arms: the left one waits out of sight until it pulls the ring */
 function holdGrenade(p) { playLoop(p, "granata.presa", "presa", "v.ucge_mani = 2.0; v.ucge_zoom = 0.0; return 0.0;"); playLoop(p, "calma_mischia", "calma"); playOnce(p, "vuota", "terza"); }
+const holdMedicine = (p, id) => { playLoop(p, `${id}.presa`, "presa", "v.ucge_mani = 2.0; v.ucge_zoom = 0.0; return 0.0;"); playLoop(p, "calma_mischia", "calma"); playOnce(p, "vuota", "terza"); };
+/** first person only: lowers what is in the hands while sprinting. free = the hands are not busy with something else */
+function sprint(p, s, name, free) {
+  const now = system.currentTick, v = p.getVelocity(), run = free && p.isSprinting && !p.isSneaking && !p.isFlying && !p.isGliding && !p.isSwimming && Math.hypot(v.x, v.z) > .12;
+  if (run && !s.running) { s.running = true; s.runAt = now; playLoop(p, `${name}.corsa_su`, "corsa"); }
+  else if (!run && s.running) { s.running = false; playOnce(p, `${name}.corsa_via`, "corsa"); }
+  else if (run && (now - s.runAt - 5) % 240 === 0) playLoop(p, `${name}.corsa`, "corsa"); // 240 ticks = 20 whole cycles, so a repeat does not show
+}
 const showCount = (p, id) => { const n = isCreative(p) ? "∞" : countGrenades(p, id); attempt(() => p.onScreenDisplay.setActionBar(`ars:${String(GRENADES[id].hud).padStart(3, "0")}§f${n}`)); };
-function clearPose(p) { for (const c of ["presa", "calma", "terza", "mira", "azione"]) playLoop(p, "vuota", c, "v.ucge_mani = 0.0; v.ucge_zoom = 0.0; return q.any_animation_finished;"); }
+function clearPose(p) { for (const c of ["presa", "calma", "terza", "mira", "azione", "corsa"]) playLoop(p, "vuota", c, "v.ucge_mani = 0.0; v.ucge_zoom = 0.0; return q.any_animation_finished;"); }
 
 // ---------------------------------------------------------------- reloading
 function startReload(p, id) {
@@ -366,7 +375,8 @@ function chainsaw(p, now) {
 function press(p, itemId, holding) {
   const { id } = parse(itemId); if (!id) return; const s = stateOf(p), g = GUNS[id];
   if (pointsAtBench(p)) return; // the tap opens the bench
-  if (GRENADES[id]) { throwGrenade(p, id); return; }
+  if (GRENADES[id]) { if (throwGrenade(p, id)) s.lastShot = system.currentTick; return; }
+  if (MEDICINE[id]) { useMedicine(p, id); return; }
   if (isManual(id)) { if (!holding) openManual(p); return; }
   if (g) { if (holding && (g.auto || g.spinUp)) s.held = true; if (!holding) s.tapped = system.currentTick; if (!g.spinUp) fire(p, id); }
   else if (id === "motosega") { if (holding) s.held = true; else s.tapped = system.currentTick; }
@@ -386,8 +396,8 @@ function shootClose(p, id) {
   if (!g.spinUp) fire(p, id);
 }
 world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
-  const p = ev.player, { id } = parse(ev.itemStack?.typeId); if ((!GUNS[id] && !GRENADES[id]) || !isTarget(ev.target, p)) return;
-  ev.cancel = true; if (GRENADES[id]) { system.run(() => { if (p.isValid) throwGrenade(p, id); }); return; }
+  const p = ev.player, { id } = parse(ev.itemStack?.typeId); if ((!GUNS[id] && !GRENADES[id] && !MEDICINE[id]) || !isTarget(ev.target, p)) return;
+  ev.cancel = true; if (MEDICINE[id]) { system.run(() => { if (p.isValid) useMedicine(p, id); }); return; } if (GRENADES[id]) { system.run(() => { if (p.isValid) throwGrenade(p, id); }); return; }
   system.run(() => { if (p.isValid && heldWeapon(p) === id) shootClose(p, id); }); // no trading or milking with a gun in hand
 });
 world.afterEvents.playerSwingStart.subscribe((ev) => {
@@ -434,16 +444,20 @@ system.runInterval(() => {
       if (GUNS[s.weapon]) { p.setDynamicProperty(`colpi_${s.weapon}`, rounds(p, s.weapon)); attempt(() => p.startItemCooldown(reloadCategory(s.weapon), 0)); }
       s.raw = raw; s.weapon = id; s.skin = skin; s.gun = GUNS[id] ? statsOf(id, code) : undefined; s.held = false; s.tapped = s.burst = -999; s.reload = undefined; s.spin = 0; s.combo = 0; if (s.aiming) stopAiming(p, s);
       if (s.gun) emptyExtraRounds(p, id, s.gun);
+      if (s.running) { s.running = false; playOnce(p, "vuota", "corsa"); }
       const grenade = GRENADES[id];
+      if (MEDICINE[id]) { s.posed = now; holdMedicine(p, id); playOnce(p, "estrai", "azione"); showSupply(p, id); playSound(p, "arsenale.med_benda", .4); return; }
       if (grenade) { s.posed = now; holdGrenade(p); playOnce(p, "estrai", "azione"); showCount(p, id); playSound(p, "arsenale.selettore", .6); return; }
       if (s.gun || w) { s.posed = now; playOnce(p, "vuota", "mira"); holdPose(p, id); playOnce(p, "estrai", "azione"); } else clearPose(p);
       if (s.gun) { showHud(p, id); playSound(p, "arsenale.selettore", .8); } else { if (w && id !== "motosega") playSound(p, w.heavy ? "arsenale.fendente_pesante" : id === "coltello" || id === "artiglio" ? "arsenale.estrai_pugnale" : "arsenale.estrai_lama", .5); p.onScreenDisplay.setActionBar(`ars:${w ? hudOf(id, skin) : "000"}`); }
     }
     s.raw = raw; const g = s.gun;
-    if (GRENADES[id]) { if (now - s.posed >= 100) { s.posed = now; holdGrenade(p); } if (now % 20 === 0) showCount(p, id); return; }
+    if (MEDICINE[id]) { sprint(p, s, id, !isHealing(p)); if (now - s.posed >= 100) { s.posed = now; holdMedicine(p, id); } if (now % 20 === 0 && !isHealing(p)) showSupply(p, id); return; }
+    if (GRENADES[id]) { sprint(p, s, "granata", now - s.lastShot > 24); if (now - s.posed >= 100) { s.posed = now; holdGrenade(p); } if (now % 20 === 0) showCount(p, id); return; }
     if (!g && !w) return;
     const pressed = s.held || now - s.tapped < 5 || now < s.burst; // some devices repeat the tap instead of holding it
     if (now - s.posed >= 100) { s.posed = now; holdPose(p, id); } // repeated for players who join later or change dimension
+    sprint(p, s, id, w ? now - s.lastSwing > 14 && !(id === "motosega" && pressed) : !s.reload && !pressed && now - s.lastShot > 9 && now > s.charging);
     if (w) { if (id === "motosega" && pressed) chainsaw(p, now); if (now % 40 === 0) p.onScreenDisplay.setActionBar(`ars:${hudOf(id, skin)}`); return; }
     if (s.reload && now >= s.reload.end) finishReload(p);
     const aiming = p.isSneaking && !s.reload;
@@ -457,7 +471,14 @@ system.runInterval(() => {
   });
   if (now % 200 === 0) for (const [k, r] of ratios) if (now - r.t > 100) ratios.delete(k);
 });
+setupMedicine({ playSound, playOnce, isCreative, held: heldWeapon });
 setupGrenades({ playSound, hurt, isTarget, particle, farAway, throughVest, isCreative, playOnce, showCount });
+// titanium hides in iron ore: no new ore to generate, so it works in worlds that already exist
+world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation, itemStackBeforeBreak: tool, dimension }) => {
+  const chance = TITANIUM[brokenBlockPermutation.type.id]; if (!chance || isCreative(player) || Math.random() >= chance) return;
+  if (!tool || !/(stone|copper|iron|diamond|netherite)_pickaxe$/.test(tool.typeId) || attempt(() => tool.getComponent("minecraft:enchantable")?.getEnchantment("silk_touch"))) return;
+  attempt(() => dimension.spawnItem(new ItemStack(`${NS}raw_titanium`, 1), block.center()));
+});
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn && !player.getDynamicProperty("ucge_manual")) attempt(() => { player.setDynamicProperty("ucge_manual", true); player.getComponent("minecraft:inventory").container.addItem(new ItemStack(`${NS}field_manual`, 1)); }); // only the first time
   if (initialSpawn) attempt(() => player.camera.setFov()); const s = stateOf(player); s.aiming = false; s.held = false; s.posed = -999; });
@@ -466,7 +487,7 @@ world.beforeEvents.playerLeave.subscribe(({ player }) => { const s = states.get(
 // ---------------------------------------------------------------- /ucge:kit <category>
 registerBenches({ playSound, isCreative, beforeOpen(p) { const s = stateOf(p); s.held = false; s.tapped = s.burst = -999; } });
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
-  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee", "benches", "gear", "attachments", "coatings", "grenades", "manual"];
+  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee", "benches", "gear", "attachments", "coatings", "grenades", "medical", "materials", "manual"];
   r.registerEnum("ucge:category", categories);
   r.registerCommand({ name: "ucge:kit", description: "Gives every weapon of a category, with ammo", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true, mandatoryParameters: [{ name: "ucge:category", type: CustomCommandParamType.Enum }] }, (origin, category) => {
     const p = /** @type {import("@minecraft/server").Player} */ (origin.sourceEntity); if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "This command must be run by a player" };
@@ -475,6 +496,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
       if (category === "benches") return ["parts_bench", "assembly_bench", "mod_bench"].forEach((k) => give(k));
       if (category === "attachments") return Object.keys(MODS).forEach((k) => give(k));
       if (category === "grenades") return Object.keys(GRENADES).forEach((k) => give(k, 16));
+      if (category === "medical") return Object.keys(MEDICINE).forEach((k) => give(k, 16));
+      if (category === "materials") return MATERIALS.forEach((k) => give(k, 64));
       if (category === "manual") return give("field_manual");
       if (category === "coatings") return Object.values(SKINS).forEach((k) => give(k.item, 16));
       if (category === "gear") return GEAR.forEach((k) => give(k));

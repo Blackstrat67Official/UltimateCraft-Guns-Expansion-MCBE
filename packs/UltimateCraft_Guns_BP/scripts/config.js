@@ -80,6 +80,21 @@ export const GRENADES = {
   gr_gas: {"name": "Varga TG-4 Gas Grenade", "hud": 63, "kind": "gas", "fuse": 1.8, "radius": 4.0, "lasts": 12},
 };
 
+// Healing items: time = seconds to use it, heal = health points (2 = one heart), absorb = level of the extra hearts (4 points each), absorbTime, regen, rush and cure in seconds
+export const MEDICINE = {
+  med_bandage: {"name": "Field Bandage", "hud": 64, "time": 3.0, "heal": 4, "sounds": [[0.06, "med_strappo"], [0.22, "med_benda"], [0.44, "med_benda"], [0.66, "med_benda"], [0.86, "med_strappo"]]},
+  med_kit: {"name": "First Aid Kit", "hud": 65, "time": 4.0, "heal": 10, "sounds": [[0.13, "med_zip"], [0.36, "med_strappo"], [0.62, "med_benda"], [0.88, "med_zip"]]},
+  med_trauma: {"name": "Trauma Kit", "hud": 66, "time": 6.0, "heal": 40, "absorb": 0, "absorbTime": 60, "sounds": [[0.09, "med_scatto"], [0.27, "med_strappo"], [0.51, "med_iniezione"], [0.72, "med_benda"], [0.92, "med_scatto"]]},
+  med_pills: {"name": "Painkillers", "hud": 67, "time": 2.4, "absorb": 1, "absorbTime": 60, "regen": 8, "sounds": [[0.14, "med_tappo"], [0.42, "med_pillole"], [0.56, "med_pillole"], [0.84, "med_tappo"]]},
+  med_adrenaline: {"name": "Adrenaline Injector", "hud": 68, "time": 1.6, "heal": 4, "rush": 12, "sounds": [[0.16, "med_tappo"], [0.5, "med_iniezione"]]},
+  med_antitoxin: {"name": "Antitoxin Syringe", "hud": 69, "time": 2.8, "heal": 2, "cure": 30, "sounds": [[0.42, "med_iniezione"]]},
+};
+
+export const MATERIALS = ["steel_blend", "steel_ingot", "brass_ingot", "polymer", "carbon_fiber", "raw_titanium", "titanium_ingot", "circuit_board"];
+
+// Chance to find Raw Titanium in a block of ore mined without Silk Touch
+export const TITANIUM = {"minecraft:iron_ore": 0.15, "minecraft:deepslate_iron_ore": 0.3};
+
 export const GEAR = ["combat_helmet", "plate_carrier", "combat_pants", "combat_boots", "bulwark_helmet", "bulwark_armor", "bulwark_legs", "bulwark_boots", "vest_soft", "vest_patrol", "vest_tactical", "vest_ceramic", "nv_helmet", "gas_mask", "wraith_hood", "wraith_cloak", "wraith_pants", "wraith_boots", "mastiff_helmet", "mastiff_jacket", "mastiff_legs", "mastiff_boots", "biosafe_hood", "biosafe_suit", "biosafe_pants", "biosafe_boots", "airborne_helmet", "airborne_harness", "airborne_pants", "airborne_boots"];
 
 // Part of the bullet damage stopped by each vest

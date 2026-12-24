@@ -2244,6 +2244,125 @@
     }
    ]
   },
+  "arsenale.med_benda": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/med_benda_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/med_benda_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/med_benda_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.med_strappo": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/med_strappo_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/med_strappo_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.med_zip": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/med_zip_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/med_zip_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.med_scatto": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/med_scatto_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.med_tappo": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/med_tappo_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.med_pillole": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/med_pillole_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/med_pillole_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/med_pillole_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.med_iniezione": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/med_iniezione_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/med_iniezione_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
   "arsenale.pagina": {
    "category": "player",
    "min_distance": 2.0,

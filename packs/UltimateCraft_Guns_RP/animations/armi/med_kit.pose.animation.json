@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.med_kit.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      33.5789,
+      54.7947,
+      -97.7054
+     ],
+     "position": [
+      -7.0745,
+      3.1078,
+      -9.2142
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "animation.arsenale.med_kit.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -1.6,
+      -1.2
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  }
+ }
+}

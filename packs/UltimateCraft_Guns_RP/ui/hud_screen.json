@@ -1798,6 +1798,42 @@
      "$id": "ars:063",
      "$tex": "textures/ui/arsenale/063"
     }
+   },
+   {
+    "a064@hud.ars_arma": {
+     "$id": "ars:064",
+     "$tex": "textures/ui/arsenale/064"
+    }
+   },
+   {
+    "a065@hud.ars_arma": {
+     "$id": "ars:065",
+     "$tex": "textures/ui/arsenale/065"
+    }
+   },
+   {
+    "a066@hud.ars_arma": {
+     "$id": "ars:066",
+     "$tex": "textures/ui/arsenale/066"
+    }
+   },
+   {
+    "a067@hud.ars_arma": {
+     "$id": "ars:067",
+     "$tex": "textures/ui/arsenale/067"
+    }
+   },
+   {
+    "a068@hud.ars_arma": {
+     "$id": "ars:068",
+     "$tex": "textures/ui/arsenale/068"
+    }
+   },
+   {
+    "a069@hud.ars_arma": {
+     "$id": "ars:069",
+     "$tex": "textures/ui/arsenale/069"
+    }
    }
   ]
  },

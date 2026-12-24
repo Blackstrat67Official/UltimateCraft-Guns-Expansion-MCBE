@@ -4,8 +4,8 @@ import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { CHAPTERS } from "./pages.js";
 
 const TITLE = "§u§c§g§e§5", SELECTED = "§0§1", GRID = 20, LIST = 8;
-const PLACE = { home: 0, prev: 1, next: 2, cell: 3, chapter: 23, title: 35, number: 36, cover: 37, intro: 38, picture: 39, square: 40, name: 41, text: 42, statNames: 43, statValues: 44, listTitle: 45, item: 46, moreTitle: 54, more: 55, long: 63, longName: 64, total: 65 };
-const INTRO = "Every weapon, attachment, grenade and piece of gear of the Guns Expansion: what it does, how good it is and how to make it.\n\nPick a chapter on the right. Tap a part or an attachment on a page to jump to its own page.";
+const PLACE = { home: 0, prev: 1, next: 2, cell: 3, chapter: 23, title: 38, number: 39, cover: 40, intro: 41, picture: 42, square: 43, name: 44, text: 45, statNames: 46, statValues: 47, listTitle: 48, item: 49, moreTitle: 57, more: 58, long: 66, longName: 67, total: 68 };
+const INTRO = "Every weapon, attachment, grenade, medicine and piece of gear of the Guns Expansion: what it does, how good it is and how to make it.\n\nPick a chapter on the right. Tap a part or an attachment on a page to jump to its own page.";
 const open = new Set(), last = new Map(); // where each player left the book
 export const isManual = (id) => id === "field_manual";
 const bar = (v) => { const n = Math.max(1, Math.min(22, Math.round(v * 22))); return `§4${"|".repeat(n)}§8${".".repeat(22 - n)}`; };

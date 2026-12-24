@@ -169,12 +169,42 @@
        "arsenale:gr_fire",
        "arsenale:gr_gas"
       ]
+     },
+     {
+      "group_identifier": {
+       "icon": "arsenale:med_kit",
+       "name": "arsenale:itemGroup.name.mediche"
+      },
+      "items": [
+       "arsenale:med_bandage",
+       "arsenale:med_kit",
+       "arsenale:med_trauma",
+       "arsenale:med_pills",
+       "arsenale:med_adrenaline",
+       "arsenale:med_antitoxin"
+      ]
      }
     ]
    },
    {
     "category_name": "items",
     "groups": [
+     {
+      "group_identifier": {
+       "icon": "arsenale:steel_ingot",
+       "name": "arsenale:itemGroup.name.materie"
+      },
+      "items": [
+       "arsenale:steel_blend",
+       "arsenale:steel_ingot",
+       "arsenale:brass_ingot",
+       "arsenale:polymer",
+       "arsenale:carbon_fiber",
+       "arsenale:raw_titanium",
+       "arsenale:titanium_ingot",
+       "arsenale:circuit_board"
+      ]
+     },
      {
       "group_identifier": {
        "icon": "arsenale:muni_556",

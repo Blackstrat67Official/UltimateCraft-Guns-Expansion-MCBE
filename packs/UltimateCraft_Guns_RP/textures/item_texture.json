@@ -203,6 +203,30 @@
   "arsenale_muni_cell": {
    "textures": "textures/items/arsenale/muni_cell"
   },
+  "arsenale_steel_blend": {
+   "textures": "textures/items/arsenale/steel_blend"
+  },
+  "arsenale_steel_ingot": {
+   "textures": "textures/items/arsenale/steel_ingot"
+  },
+  "arsenale_brass_ingot": {
+   "textures": "textures/items/arsenale/brass_ingot"
+  },
+  "arsenale_polymer": {
+   "textures": "textures/items/arsenale/polymer"
+  },
+  "arsenale_carbon_fiber": {
+   "textures": "textures/items/arsenale/carbon_fiber"
+  },
+  "arsenale_raw_titanium": {
+   "textures": "textures/items/arsenale/raw_titanium"
+  },
+  "arsenale_titanium_ingot": {
+   "textures": "textures/items/arsenale/titanium_ingot"
+  },
+  "arsenale_circuit_board": {
+   "textures": "textures/items/arsenale/circuit_board"
+  },
   "arsenale_short_barrel": {
    "textures": "textures/items/arsenale/short_barrel"
   },
@@ -1795,6 +1819,24 @@
   },
   "arsenale_gr_gas": {
    "textures": "textures/items/arsenale/gr_gas"
+  },
+  "arsenale_med_bandage": {
+   "textures": "textures/items/arsenale/med_bandage"
+  },
+  "arsenale_med_kit": {
+   "textures": "textures/items/arsenale/med_kit"
+  },
+  "arsenale_med_trauma": {
+   "textures": "textures/items/arsenale/med_trauma"
+  },
+  "arsenale_med_pills": {
+   "textures": "textures/items/arsenale/med_pills"
+  },
+  "arsenale_med_adrenaline": {
+   "textures": "textures/items/arsenale/med_adrenaline"
+  },
+  "arsenale_med_antitoxin": {
+   "textures": "textures/items/arsenale/med_antitoxin"
   },
   "arsenale_field_manual": {
    "textures": "textures/items/arsenale/field_manual"

@@ -1,0 +1,22 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:carbon_fiber",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_carbon_fiber"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.carbon_fiber.name"
+   },
+   "minecraft:max_stack_size": 64
+  }
+ }
+}

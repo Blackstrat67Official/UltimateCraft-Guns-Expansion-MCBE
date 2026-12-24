@@ -2145,6 +2145,586 @@
     }
    }
   },
+  "animation.arsenale.g.gl6.corsa_su": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.22,
+   "bones": {
+    "rightarm": {
+     "position": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.037": [
+       "-0.06 * v.is_first_person",
+       "-0.18 * v.is_first_person",
+       "-0.04 * v.is_first_person"
+      ],
+      "0.073": [
+       "-0.23 * v.is_first_person",
+       "-0.63 * v.is_first_person",
+       "-0.15 * v.is_first_person"
+      ],
+      "0.110": [
+       "-0.49 * v.is_first_person",
+       "-1.19 * v.is_first_person",
+       "-0.3 * v.is_first_person"
+      ],
+      "0.147": [
+       "-0.8 * v.is_first_person",
+       "-1.74 * v.is_first_person",
+       "-0.46 * v.is_first_person"
+      ],
+      "0.183": [
+       "-1.06 * v.is_first_person",
+       "-2.13 * v.is_first_person",
+       "-0.61 * v.is_first_person"
+      ],
+      "0.220": [
+       "-1.17 * v.is_first_person",
+       "-2.28 * v.is_first_person",
+       "-0.67 * v.is_first_person"
+      ]
+     }
+    },
+    "rightitem": {
+     "position": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.037": [
+       "0.36 * v.is_first_person",
+       "-0.84 * v.is_first_person",
+       "-0.11 * v.is_first_person"
+      ],
+      "0.073": [
+       "1.3 * v.is_first_person",
+       "-2.86 * v.is_first_person",
+       "-0.59 * v.is_first_person"
+      ],
+      "0.110": [
+       "2.59 * v.is_first_person",
+       "-5.31 * v.is_first_person",
+       "-1.66 * v.is_first_person"
+      ],
+      "0.147": [
+       "3.83 * v.is_first_person",
+       "-7.48 * v.is_first_person",
+       "-3.19 * v.is_first_person"
+      ],
+      "0.183": [
+       "4.7 * v.is_first_person",
+       "-8.92 * v.is_first_person",
+       "-4.65 * v.is_first_person"
+      ],
+      "0.220": [
+       "5.02 * v.is_first_person",
+       "-9.44 * v.is_first_person",
+       "-5.29 * v.is_first_person"
+      ]
+     },
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.037": [
+       "-2.02 * v.is_first_person",
+       "2.83 * v.is_first_person",
+       "0.81 * v.is_first_person"
+      ],
+      "0.073": [
+       "-6.4 * v.is_first_person",
+       "10.21 * v.is_first_person",
+       "2.43 * v.is_first_person"
+      ],
+      "0.110": [
+       "-10.9 * v.is_first_person",
+       "20.36 * v.is_first_person",
+       "3.9 * v.is_first_person"
+      ],
+      "0.147": [
+       "-14.33 * v.is_first_person",
+       "31.01 * v.is_first_person",
+       "4.92 * v.is_first_person"
+      ],
+      "0.183": [
+       "-16.36 * v.is_first_person",
+       "39.47 * v.is_first_person",
+       "5.55 * v.is_first_person"
+      ],
+      "0.220": [
+       "-17.03 * v.is_first_person",
+       "42.91 * v.is_first_person",
+       "5.79 * v.is_first_person"
+      ]
+     }
+    },
+    "leftarm": {
+     "position": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.037": [
+       "-0.61 * v.is_first_person",
+       "0.22 * v.is_first_person",
+       "-0.14 * v.is_first_person"
+      ],
+      "0.073": [
+       "-2.06 * v.is_first_person",
+       "0.82 * v.is_first_person",
+       "-0.65 * v.is_first_person"
+      ],
+      "0.110": [
+       "-3.75 * v.is_first_person",
+       "1.73 * v.is_first_person",
+       "-1.64 * v.is_first_person"
+      ],
+      "0.147": [
+       "-5.12 * v.is_first_person",
+       "2.72 * v.is_first_person",
+       "-2.95 * v.is_first_person"
+      ],
+      "0.183": [
+       "-5.91 * v.is_first_person",
+       "3.52 * v.is_first_person",
+       "-4.15 * v.is_first_person"
+      ],
+      "0.220": [
+       "-6.15 * v.is_first_person",
+       "3.84 * v.is_first_person",
+       "-4.66 * v.is_first_person"
+      ]
+     }
+    }
+   }
+  },
+  "animation.arsenale.g.gl6.corsa": {
+   "loop": true,
+   "animation_length": 0.6,
+   "bones": {
+    "rightarm": {
+     "position": {
+      "0.0": [
+       "-1.17 * v.is_first_person",
+       "-2.28 * v.is_first_person",
+       "-0.67 * v.is_first_person"
+      ],
+      "0.050": [
+       "-0.87 * v.is_first_person",
+       "-2.04 * v.is_first_person",
+       "-0.53 * v.is_first_person"
+      ],
+      "0.100": [
+       "-0.66 * v.is_first_person",
+       "-1.58 * v.is_first_person",
+       "-0.29 * v.is_first_person"
+      ],
+      "0.150": [
+       "-0.59 * v.is_first_person",
+       "-1.35 * v.is_first_person",
+       "-0.17 * v.is_first_person"
+      ],
+      "0.200": [
+       "-0.66 * v.is_first_person",
+       "-1.58 * v.is_first_person",
+       "-0.29 * v.is_first_person"
+      ],
+      "0.250": [
+       "-0.87 * v.is_first_person",
+       "-2.04 * v.is_first_person",
+       "-0.53 * v.is_first_person"
+      ],
+      "0.300": [
+       "-1.17 * v.is_first_person",
+       "-2.28 * v.is_first_person",
+       "-0.67 * v.is_first_person"
+      ],
+      "0.350": [
+       "-1.47 * v.is_first_person",
+       "-2.1 * v.is_first_person",
+       "-0.6 * v.is_first_person"
+      ],
+      "0.400": [
+       "-1.71 * v.is_first_person",
+       "-1.68 * v.is_first_person",
+       "-0.41 * v.is_first_person"
+      ],
+      "0.450": [
+       "-1.8 * v.is_first_person",
+       "-1.47 * v.is_first_person",
+       "-0.32 * v.is_first_person"
+      ],
+      "0.500": [
+       "-1.71 * v.is_first_person",
+       "-1.68 * v.is_first_person",
+       "-0.41 * v.is_first_person"
+      ],
+      "0.550": [
+       "-1.47 * v.is_first_person",
+       "-2.1 * v.is_first_person",
+       "-0.6 * v.is_first_person"
+      ],
+      "0.600": [
+       "-1.17 * v.is_first_person",
+       "-2.28 * v.is_first_person",
+       "-0.67 * v.is_first_person"
+      ]
+     }
+    },
+    "rightitem": {
+     "position": {
+      "0.0": [
+       "5.02 * v.is_first_person",
+       "-9.44 * v.is_first_person",
+       "-5.29 * v.is_first_person"
+      ],
+      "0.050": [
+       "5.85 * v.is_first_person",
+       "-9.58 * v.is_first_person",
+       "-5.58 * v.is_first_person"
+      ],
+      "0.100": [
+       "6.63 * v.is_first_person",
+       "-9.51 * v.is_first_person",
+       "-5.65 * v.is_first_person"
+      ],
+      "0.150": [
+       "6.95 * v.is_first_person",
+       "-9.45 * v.is_first_person",
+       "-5.65 * v.is_first_person"
+      ],
+      "0.200": [
+       "6.63 * v.is_first_person",
+       "-9.51 * v.is_first_person",
+       "-5.65 * v.is_first_person"
+      ],
+      "0.250": [
+       "5.85 * v.is_first_person",
+       "-9.58 * v.is_first_person",
+       "-5.58 * v.is_first_person"
+      ],
+      "0.300": [
+       "5.02 * v.is_first_person",
+       "-9.44 * v.is_first_person",
+       "-5.29 * v.is_first_person"
+      ],
+      "0.350": [
+       "4.45 * v.is_first_person",
+       "-9.02 * v.is_first_person",
+       "-4.75 * v.is_first_person"
+      ],
+      "0.400": [
+       "4.16 * v.is_first_person",
+       "-8.52 * v.is_first_person",
+       "-4.19 * v.is_first_person"
+      ],
+      "0.450": [
+       "4.07 * v.is_first_person",
+       "-8.28 * v.is_first_person",
+       "-3.95 * v.is_first_person"
+      ],
+      "0.500": [
+       "4.16 * v.is_first_person",
+       "-8.52 * v.is_first_person",
+       "-4.19 * v.is_first_person"
+      ],
+      "0.550": [
+       "4.45 * v.is_first_person",
+       "-9.02 * v.is_first_person",
+       "-4.75 * v.is_first_person"
+      ],
+      "0.600": [
+       "5.02 * v.is_first_person",
+       "-9.44 * v.is_first_person",
+       "-5.29 * v.is_first_person"
+      ]
+     },
+     "rotation": {
+      "0.0": [
+       "-17.03 * v.is_first_person",
+       "42.91 * v.is_first_person",
+       "5.79 * v.is_first_person"
+      ],
+      "0.050": [
+       "-15.85 * v.is_first_person",
+       "45.7 * v.is_first_person",
+       "4.46 * v.is_first_person"
+      ],
+      "0.100": [
+       "-14.96 * v.is_first_person",
+       "46.86 * v.is_first_person",
+       "2.22 * v.is_first_person"
+      ],
+      "0.150": [
+       "-14.65 * v.is_first_person",
+       "47.11 * v.is_first_person",
+       "1.13 * v.is_first_person"
+      ],
+      "0.200": [
+       "-14.96 * v.is_first_person",
+       "46.86 * v.is_first_person",
+       "2.22 * v.is_first_person"
+      ],
+      "0.250": [
+       "-15.85 * v.is_first_person",
+       "45.7 * v.is_first_person",
+       "4.46 * v.is_first_person"
+      ],
+      "0.300": [
+       "-17.03 * v.is_first_person",
+       "42.91 * v.is_first_person",
+       "5.79 * v.is_first_person"
+      ],
+      "0.350": [
+       "-17.87 * v.is_first_person",
+       "38.62 * v.is_first_person",
+       "5.24 * v.is_first_person"
+      ],
+      "0.400": [
+       "-18.03 * v.is_first_person",
+       "34.48 * v.is_first_person",
+       "3.71 * v.is_first_person"
+      ],
+      "0.450": [
+       "-17.95 * v.is_first_person",
+       "32.75 * v.is_first_person",
+       "2.91 * v.is_first_person"
+      ],
+      "0.500": [
+       "-18.03 * v.is_first_person",
+       "34.48 * v.is_first_person",
+       "3.71 * v.is_first_person"
+      ],
+      "0.550": [
+       "-17.87 * v.is_first_person",
+       "38.62 * v.is_first_person",
+       "5.24 * v.is_first_person"
+      ],
+      "0.600": [
+       "-17.03 * v.is_first_person",
+       "42.91 * v.is_first_person",
+       "5.79 * v.is_first_person"
+      ]
+     }
+    },
+    "leftarm": {
+     "position": {
+      "0.0": [
+       "-6.15 * v.is_first_person",
+       "3.84 * v.is_first_person",
+       "-4.66 * v.is_first_person"
+      ],
+      "0.050": [
+       "-6.03 * v.is_first_person",
+       "4.17 * v.is_first_person",
+       "-4.73 * v.is_first_person"
+      ],
+      "0.100": [
+       "-6.11 * v.is_first_person",
+       "4.41 * v.is_first_person",
+       "-4.56 * v.is_first_person"
+      ],
+      "0.150": [
+       "-6.17 * v.is_first_person",
+       "4.5 * v.is_first_person",
+       "-4.46 * v.is_first_person"
+      ],
+      "0.200": [
+       "-6.11 * v.is_first_person",
+       "4.41 * v.is_first_person",
+       "-4.56 * v.is_first_person"
+      ],
+      "0.250": [
+       "-6.03 * v.is_first_person",
+       "4.17 * v.is_first_person",
+       "-4.73 * v.is_first_person"
+      ],
+      "0.300": [
+       "-6.15 * v.is_first_person",
+       "3.84 * v.is_first_person",
+       "-4.66 * v.is_first_person"
+      ],
+      "0.350": [
+       "-6.47 * v.is_first_person",
+       "3.49 * v.is_first_person",
+       "-4.21 * v.is_first_person"
+      ],
+      "0.400": [
+       "-6.78 * v.is_first_person",
+       "3.2 * v.is_first_person",
+       "-3.63 * v.is_first_person"
+      ],
+      "0.450": [
+       "-6.89 * v.is_first_person",
+       "3.09 * v.is_first_person",
+       "-3.37 * v.is_first_person"
+      ],
+      "0.500": [
+       "-6.78 * v.is_first_person",
+       "3.2 * v.is_first_person",
+       "-3.63 * v.is_first_person"
+      ],
+      "0.550": [
+       "-6.47 * v.is_first_person",
+       "3.49 * v.is_first_person",
+       "-4.21 * v.is_first_person"
+      ],
+      "0.600": [
+       "-6.15 * v.is_first_person",
+       "3.84 * v.is_first_person",
+       "-4.66 * v.is_first_person"
+      ]
+     }
+    }
+   }
+  },
+  "animation.arsenale.g.gl6.corsa_via": {
+   "loop": false,
+   "animation_length": 0.16,
+   "bones": {
+    "rightarm": {
+     "position": {
+      "0.0": [
+       "-1.17 * v.is_first_person",
+       "-2.28 * v.is_first_person",
+       "-0.67 * v.is_first_person"
+      ],
+      "0.032": [
+       "-1.06 * v.is_first_person",
+       "-2.13 * v.is_first_person",
+       "-0.61 * v.is_first_person"
+      ],
+      "0.064": [
+       "-0.8 * v.is_first_person",
+       "-1.74 * v.is_first_person",
+       "-0.46 * v.is_first_person"
+      ],
+      "0.096": [
+       "-0.23 * v.is_first_person",
+       "-0.63 * v.is_first_person",
+       "-0.15 * v.is_first_person"
+      ],
+      "0.128": [
+       "-0.06 * v.is_first_person",
+       "-0.18 * v.is_first_person",
+       "-0.04 * v.is_first_person"
+      ],
+      "0.160": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "rightitem": {
+     "position": {
+      "0.0": [
+       "5.02 * v.is_first_person",
+       "-9.44 * v.is_first_person",
+       "-5.29 * v.is_first_person"
+      ],
+      "0.032": [
+       "4.7 * v.is_first_person",
+       "-8.92 * v.is_first_person",
+       "-4.65 * v.is_first_person"
+      ],
+      "0.064": [
+       "3.83 * v.is_first_person",
+       "-7.48 * v.is_first_person",
+       "-3.19 * v.is_first_person"
+      ],
+      "0.096": [
+       "1.3 * v.is_first_person",
+       "-2.86 * v.is_first_person",
+       "-0.59 * v.is_first_person"
+      ],
+      "0.128": [
+       "0.36 * v.is_first_person",
+       "-0.84 * v.is_first_person",
+       "-0.11 * v.is_first_person"
+      ],
+      "0.160": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "rotation": {
+      "0.0": [
+       "-17.03 * v.is_first_person",
+       "42.91 * v.is_first_person",
+       "5.79 * v.is_first_person"
+      ],
+      "0.032": [
+       "-16.36 * v.is_first_person",
+       "39.47 * v.is_first_person",
+       "5.55 * v.is_first_person"
+      ],
+      "0.064": [
+       "-14.33 * v.is_first_person",
+       "31.01 * v.is_first_person",
+       "4.92 * v.is_first_person"
+      ],
+      "0.096": [
+       "-6.4 * v.is_first_person",
+       "10.21 * v.is_first_person",
+       "2.43 * v.is_first_person"
+      ],
+      "0.128": [
+       "-2.02 * v.is_first_person",
+       "2.83 * v.is_first_person",
+       "0.81 * v.is_first_person"
+      ],
+      "0.160": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "leftarm": {
+     "position": {
+      "0.0": [
+       "-6.15 * v.is_first_person",
+       "3.84 * v.is_first_person",
+       "-4.66 * v.is_first_person"
+      ],
+      "0.032": [
+       "-5.91 * v.is_first_person",
+       "3.52 * v.is_first_person",
+       "-4.15 * v.is_first_person"
+      ],
+      "0.064": [
+       "-5.12 * v.is_first_person",
+       "2.72 * v.is_first_person",
+       "-2.95 * v.is_first_person"
+      ],
+      "0.096": [
+       "-2.06 * v.is_first_person",
+       "0.82 * v.is_first_person",
+       "-0.65 * v.is_first_person"
+      ],
+      "0.128": [
+       "-0.61 * v.is_first_person",
+       "0.22 * v.is_first_person",
+       "-0.14 * v.is_first_person"
+      ],
+      "0.160": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
   "animation.arsenale.g.gl6.mira_o": {
    "loop": "hold_on_last_frame",
    "animation_length": 0.15,

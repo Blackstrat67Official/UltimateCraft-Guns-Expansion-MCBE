@@ -237,6 +237,7 @@ MAT={
  'punto_rosso':((255,40,30),0,0,0,'luce'),
  'reticolo':((8,8,8),0,0,0,'reticolo'),
 }
+CHIARO=[1.0]; SETA=[(206,198,178)]   # incisioni e rombi dell'impugnatura: cambiano con i rivestimenti
 LUCE=np.array([.35,.86,-.36]); LUCE/=np.linalg.norm(LUCE)
 ASSE=['z']
 def dipingi(q,f,w,h,ao,P,N,nas):
@@ -290,7 +291,7 @@ def dipingi(q,f,w,h,ao,P,N,nas):
     if tipo=='seta':
         L_=v*fh if fh>=fw else u*fw; W_=(u if fh>=fw else v)
         t=(L_/1.0)%1; dm=np.abs(W_-.5)*2+np.abs(t-.5)*2
-        col=np.where((dm<.58)[:,None],np.array([206,198,178.])*(.86+.25*rumore(P,14,14,14)[:,None]),col); lum*=np.where(np.abs(dm-.68)<.09,.5,np.where(dm>.77,.86+.28*(((L_*7+W_*3)%1)>.5),1.02))
+        col=np.where((dm<.58)[:,None],np.array(SETA[0],float)*(.86+.25*rumore(P,14,14,14)[:,None]),col); lum*=np.where(np.abs(dm-.68)<.09,.5,np.where(dm>.77,.86+.28*(((L_*7+W_*3)%1)>.5),1.02))
     if tipo=='stoffa': lum+=.10*np.sign(np.sin(u*fw*16)*np.sin(v*fh*16)) if ASSE[0]!='lungo' else .20*(rumore(Pm,7,7,7)-.5)+.05*np.sign(np.sin(v*fh*4.2))
     if tipo=='mimetica':
         k=rumore(P,.9,.9,.9)+.35*(rumore(P,2.3,2.3,2.3)-.5)
@@ -342,7 +343,7 @@ def marchi(m,L,ao,na,sl,d):
         if best:
             fatti.add(lato); _,k,yy,xx,K=best
             def incidi(col,w,h,yy=yy,xx=xx,K=K):
-                c=col.reshape(h,w,3).copy(); H_,W_=K.shape; z=c[yy:yy+H_,xx:xx+W_]; chiaro=c.mean()<95; z[K]=z[K]*(1.0 if chiaro else .42)+(np.array([118,120,122]) if chiaro else 0)
+                c=col.reshape(h,w,3).copy(); H_,W_=K.shape; z=c[yy:yy+H_,xx:xx+W_]; chiaro=c.mean()<95; z[K]=z[K]*(1.0 if chiaro else .42)+(np.array([118,120,122])*CHIARO[0] if chiaro else 0)
                 o=np.zeros_like(K); o[1:]=K[:-1]&~K[1:]; z[o]=z[o]*(.6 if chiaro else 1.25); return np.clip(c,0,255).reshape(-1,3)
             out[k]=incidi
     if len(fatti)<2: print('   marchio senza posto',m.nome,{'east','west'}-fatti)
@@ -411,15 +412,19 @@ def cuoci(m,dens=10,maxW=512):
     P,N,ao,na,sl=occ(L,RAGGI)
     ao=np.where(na,.88,ao)
     segni=marchi(m,L,ao,na,sl,d) if m.info.get('marchi') else {}
-    tex=np.zeros((W,W,4),np.uint8)
-    for l,(x,y),(a0,a1) in zip(L,pos,sl):
-        i,f,w,h,n,u,v=l; q=m.cubi[i]
-        col,al=dipingi(q,f,w,h,ao[a0:a1],P[a0:a1],N[a0:a1],na[a0:a1])
-        if (i,f) in segni: col=segni[(i,f)](col,w,h)
-        t=np.concatenate([col,al[:,None]],1).reshape(h,w,4).round().astype(np.uint8)
-        t[t[...,3]==0]=0
-        tex[y:y+h+2,x:x+w+2]=np.pad(t,((1,1),(1,1),(0,0)),'edge')
-        q.uv[f]=(x+1,y+1,w,h)
+    asse=ASSE[0]
+    def pittura():   # si puo' richiamare dopo aver cambiato MAT: stesse misure e stesse UV, altri colori (rivestimenti)
+        ASSE[0]=asse; tex=np.zeros((W,W,4),np.uint8)
+        for l,(x,y),(a0,a1) in zip(L,pos,sl):
+            i,f,w,h,n,u,v=l; q=m.cubi[i]
+            col,al=dipingi(q,f,w,h,ao[a0:a1],P[a0:a1],N[a0:a1],na[a0:a1])
+            if (i,f) in segni: col=segni[(i,f)](col,w,h)
+            t=np.concatenate([col,al[:,None]],1).reshape(h,w,4).round().astype(np.uint8)
+            t[t[...,3]==0]=0
+            tex[y:y+h+2,x:x+w+2]=np.pad(t,((1,1),(1,1),(0,0)),'edge')
+            q.uv[f]=(x+1,y+1,w,h)
+        return tex
+    m.pittura=pittura; tex=pittura()
     m.tex=tex; m.W=W; m.dens=d
     return m
 r4=lambda x:(lambda y:0.0 if y==0 else y)(round(float(x),4))

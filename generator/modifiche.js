@@ -1,19 +1,26 @@
-// UltimateCraft: Guns Expansion - weapon attachments. A modified gun is its own item, "arsenale:<gun>_m<4 digits>":
-// one digit per slot (optic, muzzle, rail, magazine), 0 = empty, otherwise the index of the attachment in config.js
-import { GUNS, MODS } from "./config.js";
+// UltimateCraft: Guns Expansion - weapon attachments and coatings. A modified weapon is its own item, "arsenale:<weapon>[_m<4 digits>][_s<coating>]":
+// one digit per slot (optic, muzzle, rail, magazine), 0 = empty, otherwise the index of the attachment in config.js;
+// the coating is a number of SKINS and also covers the attachments. Swords and axes only have the coating
+import { GUNS, MELEE, MODS, SKINS } from "./config.js";
 
 const NS = "arsenale:";
-export const SLOTS = ["Optic", "Muzzle", "Rail", "Magazine"];
-const PLAIN = "0000";
+export const SLOTS = ["Optic", "Muzzle", "Rail", "Mag", "Skin"];
+export const SKIN_SLOT = 4;
+const PLAIN = "0000", NAME = /^(.+?)(?:_m(\d{4}))?(?:_s(\d))?$/;
 
-/** @returns {{ id: string, code: string }} the gun behind an item; code is "0000" for anything else */
+const parsed = new Map();
+/** @returns {{ id: string, code: string, skin: number }} the weapon behind an item; code "0000" and skin 0 for anything else */
 export function parse(typeId) {
-  if (!typeId?.startsWith(NS)) return { id: "", code: PLAIN };
-  const name = typeId.slice(NS.length), cut = name.length - 6;
-  if (cut > 0 && name.startsWith("_m", cut) && GUNS[name.slice(0, cut)]) return { id: name.slice(0, cut), code: name.slice(cut + 2) };
-  return { id: name, code: PLAIN };
+  if (!typeId?.startsWith(NS)) return { id: "", code: PLAIN, skin: 0 };
+  let r = parsed.get(typeId); if (r) return r;
+  const name = typeId.slice(NS.length), m = NAME.exec(name);
+  r = m && (GUNS[m[1]] || (MELEE[m[1]] && !m[2])) ? { id: m[1], code: m[2] ?? PLAIN, skin: Number(m[3] ?? 0) } : { id: name, code: PLAIN, skin: 0 };
+  parsed.set(typeId, r); return r;
 }
-export const itemOf = (id, code) => NS + id + (code === PLAIN ? "" : `_m${code}`);
+export const itemOf = (id, code, skin = 0) => NS + id + (code === PLAIN ? "" : `_m${code}`) + (skin ? `_s${skin}` : "");
+export const nameOf = (id, skin = 0) => (GUNS[id] ?? MELEE[id]).name + (skin ? ` ${SKINS[skin].name}` : "");
+/** three digits read by the HUD: hundreds = coating, the rest = weapon */
+export const hudOf = (id, skin = 0) => String(skin * 100 + (GUNS[id] ?? MELEE[id]).hud).padStart(3, "0");
 export const fits = (id, mod) => GUNS[id]?.mods.includes(mod);
 export const hasSlot = (id, slot) => GUNS[id].mods.some((k) => MODS[k].slot === slot);
 export const mounted = (id, code) => [0, 1, 2, 3].map((slot) => code[slot] === "0" ? "" : GUNS[id].mods.find((k) => MODS[k].slot === slot && String(MODS[k].index) === code[slot]) ?? "");
@@ -32,7 +39,7 @@ export function statsOf(id, code) {
     if (m.pellets) g.pellets = Math.round(g.pellets * m.pellets);
     if (m.blast && g.blast) g.blast = { ...g.blast, radius: g.blast.radius * m.blast };
     if (m.slot === 0) { g.scope = !!m.scope; g.altSight = !m.scope; if (m.fovSet) g.fov = Math.min(base.scope ? base.fov : m.fovSet, m.fovSet); else g.fov = Math.max(30, (base.scope ? 50 : base.fov) + (m.fov ?? 0)); }
-    if (m.silenced) { g.sound = "silenziata"; g.silenced = true; }
+    if (m.silenced) { g.sound = `sil_${g.quiet}`; g.tail = "silenziata"; g.silenced = true; }
     for (const v of ["laser", "thermal", "bipod", "guided"]) if (m[v]) g[v] = true;
   }
   cache.set(key, g); return g;

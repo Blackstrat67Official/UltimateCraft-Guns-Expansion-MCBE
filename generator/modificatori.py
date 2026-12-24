@@ -176,15 +176,23 @@ def monta(m,k):
     return o
 NASCOSTI=lambda id,mods: (['ott0','punto','ottica'] if any(MODS[k][2]==0 for k in mods) else [])+(['imp0'] if any(k in('a_grip','g_grip') for k in mods) else [])+(['fiamma'] if any(MODS[k][2]==1 for k in mods) else [])
 # ---- file del pacchetto
+def rivestita(BP,RP,J,id,cod,r,a,t):
+    """la stessa arma (attachable a, oggetto t) con le texture del rivestimento r; vale anche per i modificatori montati"""
+    a=json.loads(json.dumps(a)); d=a['minecraft:attachable']['description']; v=f"{id}{cod}_s{r}"; d['identifier']="arsenale:"+v; d['textures']={k:(x+f"_s{r}" if 'arsenale' in x else x) for k,x in d['textures'].items()}; J(f"{RP}/attachables/varianti/{v}.json",a)
+    t=json.loads(json.dumps(t)); q=t['minecraft:item']; q['description']={"identifier":"arsenale:"+v,"menu_category":{"category":"none","is_hidden_in_commands":True}}; c=q['components']; c['minecraft:icon']={"textures":{"default":f"arsenale_{id}{'_mod' if cod else ''}_s{r}"}}; c['minecraft:display_name']={"value":f"item.arsenale.{id}_s{r}.name"}; J(f"{BP}/items/varianti/{v}.json",t)
 USO_="query.main_hand_item_use_duration > 0.0"
 def nome_rc(n): return "controller.render.arsenale.base_"+("_".join(sorted(n)) or 'intera')
-def scrivi_mod(BP,RP,J,PNG,icona,lang,oggetto,item_tex,modelli,giocatore_extra,ATT):
+def scrivi_mod(BP,RP,J,PNG,icona,lang,oggetto,item_tex,modelli,giocatore_extra,ATT,SKIN=()):
     """un oggetto nascosto e un attachable per ogni combinazione: niente variabili lette dal gioco, quindi si vedono sempre"""
     rc={}; base_rc={}; n=0; OTT=f"q.is_sneaking && !({ATT})"; R=euler(0,0,-14)@euler(14,0,0)@euler(0,118,0)
     for k,(nome,_g,_s,_i,_f,_e,_d,_c) in MODS.items():
         mm=modello_mod(k); PNG(f"{RP}/textures/entity/arsenale/mod/{k}.png",mm.tex); PNG(f"{RP}/textures/items/arsenale/{k}.png",icona(mm,R)); oggetto(k,{"minecraft:max_stack_size":16},'items'); lang.append((f"item.arsenale.{k}.name",nome))
         rc[f"controller.render.arsenale.mod_{k}"]={"geometry":f"Geometry.g_{k}","materials":[{"*":"Material.default"},{"fiamma":"Material.luce"},{"punto":"Material.luce"}],"textures":[f"Texture.t_{k}"],"part_visibility":[{"*":True},{"fiamma":USO_},{"ottica":OTT}]}
     PNG(f"{RP}/textures/entity/arsenale/mod/g_box.png",cassa_ks().tex)
+    for r in SKIN:
+        from rivestimenti import rivesti
+        for k in MODS: PNG(f"{RP}/textures/entity/arsenale/mod/{k}_s{r}.png",rivesti(modello_mod(k),r))
+        PNG(f"{RP}/textures/entity/arsenale/mod/g_box_s{r}.png",rivesti(cassa_ks(),r))
     for id in ARMI_FUOCO:
         m=modelli[id]; mira=None
         for k in adatti(id):
@@ -202,6 +210,7 @@ def scrivi_mod(BP,RP,J,PNG,icona,lang,oggetto,item_tex,modelli,giocatore_extra,A
             d['scripts']['animate']=anim; nr=nome_rc(nasc); base_rc[nr]=nasc; d['render_controllers']=[nr]+[f"controller.render.arsenale.mod_{k}" for k in mods]
             J(f"{RP}/attachables/varianti/{id}_m{cod}.json",a)
             t=json.loads(json.dumps(IT)); q=t['minecraft:item']; q['description']={"identifier":v,"menu_category":{"category":"none","is_hidden_in_commands":True}}; q['components']['minecraft:tags']={"tags":["arsenale:braccia"]+(["arsenale:ottica"] if zoom else [])}; q['components']['minecraft:icon']={"textures":{"default":f"arsenale_{id}_mod"}}; J(f"{BP}/items/varianti/{id}_m{cod}.json",t); n+=1
+            for r in SKIN: rivestita(BP,RP,J,id,f"_m{cod}",r,a,t); n+=1
     for nr,nasc in base_rc.items(): rc[nr]={"geometry":"Geometry.default","materials":[{"*":"Material.default"},{"fiamma":"Material.luce"},{"punto":"Material.luce"}],"textures":["Texture.default"],"part_visibility":[{"*":True}]+([] if 'fiamma' in nasc else [{"fiamma":USO_}])+([] if 'ottica' in nasc else [{"ottica":OTT}])+[{b:False} for b in sorted(nasc)]}
     J(f"{RP}/render_controllers/arsenale_mod.render_controllers.json",{"format_version":"1.8.0","render_controllers":rc}); return n
 SLOT_NOMI=['optic','muzzle','rail','magazine']

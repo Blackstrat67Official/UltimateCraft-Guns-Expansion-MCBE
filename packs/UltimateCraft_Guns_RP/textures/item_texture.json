@@ -140,14 +140,56 @@
   "arsenale_muni_50": {
    "textures": "textures/items/arsenale/muni_50"
   },
+  "arsenale_short_barrel": {
+   "textures": "textures/items/arsenale/short_barrel"
+  },
   "arsenale_canna": {
    "textures": "textures/items/arsenale/canna"
+  },
+  "arsenale_heavy_barrel": {
+   "textures": "textures/items/arsenale/heavy_barrel"
+  },
+  "arsenale_polymer_frame": {
+   "textures": "textures/items/arsenale/polymer_frame"
+  },
+  "arsenale_steel_receiver": {
+   "textures": "textures/items/arsenale/steel_receiver"
   },
   "arsenale_meccanismo": {
    "textures": "textures/items/arsenale/meccanismo"
   },
+  "arsenale_bolt_carrier": {
+   "textures": "textures/items/arsenale/bolt_carrier"
+  },
+  "arsenale_revolver_cylinder": {
+   "textures": "textures/items/arsenale/revolver_cylinder"
+  },
+  "arsenale_box_magazine": {
+   "textures": "textures/items/arsenale/box_magazine"
+  },
+  "arsenale_drum_magazine": {
+   "textures": "textures/items/arsenale/drum_magazine"
+  },
+  "arsenale_rotary_motor": {
+   "textures": "textures/items/arsenale/rotary_motor"
+  },
   "arsenale_impugnatura": {
    "textures": "textures/items/arsenale/impugnatura"
+  },
+  "arsenale_wood_stock": {
+   "textures": "textures/items/arsenale/wood_stock"
+  },
+  "arsenale_tactical_stock": {
+   "textures": "textures/items/arsenale/tactical_stock"
+  },
+  "arsenale_reflex_sight": {
+   "textures": "textures/items/arsenale/reflex_sight"
+  },
+  "arsenale_rifle_scope": {
+   "textures": "textures/items/arsenale/rifle_scope"
+  },
+  "arsenale_suppressor": {
+   "textures": "textures/items/arsenale/suppressor"
   }
  }
 }

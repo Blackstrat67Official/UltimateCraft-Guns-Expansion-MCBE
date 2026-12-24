@@ -118,9 +118,33 @@
        "arsenale:muni_762",
        "arsenale:muni_cal12",
        "arsenale:muni_50",
+       "arsenale:short_barrel",
        "arsenale:canna",
+       "arsenale:heavy_barrel",
+       "arsenale:polymer_frame",
+       "arsenale:steel_receiver",
        "arsenale:meccanismo",
-       "arsenale:impugnatura"
+       "arsenale:bolt_carrier",
+       "arsenale:revolver_cylinder",
+       "arsenale:box_magazine",
+       "arsenale:drum_magazine",
+       "arsenale:rotary_motor",
+       "arsenale:impugnatura",
+       "arsenale:wood_stock",
+       "arsenale:tactical_stock",
+       "arsenale:reflex_sight",
+       "arsenale:rifle_scope",
+       "arsenale:suppressor"
+      ]
+     },
+     {
+      "group_identifier": {
+       "icon": "arsenale:assembly_bench",
+       "name": "arsenale:itemGroup.name.banchi"
+      },
+      "items": [
+       "arsenale:parts_bench",
+       "arsenale:assembly_bench"
       ]
      }
     ]

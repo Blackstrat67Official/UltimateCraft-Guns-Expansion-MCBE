@@ -1,4 +1,4 @@
-// Arsenale Realistico - logica di gioco. Per ritoccare danni, cadenza e munizioni modifica scripts/config.js
+// UltimateCraft: Guns Expansion - logica di gioco. Per ritoccare danni, cadenza e munizioni modifica scripts/config.js
 import { world, system, EquipmentSlot, EntityDamageCause, GameMode, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, EntitySwingSource } from "@minecraft/server";
 import { ARMI, MISCHIA, MUNIZIONI } from "./config.js";
 
@@ -10,7 +10,7 @@ const mossaCat = (id) => `${NS}mossa_${id}`;
 
 function stato(p) {
   let s = stati.get(p.id);
-  if (!s) { s = { arma: "", premuto: false, tocco: -999, ultimo: -999, ricarica: undefined, zoom: false, giri: 0, posa: -999, mosse: {}, colpi: {} }; stati.set(p.id, s); }
+  if (!s) { s = { arma: "", premuto: false, tocco: -999, ultimo: -999, scossa: -999, ricarica: undefined, zoom: false, giri: 0, posa: -999, mosse: {}, colpi: {} }; stati.set(p.id, s); }
   return s;
 }
 function inMano(p) {
@@ -44,18 +44,20 @@ function preleva(p, tipo, quanti) {
   }
   return quanti - resto;
 }
-function mostra(p, id, extra = "") {
-  const a = ARMI[id], n = colpi(p, id), r = creativa(p) ? "∞" : riserva(p, a.munizione);
-  const col = n === 0 ? "§c" : n <= a.caricatore * 0.25 ? "§e" : "§f";
-  p.onScreenDisplay.setActionBar(`§7${a.nome}  ${col}${n}§7 / ${r}${extra}`);
+function mostra(p, id, stato_ = "") {
+  // il testo "ars:NN..." viene intercettato da ui/hud_screen.json e disegnato in alto a destra con l'icona dell'arma
+  const a = ARMI[id], n = colpi(p, id), infinite = creativa(p), r = infinite ? "∞" : riserva(p, a.munizione);
+  const col = stato_ === "ricarica" ? "§6" : n === 0 ? "§c" : n <= a.caricatore * 0.25 ? "§e" : "§f";
+  p.onScreenDisplay.setActionBar(`ars:${a.hud}${col}${n}§7 / ${r}${!infinite && r === 0 ? `\n§c${MUNIZIONI[a.munizione]}` : ""}`);
 }
+const anima = (p, nome, controller, id) => prova(() => p.playAnimation(`animation.arsenale.g.${nome}`, { controller: `arsenale_${controller}`, blendOutTime: 0.1, ...(id ? { stopExpression: `!q.is_item_name_any('slot.weapon.mainhand', '${NS}${id}')` } : {}) }));
 
 // ---------------------------------------------------------------- ricarica
 function avviaRicarica(p, id) {
   const s = stato(p), a = ARMI[id], ora = system.currentTick;
   if (s.ricarica || colpi(p, id) >= a.caricatore) return;
   if (!creativa(p) && riserva(p, a.munizione) === 0) {
-    if (colpi(p, id) === 0) { suono(p, "arsenale.vuoto", 0.6); p.onScreenDisplay.setActionBar(`§cServono: ${MUNIZIONI[a.munizione]}`); s.ultimo = ora + 6; s.premuto = false; prova(() => p.startItemCooldown(cat(id), 8)); }
+    if (colpi(p, id) === 0) { suono(p, "arsenale.vuoto", 0.6); mostra(p, id); s.ultimo = ora + 6; s.premuto = false; prova(() => p.startItemCooldown(cat(id), 8)); }
     return;
   }
   const T = Math.round(a.ricarica * 20);
@@ -65,7 +67,7 @@ function avviaRicarica(p, id) {
     : a.tipoRicarica === "tamburo" ? [[.15, "caricatore_via"], [.4, "bossolo"], [.6, "cartuccia"], [.7, "cartuccia"], [.84, "caricatore_dentro"]]
       : [[.2, "caricatore_via"], [.62, "caricatore_dentro"], [.82, "carrello"]];
   for (const [t, n] of passi) system.runTimeout(() => { if (p.isValid && s.ricarica?.id === id) suono(p, `arsenale.${n}`, 0.6); }, Math.round(T * t));
-  mostra(p, id, "  §eRicarica...");
+  anima(p, `${id}.ricarica`, "azione", id); mostra(p, id, "ricarica");
 }
 function finisciRicarica(p) {
   const s = stato(p), { id } = s.ricarica, a = ARMI[id]; s.ricarica = undefined;
@@ -145,6 +147,7 @@ function spara(p, id) {
   let capo = false, preso = false;
   for (const o of danni.values()) if (ferisci(o.e, o.q, p)) { preso = true; capo ||= o.capo; particella(dim, "colpito", o.pt, vista); }
   if (preso) prova(() => p.playSound("random.orb", { volume: .25, pitch: capo ? 2 : 1.5 }));
+  if (!a.auto || ora - s.scossa >= 4) { s.scossa = ora; anima(p, `${id}.sparo`, "azione", id); }
   suono(p, `arsenale.sparo_${a.suono}`, a.suono === "silenziata" ? 1 : 4, .96 + Math.random() * .08);
   particella(dim, "fumo", bocca, vista); particella(dim, "bossolo", som(bocca, vista, -.6), som(destra, { x: 0, y: .9, z: 0 }), { cal: a.pallini > 1 ? 1 : 0 });
   const f = (a.rinculo * (p.isSneaking ? .05 : .09)).toFixed(3); prova(() => p.runCommand(`camerashake add @s ${f} 0.12 rotational`));
@@ -197,12 +200,12 @@ function anello(p, r) { for (let i = 0; i < 20; i++) { const g = i / 20 * Math.P
 function usaMossa(p, id) {
   const m = MISCHIA[id], s = stato(p), ora = system.currentTick; if (!MOSSE[m.mossa] || ora < (s.mosse[id] ?? 0)) return;
   s.mosse[id] = ora + m.attesa * 20; prova(() => p.startItemCooldown(mossaCat(id), m.attesa * 20));
-  prova(() => p.playAnimation("animation.arsenale.giocatore.colpo", { controller: "arsenale_colpo", blendOutTime: .1 }));
+  anima(p, `${id}.mossa`, "azione", id);
   MOSSE[m.mossa](p, m);
 }
 function sega(p, ora) {
   if (ora % 16 === 0) suono(p, "arsenale.motosega_taglio", .9, .95 + Math.random() * .1);
-  if (ora % 4) return;
+  if (ora % 4) return; anima(p, "motosega.taglio", "azione", "motosega");
   const t = p.getHeadLocation(), v = p.getViewDirection();
   for (const h of (prova(() => p.dimension.getEntitiesFromRay(t, v, { maxDistance: 3.6 })) ?? []).filter((x) => bersaglio(x.entity, p)).slice(0, 3)) { ferisci(h.entity, MISCHIA.motosega.danno * .6, p); particella(p.dimension, "colpito", som(t, v, h.distance), v); }
 }
@@ -228,7 +231,7 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
   if (m) suono(p, m.pesante ? "arsenale.impatto_pesante" : "arsenale.impatto_lama", m.pesante ? .5 : .6, 1.1);
 });
 
-function togliZoom(p, s) { s.zoom = false; prova(() => p.camera.setFov()); }
+function togliZoom(p, s, id) { s.zoom = false; if (id && !ARMI[id].ottica) anima(p, `${id}.mira_via`, "mira", id); prova(() => p.camera.setFov()); }
 system.runInterval(() => {
   const ora = system.currentTick;
   for (const p of world.getAllPlayers()) prova(() => {
@@ -236,18 +239,19 @@ system.runInterval(() => {
     if (id !== s.arma) {
       if (ARMI[s.arma]) { p.setDynamicProperty(`colpi_${s.arma}`, colpi(p, s.arma)); prova(() => p.startItemCooldown(cat(s.arma), 0)); }
       s.arma = id; s.premuto = false; s.tocco = -999; s.ricarica = undefined; s.giri = 0; s.posa = -999; if (s.zoom) togliZoom(p, s);
-      if (a) { mostra(p, id); suono(p, "arsenale.cartuccia", .4); }
+      if (id && (a || MISCHIA[id])) anima(p, "estrai", "azione");
+      if (a) { mostra(p, id); suono(p, "arsenale.cartuccia", .4); } else p.onScreenDisplay.setActionBar(`ars:${MISCHIA[id]?.hud ?? "00"}`);
     }
     if (!id) return;
     const giu = s.premuto || ora - s.tocco < 5; // alcuni dispositivi ripetono il tocco invece di tenerlo premuto
     if (id === "motosega") { if (giu) sega(p, ora); }
-    if (!a && id !== "motosega") return;
-    // posa delle braccia in terza persona (ripetuta per chi arriva dopo)
-    if (ora - s.posa >= 100) { s.posa = ora; const g = id === "tempesta" ? "pesante" : "arma"; prova(() => p.playAnimation(`animation.arsenale.giocatore.${g}`, { controller: "arsenale_posa", blendOutTime: .15, stopExpression: `!q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:${g}')` })); }
-    if (!a) return;
+    if (!a && !MISCHIA[id]) return;
+    // posa delle braccia della skin (ripetuta per chi arriva dopo o cambia dimensione)
+    if (ora - s.posa >= 100) { s.posa = ora; anima(p, `${id}.presa`, "presa", id); }
+    if (!a) { if (ora % 40 === 0) p.onScreenDisplay.setActionBar(`ars:${MISCHIA[id].hud}`); return; }
     if (s.ricarica && ora >= s.ricarica.fine) finisciRicarica(p);
     const mira = p.isSneaking && !s.ricarica;
-    if (mira !== s.zoom) { if (mira) { s.zoom = true; prova(() => p.camera.setFov({ fov: a.fov, easeOptions: { easeTime: .15 } })); } else togliZoom(p, s); }
+    if (mira !== s.zoom) { if (mira) { s.zoom = true; if (!a.ottica) anima(p, `${id}.mira`, "mira", id); prova(() => p.camera.setFov({ fov: a.fov, easeOptions: { easeTime: .15 } })); } else togliZoom(p, s, id); }
     if (giu && a.avvio) { if (s.giri < a.avvio) { if (s.giri === 0) suono(p, "arsenale.motosega_taglio", .35, 1.6); s.giri++; } }
     else if (s.giri > 0) s.giri = Math.max(0, s.giri - 2);
     if (giu && (a.auto || a.avvio)) spara(p, id);

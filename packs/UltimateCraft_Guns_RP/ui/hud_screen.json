@@ -1,0 +1,344 @@
+{
+ "namespace": "hud",
+ "hud_actionbar_text": {
+  "$atext": "$actionbar_text",
+  "visible": "(($atext - 'ars:') = $atext)"
+ },
+ "ars_svanisci": {
+  "anim_type": "alpha",
+  "easing": "in_expo",
+  "duration": 3,
+  "from": 1.0,
+  "to": 0,
+  "destroy_at_end": "hud_actionbar_text",
+  "end_event": "hud_actionbar_text_complete"
+ },
+ "ars_arma": {
+  "type": "panel",
+  "size": [
+   "100%",
+   "100%"
+  ],
+  "$id|default": "ars:00",
+  "$tex|default": "textures/ui/arsenale/01",
+  "visible": "(not (($atext - $id) = $atext))",
+  "controls": [
+   {
+    "icona": {
+     "type": "image",
+     "texture": "$tex",
+     "size": [
+      88,
+      44
+     ],
+     "anchor_from": "top_right",
+     "anchor_to": "top_right",
+     "layer": 1
+    }
+   },
+   {
+    "colpi": {
+     "type": "label",
+     "text": "($atext - $id)",
+     "localize": false,
+     "shadow": true,
+     "font_scale_factor": 1.5,
+     "text_alignment": "right",
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "anchor_from": "top_right",
+     "anchor_to": "top_right",
+     "offset": [
+      -2,
+      44
+     ],
+     "layer": 2
+    }
+   }
+  ]
+ },
+ "ars_hud": {
+  "type": "panel",
+  "size": [
+   120,
+   90
+  ],
+  "anchor_from": "top_right",
+  "anchor_to": "top_right",
+  "offset": [
+   -6,
+   6
+  ],
+  "layer": 31,
+  "alpha": "@hud.ars_svanisci",
+  "propagate_alpha": true,
+  "$atext": "$actionbar_text",
+  "controls": [
+   {
+    "a01@hud.ars_arma": {
+     "$id": "ars:01",
+     "$tex": "textures/ui/arsenale/01"
+    }
+   },
+   {
+    "a02@hud.ars_arma": {
+     "$id": "ars:02",
+     "$tex": "textures/ui/arsenale/02"
+    }
+   },
+   {
+    "a03@hud.ars_arma": {
+     "$id": "ars:03",
+     "$tex": "textures/ui/arsenale/03"
+    }
+   },
+   {
+    "a04@hud.ars_arma": {
+     "$id": "ars:04",
+     "$tex": "textures/ui/arsenale/04"
+    }
+   },
+   {
+    "a05@hud.ars_arma": {
+     "$id": "ars:05",
+     "$tex": "textures/ui/arsenale/05"
+    }
+   },
+   {
+    "a06@hud.ars_arma": {
+     "$id": "ars:06",
+     "$tex": "textures/ui/arsenale/06"
+    }
+   },
+   {
+    "a07@hud.ars_arma": {
+     "$id": "ars:07",
+     "$tex": "textures/ui/arsenale/07"
+    }
+   },
+   {
+    "a08@hud.ars_arma": {
+     "$id": "ars:08",
+     "$tex": "textures/ui/arsenale/08"
+    }
+   },
+   {
+    "a09@hud.ars_arma": {
+     "$id": "ars:09",
+     "$tex": "textures/ui/arsenale/09"
+    }
+   },
+   {
+    "a10@hud.ars_arma": {
+     "$id": "ars:10",
+     "$tex": "textures/ui/arsenale/10"
+    }
+   },
+   {
+    "a11@hud.ars_arma": {
+     "$id": "ars:11",
+     "$tex": "textures/ui/arsenale/11"
+    }
+   },
+   {
+    "a12@hud.ars_arma": {
+     "$id": "ars:12",
+     "$tex": "textures/ui/arsenale/12"
+    }
+   },
+   {
+    "a13@hud.ars_arma": {
+     "$id": "ars:13",
+     "$tex": "textures/ui/arsenale/13"
+    }
+   },
+   {
+    "a14@hud.ars_arma": {
+     "$id": "ars:14",
+     "$tex": "textures/ui/arsenale/14"
+    }
+   },
+   {
+    "a15@hud.ars_arma": {
+     "$id": "ars:15",
+     "$tex": "textures/ui/arsenale/15"
+    }
+   },
+   {
+    "a16@hud.ars_arma": {
+     "$id": "ars:16",
+     "$tex": "textures/ui/arsenale/16"
+    }
+   },
+   {
+    "a17@hud.ars_arma": {
+     "$id": "ars:17",
+     "$tex": "textures/ui/arsenale/17"
+    }
+   },
+   {
+    "a18@hud.ars_arma": {
+     "$id": "ars:18",
+     "$tex": "textures/ui/arsenale/18"
+    }
+   },
+   {
+    "a19@hud.ars_arma": {
+     "$id": "ars:19",
+     "$tex": "textures/ui/arsenale/19"
+    }
+   },
+   {
+    "a20@hud.ars_arma": {
+     "$id": "ars:20",
+     "$tex": "textures/ui/arsenale/20"
+    }
+   },
+   {
+    "a21@hud.ars_arma": {
+     "$id": "ars:21",
+     "$tex": "textures/ui/arsenale/21"
+    }
+   },
+   {
+    "a22@hud.ars_arma": {
+     "$id": "ars:22",
+     "$tex": "textures/ui/arsenale/22"
+    }
+   },
+   {
+    "a23@hud.ars_arma": {
+     "$id": "ars:23",
+     "$tex": "textures/ui/arsenale/23"
+    }
+   },
+   {
+    "a24@hud.ars_arma": {
+     "$id": "ars:24",
+     "$tex": "textures/ui/arsenale/24"
+    }
+   },
+   {
+    "a25@hud.ars_arma": {
+     "$id": "ars:25",
+     "$tex": "textures/ui/arsenale/25"
+    }
+   },
+   {
+    "a26@hud.ars_arma": {
+     "$id": "ars:26",
+     "$tex": "textures/ui/arsenale/26"
+    }
+   },
+   {
+    "a27@hud.ars_arma": {
+     "$id": "ars:27",
+     "$tex": "textures/ui/arsenale/27"
+    }
+   },
+   {
+    "a28@hud.ars_arma": {
+     "$id": "ars:28",
+     "$tex": "textures/ui/arsenale/28"
+    }
+   },
+   {
+    "a29@hud.ars_arma": {
+     "$id": "ars:29",
+     "$tex": "textures/ui/arsenale/29"
+    }
+   },
+   {
+    "a30@hud.ars_arma": {
+     "$id": "ars:30",
+     "$tex": "textures/ui/arsenale/30"
+    }
+   },
+   {
+    "a31@hud.ars_arma": {
+     "$id": "ars:31",
+     "$tex": "textures/ui/arsenale/31"
+    }
+   },
+   {
+    "a32@hud.ars_arma": {
+     "$id": "ars:32",
+     "$tex": "textures/ui/arsenale/32"
+    }
+   },
+   {
+    "a33@hud.ars_arma": {
+     "$id": "ars:33",
+     "$tex": "textures/ui/arsenale/33"
+    }
+   },
+   {
+    "a34@hud.ars_arma": {
+     "$id": "ars:34",
+     "$tex": "textures/ui/arsenale/34"
+    }
+   },
+   {
+    "a35@hud.ars_arma": {
+     "$id": "ars:35",
+     "$tex": "textures/ui/arsenale/35"
+    }
+   },
+   {
+    "a36@hud.ars_arma": {
+     "$id": "ars:36",
+     "$tex": "textures/ui/arsenale/36"
+    }
+   },
+   {
+    "a37@hud.ars_arma": {
+     "$id": "ars:37",
+     "$tex": "textures/ui/arsenale/37"
+    }
+   },
+   {
+    "a38@hud.ars_arma": {
+     "$id": "ars:38",
+     "$tex": "textures/ui/arsenale/38"
+    }
+   },
+   {
+    "a39@hud.ars_arma": {
+     "$id": "ars:39",
+     "$tex": "textures/ui/arsenale/39"
+    }
+   },
+   {
+    "a40@hud.ars_arma": {
+     "$id": "ars:40",
+     "$tex": "textures/ui/arsenale/40"
+    }
+   }
+  ]
+ },
+ "ars_fabbrica": {
+  "type": "panel",
+  "factory": {
+   "name": "hud_actionbar_text_factory",
+   "control_ids": {
+    "hud_actionbar_text": "hud_actionbar_text@hud.ars_hud"
+   }
+  }
+ },
+ "root_panel": {
+  "modifications": [
+   {
+    "array_name": "controls",
+    "operation": "insert_front",
+    "value": [
+     {
+      "ars_fabbrica@hud.ars_fabbrica": {}
+     }
+    ]
+   }
+  ]
+ }
+}

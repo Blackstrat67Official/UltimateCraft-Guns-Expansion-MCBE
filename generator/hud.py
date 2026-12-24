@@ -7,9 +7,12 @@ def figura(m,W=128,H=64,chiara=False):   # chiara: contorno e luce in piu' per l
     k=min((W-8)/(b[0]-a[0]),(H-8)/(b[1]-a[1])); t=Tela(W,H,6); t.disegna(m,M4(R,(W/2/k-4/k-b[0],-c[1],0)),orto=k,salta=('fiamma','ottica')); im=t.fine().astype(float)
     im[...,:3]=np.clip(im[...,:3]*(1.5 if chiara else 1.35)+(20 if chiara else 14),0,255); al=np.where(im[...,3]>80,255,0).astype(np.uint8); bordo=cv2.dilate(al,np.ones((3,3),np.uint8))
     o=np.zeros((H,W,4),np.uint8); o[bordo>0]=(136,142,150,235) if chiara else (12,12,14,215); o[al>0]=np.dstack([im[...,:3],np.full((H,W),255)])[al>0]; return o
+from granate import GRANATE
+hud_granata=lambda k:f"{len(IDS)+list(GRANATE).index(k)+1:03d}"
 def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
     from rivestimenti import vestito
-    TUTTI=[hud_id(i,r) for r in(0,*SKIN) for i in IDS]
+    TUTTI=[hud_id(i,r) for r in(0,*SKIN) for i in IDS]+[hud_granata(k) for k in GRANATE]
+    for k in GRANATE: PNG(f"{RP}/textures/ui/arsenale/{hud_granata(k)}.png",figura(modelli[k]))
     for i in IDS:
         PNG(f"{RP}/textures/ui/arsenale/{hud_id(i)}.png",figura(modelli[i]))
         for r in SKIN:

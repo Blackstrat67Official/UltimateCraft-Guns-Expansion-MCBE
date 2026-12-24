@@ -146,6 +146,26 @@ def tutti(c):
         t=t_(.34); r=rum(.34); imp.append(np.tanh((pb(r,380)*np.exp(-t/.028)*3+bp(rum(.34),600,3400)*(np.exp(-t/.02)+.35*np.exp(-((t-.055)/.022)**2)))*1.4)+lungo(mecc('cozzo',i,1.1),len(t))*.14)
     M('impatto_lama',imp,-17); M('impatto_pesante',[np.tanh(grave(52,.8,1.5)+pb(rum(.8),700)*np.exp(-t_(.8)/.05)*1.6+pb(rum(.8),260)*np.exp(-t_(.8)/.2)*.8+lungo(mecc('cozzo',i,.55),int(.8*SR))*.2) for i in(1,2)],-13.5)
     M('motosega_taglio',[ronzio(1.0,118,1),ronzio(1.0,124,2)],-15); M('canne_giro',[np.tanh((ronzio(.55,96,4)*.4+bp(rum(.55),700,2600)*.8)*np.linspace(.3,1,int(.55*SR)))],-21); M('spruzzo',[pa(rum(1.1),2600)*(1-np.exp(-t_(1.1)/.03))*np.minimum(1,(1.1-t_(1.1))/.2)*(.8+.2*np.sin(2*np.pi*5*t_(1.1)))],-24)
+    # granate, paracadute, libro
+    anello=metallo(.4,((2650,.8,.05),(4320,1,.07),(6480,.7,.045),(8900,.4,.02)),.4)
+    M('gran_spoletta',[mett([(0,mecc('selettore',k)),(.14,anello*.32),(.2,mecc('tm_apri',1,1.2)*.5),(.27,anello*.12)]) for k in(1,2)],-20)
+    M('gran_lancio',[pa(mecc('fend_leggero',k,.6,.8),130) for k in(1,2,3)],-22)
+    def tonfo(k): r=np.random.default_rng(40+k); t=t_(.3); return metallo(.3,[(f*r.uniform(.94,1.06),a,q) for f,a,q in((640,1,.022),(1180,.9,.018),(2140,.6,.012),(3650,.35,.008))],.6)+pb(r.standard_normal(len(t)),420)*np.exp(-t/.018)*2.2
+    M('gran_rimbalzo',[tonfo(k) for k in(1,2,3)],-19)
+    def sbuffo(k): r=np.random.default_rng(50+k); t=t_(3.2); return (bp(r.standard_normal(len(t)),900,6500)+.5*bp(r.standard_normal(len(t)),300,1200))*(1-np.exp(-t/.02))*(.55+.45*np.exp(-t/.35))*np.minimum(1,(3.2-t)/1.1)*(1+.18*pb(r.standard_normal(len(t)),9)*30)
+    M('gran_fumo',[sbuffo(1),sbuffo(2)],-23)
+    for i in(1,2): x=brillante(lungo(modella(vel(reg(f'm1917_{i}'),1.1),.03,.2,.22),int(.9*SR)),2800,10)+brillante(lungo(modella(vel(reg(f'nova_{i}'),1.0),.03,.2,.2),int(.9*SR)),2600,8)*.7+grave(66,.9,.4); S('gran_lampo',np.tanh(x),-10.5,i)
+    t=t_(4.2); S('gran_acufene',(np.sin(2*np.pi*4350*t)+.5*np.sin(2*np.pi*4362*t)+.35*np.sin(2*np.pi*6120*t)*np.exp(-t/.7))*np.minimum(1,t/.05)*np.exp(-t/1.5)*np.minimum(1,(4.2-t)/.8),-22)
+    M('gran_adesiva',[np.tanh(2*bp(np.random.default_rng(60+k).standard_normal(int(.22*SR)),180,1500)*np.exp(-((t_(.22)-.03)/.03)**2)+tonfo(k)[:int(.22*SR)]*.25) for k in(1,2)],-20)
+    t=t_(.09); S('gran_bip',np.sign(np.sin(2*np.pi*2350*t))*.3*np.minimum(1,(.09-t)/.02)+np.sin(2*np.pi*2350*t)*np.minimum(1,(.09-t)/.02),-23)
+    t=t_(1.3); n=rum(1.3); S('gran_vampata',(pb(n,900)*2.2*np.exp(-t/.28)+bp(n,900,5000)*np.exp(-t/.12))*(1-np.exp(-t/.02))+lungo(mecc('cozzo',2,1.6),len(t))*.35,-13.5)
+    def brace(k):
+        r=np.random.default_rng(70+k); d=2.6; t=t_(d); y=pb(r.standard_normal(len(t)),420)*(1+.5*pb(r.standard_normal(len(t)),6)*40)*.8
+        for _ in range(90): i=int(r.uniform(0,d-.05)*SR); m=int(.012*SR); y[i:i+m]+=bp(r.standard_normal(m),900,7000)*np.exp(-np.arange(m)/SR/r.uniform(.0008,.004))*r.uniform(.3,2.2)
+        return y*np.minimum(1,t/.25)*np.minimum(1,(d-t)/.5)
+    M('gran_fuoco',[brace(1),brace(2)],-22)
+    t=t_(1.1); n=rum(1.1); S('paracadute',pb(n,1300)*(np.exp(-((t-.07)/.03)**2)*2.2+np.exp(-((t-.3)/.05)**2)*3)+grave(58,1.1,.5)*0+bp(n,300,2600)*np.exp(-((t-.42)/.2)**2)*.6,-16)
+    M('pagina',[bp(np.random.default_rng(80+k).standard_normal(int(.34*SR)),1400,8500)*(np.exp(-((t_(.34)-.09)/.05)**2)+.7*np.exp(-((t_(.34)-.2)/.035)**2))*(1+.6*np.sign(np.sin(2*np.pi*(38+9*k)*t_(.34)))) for k in(1,2,3)],-26)
     return E
 def anticipi(E,c):
     """ticks before the loudest click of the mechanical sounds"""

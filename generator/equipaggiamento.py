@@ -101,6 +101,29 @@ def stivali_t(m,mat='cuoio_nero',piastra=None):
             c=sx*1.9; guscio(m,c-2,c+2,.4,4.6,-2,2,.52,mat); m.bb((c-2.6,-.05,-3.3),(c+2.6,.75,2.7),'gomma'); m.bb((c-2.35,.6,-3.2),(c+2.35,2.1,-2.3),mat); m.b((c,2.2,-2.75),(3.6,1.2,.7),mat,(-30,0,0)); [m.b((c,1.9+i*.62,-2.68),(2.0,.18,.12),'corda' if not piastra else 'gomma') for i in range(4)]; m.bb((c-2.65,4.1,-2.65),(c+2.65,4.75,2.65),'cordura_nera')
             [m.bb((c-2.2+i*.95,-.06,-3.36),(c-1.7+i*.95,.5,-3.25),'nero',facce=['north'],bordo=False) for i in range(5)]
             if piastra: m.b((c,3.0,-3.0),(3.6,3.0,.8),piastra,(-6,0,0)); m.bb((c-2.4,.7,-3.9),(c+2.4,2.0,-3.0),piastra); m.b((c+sx*2.8,2.6,0),(.5,3.2,3.6),piastra)
+def giubbotto_s(liv):
+    """giubbotti antiproiettile singoli, dal sottile da portare sotto alla corazza in ceramica"""
+    c,s={2:('cordura_nera','cuoio_nero'),3:('blu_g','cordura_nera'),4:('cordura_sabbia','cuoio'),5:('ceramica','cordura_nera')}[liv]
+    def f(m):
+        with m.osso('body'):
+            sp=.34+.05*liv; m.bb((-4-sp,13.2,-2-sp),(4+sp,23.0,-2),c); m.bb((-4-sp,13.2,2),(4+sp,23.6,2+sp),c); [m.bb((sx*4,13.6,-2),(sx*(4+sp),18.4,2),s) for sx in(1,-1)]
+            for sx in(1,-1): m.bb((sx*2.1,22.8,-2-sp+.06),(sx*3.7,24.45,2+sp-.06),c); m.bb((sx*(4+sp-.05),14.6,-1.5),(sx*(4.14+sp),15.6,1.5),'gomma'); m.bb((sx*(4+sp-.05),16.6,-1.5),(sx*(4.14+sp),17.6,1.5),'gomma')
+            z=-2-sp
+            if liv==2: m.bb((-3.3,14.2,z-.12),(3.3,21.6,z),s); m.bb((-3.0,14.5,z-.2),(3.0,21.3,z-.1),c); m.b((2.2,20.4,z-.22),(1.2,.7,.06),'bianco',bordo=False)
+            if liv==3:
+                m.bb((-3.6,14.0,z-.45),(3.6,22.0,z),c); m.b((-1.9,20.6,z-.5),(2.4,1.0,.14),'bianco',bordo=False); m.b((2.1,20.4,z-.55),(1.1,1.3,.2),'ottone'); tasca(m,-2.0,16.2,z-.4,2.6,2.6,.7,c); tasca(m,1.9,16.2,z-.4,1.7,2.2,.7,c); m.b((3.1,22.2,z-.4),(.8,1.7,.7),'polimero'); m.bb((-2.6,19.4,2+sp),(2.6,21.0,2.14+sp),'bianco'); m.bb((-4.4,13.2,z-.1),(4.4,13.9,z+.1),s)
+            if liv==4:
+                m.bb((-3.5,14.0,z-.95),(3.5,22.2,z),c); [m.bb((-3.5,y,z-1.06),(3.5,y+.34,z-.94),s) for y in(18.4,19.8,21.2)]
+                for x in(-2.3,0,2.3): m.b((x,16.0,z-1.4),(1.9,3.0,1.1),c); m.b((x,17.2,z-1.98),(1.9,.4,.12),s)
+                m.bb((-3.6,14.2,2+sp),(3.6,22.8,2.9+sp),c); tasca(m,0,18.2,2.8+sp,4.2,4.6,.9,c,1); m.bb((-1.0,22.6,2.2+sp),(1.0,23.2,2.7+sp),s)
+            if liv==5:
+                m.b((0,20.0,z-.9),(7.2,4.4,1.9),c,(-5,0,0)); m.b((0,16.2,z-.85),(6.6,3.2,1.7),c,(5,0,0)); m.b((0,13.4,z-.4),(5.4,2.4,1.1),s,(8,0,0)); [m.b((sx*2.9,y,z-1.95),(.6,.6,.3),'acciaio_chiaro',(0,0,45)) for sx in(1,-1) for y in(18.6,21.4)]; m.b((0,20.0,z-1.95),(2.6,.5,.12),'arancio',(-5,0,0),bordo=False)
+                m.bb((-3.8,14.2,2+sp),(3.8,23.0,3.6+sp),c); m.bb((-2.4,16.0,3.6+sp),(2.4,21.4,4.1+sp),s); m.bb((-4.6,23.2,-3.2),(4.6,24.6,-2.7),s); m.bb((-4.6,23.2,3.6),(4.6,25.6,4.2),s); [m.bb((sx*4.5,23.2,-3.2),(sx*5.0,25.0,4.2),s) for sx in(1,-1)]
+        if liv==5:
+            for a,_l,sx in LATI:
+                with m.osso(a): m.b((sx*6.5,24.0,0),(4.7,1.7,5.0),c,(0,0,sx*-5)); m.b((sx*8.35,21.6,0),(.9,3.0,4.4),c)
+    return f
+MAT['blu_g']=((34,48,84),.12,.10,.06,'stoffa'); MAT['ceramica']=((150,154,158),.08,.45,.25,'polimero')
 VF=euler(14,0,0)@euler(0,212,0)
 # id: nome, posto, disegno, protezione, durata, effetto, costo, ripara, gruppo
 EQUIP={
@@ -112,9 +135,14 @@ EQUIP={
  'bulwark_armor':("Ravelin Bulwark Armor",'chest',corazza_p,8,740,"Very strong, but heavy. Full Bulwark set: Resistance.",{'kevlar_fabric':4,'ballistic_plate':6,'diamond':1}),
  'bulwark_legs':("Ravelin Bulwark Leg Plates",'legs',gambali_p,6,690,"Steel over kevlar.",{'kevlar_fabric':3,'ballistic_plate':4}),
  'bulwark_boots':("Ravelin Bulwark Boots",'feet',lambda m:stivali_t(m,'cuoio_nero','oliva'),3,600,"Plated boots.",{'kevlar_fabric':1,'ballistic_plate':2,'leather':2}),
+ 'vest_soft':("Soft Vest IIA",'chest',giubbotto_s(2),3,280,"Thin and light, hides under clothes. Stops 15% of bullet damage.",{'kevlar_fabric':3}),
+ 'vest_patrol':("Patrol Vest IIIA",'chest',giubbotto_s(3),4,380,"Police vest with radio. Stops 25% of bullet damage.",{'kevlar_fabric':4,'iron':1}),
+ 'vest_tactical':("Tactical Vest III",'chest',giubbotto_s(4),6,520,"Steel plates and pouches. Stops 35% of bullet damage.",{'kevlar_fabric':4,'ballistic_plate':2,'leather':1}),
+ 'vest_ceramic':("Ceramic Vest IV",'chest',giubbotto_s(5),7,640,"Ceramic plates, collar and shoulders. Stops 50% of bullet damage.",{'kevlar_fabric':4,'ballistic_plate':3,'quartz':4}),
  'nv_helmet':("Norden NV-4 Night Vision",'head',elmo_nvg,2,340,"Lets you see in the dark.",{'kevlar_fabric':2,'ballistic_plate':1,'optic_tube':2}),
  'gas_mask':("Norden GM-12 Gas Mask",'head',maschera,1,260,"Stops poison and nausea.",{'kevlar_fabric':1,'glass':2,'coal':4,'iron':1}),
 }
+PROIETTILI={'vest_soft':.15,'vest_patrol':.25,'vest_tactical':.35,'vest_ceramic':.5,'plate_carrier':.3,'bulwark_armor':.45}   # parte dei danni da proiettile fermata
 POSTI_E={'head':('slot.armor.head','armor_head','helmet'),'chest':('slot.armor.chest','armor_torso','chest'),'legs':('slot.armor.legs','armor_legs','leg'),'feet':('slot.armor.feet','armor_feet','boot')}
 def modello_equip(k,liscio=True):
     m=Modello(k); m.info['classe']='banco'; EQUIP[k][2](m); m.info['classe']='banco'; (smussa(m) if liscio else None); cuoci(m,8,256); return m
@@ -145,7 +173,12 @@ if __name__=='__main__':
     # immagine per il README
     import sys; from braccia import *; from PIL import Image,ImageDraw,ImageFont
     MAT.setdefault('pelle',((170,125,100),.03,.05,.05,'piatto')); MAT.setdefault('maglia',((28,120,118),.03,.05,.05,'piatto'))
-    M={k:modello_equip(k) for k in EQUIP}; o=omino(); F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',22); out=Image.new('RGB',(4*400,790),(33,37,43)); d=ImageDraw.Draw(out)
-    for n,(tit,s) in enumerate((("Kessler set",['combat_helmet','plate_carrier','combat_pants','combat_boots']),("Bulwark set",['bulwark_helmet','bulwark_armor','bulwark_legs','bulwark_boots']),("NV-4 Night Vision",['nv_helmet','plate_carrier','combat_pants','combat_boots']),("GM-12 Gas Mask",['gas_mask','plate_carrier','combat_pants','combat_boots']))):
-        t=Tela(400,740,3); V=M4(euler(10,0,0)@euler(0,208,0))@M4(None,(0,-16.5,0)); t.disegna(o,V,orto=19.5); [t.disegna(M[k],V,orto=19.5) for k in s]; out.paste(Image.fromarray(t.fine((33,37,43))),(n*400,0)); d.text((n*400+200,760),tit,font=F,fill=(235,235,235),anchor='mm')
-    out.save(sys.argv[1] if len(sys.argv)>1 else '/tmp/equip.png')
+    M={k:modello_equip(k) for k in EQUIP}; o=omino(); F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',22); 
+    def foto(gruppi,uscita):
+        out=Image.new('RGB',(len(gruppi)*400,790),(33,37,43)); d=ImageDraw.Draw(out)
+        for n,(tit,s) in enumerate(gruppi):
+            t=Tela(400,740,3); V=M4(euler(10,0,0)@euler(0,208,0))@M4(None,(0,-16.5,0)); t.disegna(o,V,orto=19.5); [t.disegna(M[k],V,orto=19.5) for k in s]; out.paste(Image.fromarray(t.fine((33,37,43))),(n*400,0)); d.text((n*400+200,760),tit,font=F,fill=(235,235,235),anchor='mm')
+        out.save(uscita)
+    c=sys.argv[1] if len(sys.argv)>1 else '/tmp'
+    foto((("Kessler set",['combat_helmet','plate_carrier','combat_pants','combat_boots']),("Bulwark set",['bulwark_helmet','bulwark_armor','bulwark_legs','bulwark_boots']),("NV-4 Night Vision",['nv_helmet','plate_carrier','combat_pants','combat_boots']),("GM-12 Gas Mask",['gas_mask','plate_carrier','combat_pants','combat_boots'])),c+'/gear.png')
+    foto([(EQUIP[k][0],[k]) for k in('vest_soft','vest_patrol','vest_tactical','vest_ceramic')],c+'/vests.png')

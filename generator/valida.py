@@ -82,6 +82,9 @@ for id in ARMI:
 from hud import hud_id
 from rivestimenti import RIVESTIMENTI
 print('icone riquadro',all(os.path.exists(f"{RP}/textures/ui/arsenale/{hud_id(i,r)}.png") for i in ARMI for r in(0,*RIVESTIMENTI)))
+from hud import MIRINI
+[print('puntatore mancante',n) for n in range(1,len(MIRINI)+1) if not os.path.exists(f'{RP}/textures/ui/arsenale/mirino_{n}.png')]
+cg=open(BP+'/scripts/config.js').read(); print('puntatori usati',sorted({int(x) for x in re.findall(r'"crosshair": (\d+)',cg)}),'mira libera',re.findall(r'  (\w+): \{[^\n]*"openAim": true',cg))
 # suoni: file presenti e nessun nome inesistente negli script
 sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; fs=[x['name'] for v in sd.values() for x in v['sounds']]
 print('suoni',len(sd),'eventi',len(fs),'file; file senza evento',len(glob.glob(RP+'/sounds/arsenale/*.ogg'))-len(set(fs))); [print('file mancante',x) for x in fs if not os.path.exists(f'{RP}/{x}.ogg')]

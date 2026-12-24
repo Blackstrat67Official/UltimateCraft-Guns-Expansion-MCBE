@@ -25,7 +25,10 @@ van=set()
 for p in glob.glob(os.environ.get('SAMPLES','/home/claude/ref/bs')+'/behavior_pack/recipes/*.json'):
     van|=set(re.findall(r'"(minecraft:[a-z_0-9]+)"',open(p).read()))
 for p in glob.glob(BP+'/recipes/*.json'):
-    r=J(p); r=r.get('minecraft:recipe_shapeless') or r['minecraft:recipe_shaped']
+    r=J(p)
+    if 'minecraft:recipe_furnace' in r:
+        r=r['minecraft:recipe_furnace']; [err.append((p,x)) for x in(r['input'],r['output']) if x not in ids]; continue
+    r=r.get('minecraft:recipe_shapeless') or r['minecraft:recipe_shaped']
     for i in r.get('ingredients') or r['key'].values():
         if 'item' in i and i['item'] not in ids and i['item'] not in van: err.append((p,i))
     if r['result']['item'] not in ids|blocchi: err.append((p,'risultato'))
@@ -45,6 +48,7 @@ for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
         if a.startswith('controller'):
             for s in con[a]['states'].values():
                 for x in s.get('animations',[]):
+                    x=next(iter(x)) if isinstance(x,dict) else x
                     if x not in d['animations']: err.append((p,a,x))
         else:
             if not set(ani[a]['bones'])<=b|{'ottica'}: err.append((p,a,set(ani[a]['bones'])-b))
@@ -92,6 +96,12 @@ for k in GRANATE:
     for q in(f'{BP}/entities/{k}_lanciata.json',f'{RP}/entity/{k}_lanciata.entity.json',f'{RP}/textures/ui/arsenale/{hud_granata(k)}.png',f'{RP}/textures/entity/arsenale/{k}.png',f'{RP}/attachables/armi/{k}.json'):
         if not os.path.exists(q): print('granata: manca',q)
     if f'geometry.arsenale.{k}_lanciata' not in geo: print('granata: modello in volo mancante',k)
+from mediche import MEDICHE; from hud import hud_medica
+for k in MEDICHE:
+    for q in(f'{RP}/textures/ui/arsenale/{hud_medica(k)}.png',f'{RP}/textures/entity/arsenale/{k}.png',f'{RP}/attachables/armi/{k}.json'):
+        if not os.path.exists(q): print('oggetto curativo: manca',q)
+    if f'animation.arsenale.g.{k}.uso' not in ani: print('manca',k,'uso')
+for k in [*ARMI,*MEDICHE,'granata']: [print('manca',k,x) for x in('corsa_su','corsa','corsa_via') if f'animation.arsenale.g.{k}.{x}' not in ani]
 # rivestimenti: icone, nomi, figure del banco
 it=J(RP+'/textures/item_texture.json')['texture_data']
 for r in RIVESTIMENTI:

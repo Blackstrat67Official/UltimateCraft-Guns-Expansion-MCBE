@@ -10,5 +10,6 @@ for(const f of fs.readdirSync(RP+'/animations/giocatore')){ if(f.startsWith('com
   for(const [n,t] of L){const an=g(n); if(!an)throw Error(id+n); for(const b in an.bones)for(const c in an.bones[b]){const x=key(an.bones[b][c],t,S,B[b][c]); B[b][c]=B[b][c].map((o,i)=>c==='scale'?o*x[i]:o+x[i])}} return B};
  out[id].presa=calc(1,0,PR); out[id].tp=calc(0,0,PR);
  for(const n of['ricarica','mossa','colpo1','colpo2','colpo3','sparo','mira'])if(g(n)){const L=g(n).animation_length; out[id][n]=[]; const T=/colpo|mossa/.test(n)?Object.keys(g(n).bones.rightitem.rotation).map(Number):null; for(const u of[0,.25,.5,.75,1].map(u=>T?T[Math.floor(u*(T.length-1)+.5)]/L:u))out[id][n].push([u*L,calc(1,0,[...PR,[n,u*L]])])}
+ for(const n of['corsa','corsa_su','uso'])if(g(n)&&id!=='granata'){const T=Object.keys(g(n).bones.rightitem?.rotation??g(n).bones.rightarm.rotation).map(Number); out[id][n]=[]; T.forEach((t,i)=>{for(const x of i<T.length-1?[t,(t+T[i+1])/2]:[t])out[id][n].push([x,calc(1,0,[...PR,[n,x]])])})}
  if(g('mira_via')){out[id].via=calc(1,0,[...PR,['mira_via',.15]])} }
 console.log(JSON.stringify(out));

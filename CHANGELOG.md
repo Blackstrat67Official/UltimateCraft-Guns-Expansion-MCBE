@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0-beta
+- Fixed: guns did not shoot when aiming at an entity within reach. The game turns that tap into a punch or an interaction, which was read as "reload"; now it shoots. Targets touching the player are hit too.
+- New block: Gunsmith Parts Bench, with its own model and window, to make parts and ammunition.
+- New block: Weapon Assembly Bench, with its own model and window, to put the firearms together.
+- 14 new parts: short and heavy barrel, polymer frame, steel receiver, bolt carrier, revolver cylinder, box and drum magazine, rotary motor, wooden and tactical stock, reflex sight, rifle scope, suppressor.
+- Firearms and parts are no longer made on the normal crafting table. Melee weapons and ammunition still are.
+- `/ucge:kit benches` gives both benches.
+
 ## 1.3.0-beta
 - Models: bevelled edges, rounder barrels and scopes, curved grips, ribbed polymer magazines, vented handguards, smooth blades, sharper textures and engraved markings.
 - The whole add-on is now in English, with realistic (fictional) manufacturer and model names.

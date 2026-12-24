@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0-beta
+- Weapon attachments: 31 parts, different for handguns, SMGs, assault rifles, sniper rifles, shotguns and heavy weapons. Up to four per gun, visible on the model.
+- Working effects: suppressors silence the shot and hide the flash, sights change the aiming view, lasers show the point of impact, the thermal scope marks living targets, the bipod steadies crouched shots, guided rockets follow the crosshair.
+- New block: Weapon Mod Bench, with its own model and window, to make, mount and remove attachments.
+- Four single bulletproof vests: Soft Vest IIA, Patrol Vest IIIA, Tactical Vest III, Ceramic Vest IV. Vests now stop part of the bullet damage.
+- `/ucge:kit attachments` gives every attachment, `/ucge:kit benches` now includes the third bench.
+
 ## 1.5.0-beta
 - Workbench windows rebuilt with Minecraft's own interface: panels, tabs, slots, arrow and buttons. Red slots mean missing materials, as in the recipe book. Tapping an ingredient shows its name.
 - 8 new firearms: Volkov TK-30, Norden UM-45, Norden GX-36, Volkov AV-9 Silent, Volkov SVK-63, Volkov KS-12, Ravelin GL-6 grenade launcher, Volkov RL-7 rocket launcher.

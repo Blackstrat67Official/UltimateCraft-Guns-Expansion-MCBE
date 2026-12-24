@@ -1,6 +1,6 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 48 weapons with detailed 3D models, held by the arms of your own player skin, plus wearable body gear and two workbenches. No experiments required.
+Minecraft Bedrock add-on (26.0 or newer): 48 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, wearable body gear and three workbenches. No experiments required.
 
 **Status: beta.** Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
@@ -12,16 +12,34 @@ Preview computed from the models, not an in-game screenshot:
 
 ## Crafting
 
-Two workbenches, made on the normal crafting table, each with its own window built from Minecraft's own interface pieces, so it follows your texture pack:
+Three workbenches, made on the normal crafting table, each with its own window built from Minecraft's own interface pieces, so it follows your texture pack:
 
 - **Gunsmith Parts Bench**: turns materials into barrels, frames, mechanisms, stocks, sights, gear parts and ammunition. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
 - **Weapon Assembly Bench**: puts the parts together into the 35 firearms and the body gear. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
+- **Weapon Mod Bench**: makes the attachments and mounts them on your guns. Recipe: 4 iron ingots, 1 redstone dust, 2 planks, 1 crafting table, 1 chest.
 
 Melee weapons and ammunition can still be made on the normal crafting table.
 
 Preview computed from the models and the window file, not an in-game screenshot:
 
 ![Workbenches](docs/workbenches.png)
+
+## Attachments
+
+Every gun has up to four slots: optic, muzzle, rail and magazine. Attachments fit only their own kind of weapon and are visible on the model. In the first tab of the Weapon Mod Bench, tap an attachment to mount it and tap a slot to take it off.
+
+| | Optic | Muzzle | Rail | Magazine |
+|---|---|---|---|---|
+| Handguns | Pistol Micro Dot | Pistol Suppressor, Pistol Compensator | Pistol Laser | Extended Pistol Magazine |
+| Submachine guns | SMG Holo Sight | SMG Suppressor, SMG Extended Barrel | SMG Laser | SMG Extended Magazine |
+| Assault rifles | Rifle Holo Sight, Rifle 4x Scope | Rifle Suppressor, Rifle Muzzle Brake | Rifle Angled Grip | Rifle Drum Magazine |
+| Sniper rifles | Sniper Thermal Scope | Sniper Suppressor, Sniper Muzzle Brake | Sniper Bipod | Extended Sniper Magazine |
+| Shotguns | Shotgun Reflex Sight | Shotgun Choke, Shotgun Duckbill | Shotgun Foregrip | Shotgun Extended Tube |
+| Heavy weapons | Heavy Reflex Sight | Heavy Cooled Barrel | High-Explosive Loader, Rocket Guidance Unit | Heavy Ammo Box |
+
+Some guns lack a slot: revolvers take no suppressor, guns with a built-in suppressor keep it.
+
+![Attachments](docs/attachments.png)
 
 ## Body gear
 
@@ -33,6 +51,19 @@ Preview computed from the models and the window file, not an in-game screenshot:
 | Ravelin Bulwark set (helmet, armor, leg plates, boots) | The strongest protection. Three or more pieces slow you down, full set: Resistance I |
 | Norden NV-4 Night Vision | See in the dark |
 | Norden GM-12 Gas Mask | Removes poison and nausea |
+
+Single bulletproof vests, to wear on their own:
+
+![Vests](docs/vests.png)
+
+| Vest | Bullet damage stopped |
+|---|---|
+| Soft Vest IIA | 15% |
+| Patrol Vest IIIA | 25% |
+| Tactical Vest III | 35% |
+| Ceramic Vest IV | 50% |
+
+The Kessler Plate Carrier stops 30%, the Bulwark Armor 45%. This comes on top of the normal armor points.
 
 ## Explosives
 
@@ -47,7 +78,7 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 | Reload | Swing at the air, or run out of rounds |
 | Melee combo | Attack repeatedly: three different swings in a row |
 | Melee special move | Use |
-| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear` |
+| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments` |
 
 All brands and model names are fictional.
 

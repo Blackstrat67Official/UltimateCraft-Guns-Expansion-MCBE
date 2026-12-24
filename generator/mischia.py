@@ -42,7 +42,7 @@ def testa_ascia(m,y,ver=-1,rag=3.6,ap=52,z0=1.0,sp=.3,mat='lama_scura'):
     """lunetta con filo curvo"""
     ze=lambda a:z0+rag*math.cos(a*D)-rag*.12
     pt=[(y+rag*math.sin(a*D),ver*(ze(a)-.45)) for a in np.linspace(-ap,ap,9)]; nastro(m,pt,[.9]*9,sp,mat,ver,lf=.45)
-    n=16; zf=z0+rag*.88-.35
+    n=32; zf=z0+rag*.88-.35
     for i in range(n):
         t=(i+.5)/n; z=z0*.4+t*(zf-z0*.4); fl=1.5+(2*rag*math.sin(ap*D)-1.7)*t**2.6; u=(z-z0+rag*.12)/rag
         h=min(fl,2*rag*math.sqrt(max(.01,1-min(u,.999)**2))-.2); m.b((0,y,ver*z),(sp+.10*(1-t),h,(zf-z0*.4)/n+.02),mat,bordo=False)

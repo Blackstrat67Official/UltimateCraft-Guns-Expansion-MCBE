@@ -6,12 +6,20 @@ def guardia(m,z0=-3.5,z1=-.7,y=-.05,h=1.65,w=.5,mat='polimero'):
     m.bb((-w/2,y-h,z0+.25),(w/2,y-h+.22,z1),mat); m.bb((-w/2,y-h+.2,z0),(w/2,y,z0+.24),mat)
     m.b((0,y-h+.17,z0+.17),(w,.24,.42),mat,(45,0,0))
 def impugnatura(m,l=3.9,w=1.15,p=1.85,ang=-16,mat='polimero',zig='zigrino',o=(0,0,0),dita=True,base=True):
+    """profilo curvo: incavo per la mano in alto, rigonfiamento al palmo, svaso in fondo"""
     with m.tr((ang,0,0),(0,0,0),o):
-        m.bb((-w/2,-l,-p/2),(w/2,.25,p/2),mat); m.b((0,-l/2,p/2+.08),(w*.72,l*.92,.2),mat); m.b((0,-l/2-.1,-p/2-.06),(w*.7,l*.8,.16),mat)
-        for s in(1,-1): m.b((s*(w/2+.05),-l*.54,0.02),(.12,l*.68,p*.74),zig)
+        ys=[.25,-.12*l,-.30*l,-.52*l,-.76*l,-l]; fr=[-p/2,-p*.47,-p*.42,-p*.46,-p*.44,-p*.52]; re=[p*.44,p*.36,p*.42,p*.54,p*.50,p*.54]
+        n=10
+        for i in range(n):
+            y0=.25-(l+.25)*i/n; y1=.25-(l+.25)*(i+1)/n; ym=(y0+y1)/2; a=np.interp(-ym,[-y for y in ys],fr); b=np.interp(-ym,[-y for y in ys],re); m.b((0,ym,(a+b)/2),(w*.97,(l+.25)/n+.01,b-a-.10),mat,bordo=False)
+        for K,s in((fr,-1),(re,1)):
+            for i in range(5):
+                d=math.hypot(ys[i+1]-ys[i],K[i+1]-K[i]); a_=math.atan2(K[i+1]-K[i],ys[i+1]-ys[i])/D
+                m.b((0,(ys[i]+ys[i+1])/2,(K[i]+K[i+1])/2-s*.17),(w,d+.05,.34),mat,(180+a_ if False else -math.atan2(K[i+1]-K[i],ys[i]-ys[i+1])/D,0,0))
+        for s in(1,-1): m.b((s*(w/2+.03),-l*.55,p*.035),(.10,l*.66,p*.68),zig)
         if dita:
-            for i in range(2): m.b((0,-l*.36-i*.95,-p/2-.13),(w*.6,.16,.14),mat)
-        if base: m.bb((-w/2-.06,-l-.16,-p/2-.05),(w/2+.06,-l+.05,p/2+.1),mat)
+            for i in range(3): m.b((0,-l*.34-i*l*.19,-p*.485),(w*.62,.13,.16),mat,(0,0,0),bordo=False)
+        if base: m.bb((-w/2-.05,-l-.2,-p*.55),(w/2+.05,-l+.05,p*.59),mat)
 def rot_grip(ang,o=(0,0,0)):
     return dict(rot=(ang,0,0),sposta=o)
 def avambraccio(m,p,dirz,l=16,d=3.1):
@@ -134,7 +142,7 @@ def caricatore_curvo(m,z,y,n=7,l=.95,w=.95,p=1.9,ang=4,piega=5,mat='acciaio',ner
         pf,a,seg=m.arco((0,y+.35,z),ang,[(l,p)]*n,mat,w,piega)
         for c,an in seg[1:]:
             if nerv:
-                for s in(1,-1): m.b((s*(w/2+.03),c[1],c[2]),(.08,l*.42,p*.72),mat,(an,0,0)); 
+                for s in(1,-1): m.b((s*(w/2+.02),c[1],c[2]-p*.02),(.07,l*1.02,p*.16),mat,(an,0,0),bordo=False); m.b((s*(w/2+.02),*(c[1:]+euler(an,0,0)[1:,1:]@np.array([0,p*.30]))),(.07,l*1.02,p*.10),mat,(an,0,0),bordo=False)
             m.b((0,*(c[1:]+euler(an,0,0)[1:,1:]@np.array([0,p/2+.05]))),(w*.4,l,.12),mat,(an,0,0))
         c,an=seg[-1]; e=euler(an,0,0)@np.array([0,-l/2-.1,0]); m.b(c+e,(w+.16,.26,p+.18),base or mat,(an,0,0))
 def nastro(m,pt,lar,sp,mat,filo=0,x=0,lf=.28,matf='filo',spf=None):
@@ -147,12 +155,16 @@ def nastro(m,pt,lar,sp,mat,filo=0,x=0,lf=.28,matf='filo',spf=None):
         for j in range(k):
             t=j/k; P2.append(.5*((2*p1)+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3)); L2.append(lar[i]+(lar[i+1]-lar[i])*t)
     pt=P2+[pt[-1]]; lar=L2+[lar[-1]]
-    for i in range(len(pt)-1):
-        d=pt[i+1]-pt[i]; L=np.linalg.norm(d); th=math.atan2(d[1],d[0])/D; c=(pt[i]+pt[i+1])/2; w=(lar[i]+lar[i+1])/2
-        R=euler(th,0,0); m.b((x,c[0],c[1]),(sp,L+.06*w+.02,w),mat,(th,0,0),bordo=False)
+    N_=len(pt)-1
+    for i in range(N_):
+        d=pt[i+1]-pt[i]; L=np.linalg.norm(d); th=math.atan2(d[1],d[0])/D; c=(pt[i]+pt[i+1])/2; w=(lar[i]+lar[i+1])/2; stretta=min(lar[i],lar[i+1])
+        R=euler(th,0,0); m.b((x,c[0],c[1]),(sp,L+.05*w+.02,max(.04,stretta-(.08 if filo else 0))),mat,(th,0,0),bordo=False)
+        if not filo: continue
         da=math.atan2((lar[i+1]-lar[i])/2,L)/D
-        for s in ([-1] if filo==-1 else [1] if filo==1 else [-1,1] if filo==2 else []):
-            o=R@np.array([0,0,s*(w/2)]); m.b((x,c[0]+o[1],c[1]+o[2]),(spf or sp*.55,L/math.cos(da*D)+.05,lf),matf,(th+s*da,0,0),bordo=False)
+        for s in(-1,1):
+            tag=filo==2 or filo==s; b=min(lf if tag else .2,max(.06,w*.45)); a_=th+s*da; Rr=euler(a_,0,0); bordo_=R@np.array([0,0,s*w/2]); dentro=Rr@np.array([0,0,-s*b/2]); o=bordo_+dentro
+            m.b((x,c[0]+o[1],c[1]+o[2]),(sp*1.05,L/math.cos(da*D)+.06,b),matf if tag else mat,(a_,0,0),bordo=False)
+            if tag: o=bordo_+Rr@np.array([0,0,s*.035]); m.b((x,c[0]+o[1],c[1]+o[2]),(sp*.42,L/math.cos(da*D)+.05,.09),matf,(a_,0,0),bordo=False)
 def calcio_telescopico(m,y,z,l=6.5,mat='polimero'):
     m.cil((0,y,z+l*.42),.95,l*.84,'acciaio_nero',n=8); m.cil((0,y,z+.2),1.25,.4,'acciaio',n=8)
     m.bb((-.62,y-.75,z+l*.38),(.62,y+.62,z+l),mat); m.bb((-.5,y-2.0,z+l*.62),(.5,y-.6,z+l),mat); m.b((0,y-1.35,z+l*.52),(.95,.5,3.1),mat,(28,0,0))
@@ -163,21 +175,44 @@ def calcio_legno(m,y,z,l=10,mat='legno',cala=1.6,gomma='gomma',poggia=False):
     """calcio pieno: profilo liscio, dorso e pancia inclinati"""
     n=16; top=lambda t:y+.75-cala*.62*t; bot=lambda t:y-1.05-cala*.75*t-2.35*max(0,t-.12)**1.15
     for i in range(n):
-        t=(i+.5)/n; a,b_=top(t),bot(t); m.b((0,(a+b_)/2,z+l*t),(1.22,a-b_-.12,l/n+.03),mat,bordo=False)
+        t=(i+.5)/n; a,b_=top(t),bot(t); m.b((0,(a+b_)/2,z+l*t),(1.2,a-b_-.2,l/n+.02),mat,bordo=False)
     for f,s in((top,-1),(bot,1)):
         k=4
         for i in range(k):
-            t0,t1=i/k,(i+1)/k; y0,y1=f(t0),f(t1); d=math.hypot(y1-y0,l/k); m.b((0,(y0+y1)/2+s*.2,z+l*(t0+t1)/2),(1.16,.44,d+.12),mat,(-math.atan2(y1-y0,l/k)/D,0,0),bordo=False)
+            t0,t1=i/k,(i+1)/k; y0,y1=f(t0),f(t1); d=math.hypot(y1-y0,l/k); m.b((0,(y0+y1)/2+s*.24,z+l*(t0+t1)/2),(1.26,.56,d+.10),mat,(-math.atan2(y1-y0,l/k)/D,0,0),bordo=False)
     if poggia: m.b((0,y-cala*.35+.95,z+l*.55),(1.1,.8,l*.42),mat,(cala*.62/l/D,0,0))
     a,b_=top(1)+.06,bot(1)-.06; m.b((0,(a+b_)/2,z+l+.14),(1.34,a-b_,.42),gomma)
 def astina_scanalata(m,y,z0,z1,w=1.9,h=1.9,mat='polimero',fori=5,rail=True):
     m.bb((-w/2,y-h/2+.28,z0),(w/2,y+h/2-.28,z1),mat); m.bb((-w/2+.32,y-h/2,z0+.02),(w/2-.32,y+h/2,z1-.02),mat)
     for s in(1,-1):
         for t in(1,-1): m.b((s*(w/2-.19),y+t*(h/2-.19),(z0+z1)/2),(.40,.40,z1-z0-.04),mat,(0,0,45))
-    for i in range(fori):
-        zz=z0+(z1-z0)*(i+.75)/(fori+.5)
-        for s in(1,-1): m.b((s*(w/2+.006),y,zz),(.02,h*.24,(z1-z0)/(fori+.5)*.62),'nero',facce=['east' if s>0 else 'west'],bordo=False); m.b((s*(w/2+.012),y+h*.17,zz),(.03,.06,(z1-z0)/(fori+.5)*.7),mat)
-        m.b((0,y-h/2-.006,zz),(w*.24,.02,(z1-z0)/(fori+.5)*.62),'nero',facce=['down'],bordo=False)
+    feritoie(m,w/2,y,z0+.35,z1-.35,max(2,fori-1),h*.20)
+    for i in range(max(2,fori-1)):
+        L=(z1-z0-.7)/max(2,fori-1); m.b((0,y-h/2-.006,z0+.35+L*(i+.5)),(w*.24,.02,L*.7),'nero',facce=['down'],bordo=False)
+    for s in(1,-1): m.vite(w/2,y-h*.27,z1-.45,.28,'acciaio_medio')
 def zigrinature(m,x,y,h,z0,n,passo=.24,mat='nero',ang=0):
     for i in range(n):
         for s in(1,-1): m.b((s*(x+.004),y,z0+i*passo),(.02,h,passo*.42),mat,(ang,0,0),facce=['east' if s>0 else 'west'],bordo=False)
+
+def caricatore_polimero(m,z,y,n=6,l=.92,w=.9,p=1.75,ang=1,piega=3.2,mat='polimero',finestra=True):
+    """caricatore moderno: costole orizzontali e finestrella con le munizioni"""
+    with m.osso('caricatore',(0,y,z)):
+        pf,a,seg=m.arco((0,y+.35,z),ang,[(l,p)]*n,mat,w,piega)
+        for j,(c,an) in enumerate(seg):
+            E=euler(an,0,0)[1:,1:]
+            if j>1:
+                for k in(-.24,.24):
+                    for s in(1,-1): m.b((s*(w/2+.025),*(c[1:]+E@np.array([k*l,-p*.06]))),(.07,l*.2,p*.80),mat,(an+(8 if s else 0),0,0))
+            if finestra and j in(1,2,3):
+                for s in(1,-1): m.b((s*(w/2+.03),*(c[1:]+E@np.array([0,p*.36]))),(.05,l*.62,p*.13),'ambra',(an,0,0),bordo=False); m.b((s*(w/2+.057),*(c[1:]+E@np.array([0,p*.36]))),(.01,l*.3,p*.09),'ottone',(an,0,0),bordo=False)
+        c,an=seg[-1]; e=euler(an,0,0)@np.array([0,-l/2-.12,0]); m.b(c+e,(w+.22,.32,p+.26),mat,(an,0,0))
+def feritoie(m,x,y,z0,z1,n,h=.34,mat='nero'):
+    """asole allungate con bordo (tipo M-LOK)"""
+    L=(z1-z0)/n
+    for i in range(n):
+        z=z0+L*(i+.5)
+        for s in(1,-1):
+            f=['east' if s>0 else 'west']; m.b((s*(x+.004),y,z),(.02,h,L*.70),mat,facce=f,bordo=False)
+            for t in(1,-1): m.b((s*(x+.012),y+t*(h/2+.035),z),(.03,.07,L*.76),'polimero_grigio',facce=f+['up','down'],bordo=False)
+def anello_cinghia(m,x,y,z,mat='acciaio_medio'):
+    m.tubo((x,y,z),.62,.12,.12,mat,'x',8); m.b((x*.8,y+.3,z),(abs(x)*.4+.1,.2,.24),mat)

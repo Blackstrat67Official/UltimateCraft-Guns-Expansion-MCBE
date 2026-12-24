@@ -17,7 +17,8 @@ FACCE={'north':((0,0,-1),(-1,0,0),(0,-1,0)),'south':((0,0,1),(1,0,0),(0,-1,0)),
        'east':((1,0,0),(0,0,-1),(0,-1,0)),'west':((-1,0,0),(0,0,1),(0,-1,0)),
        'up':((0,1,0),(1,0,0),(0,0,1)),'down':((0,-1,0),(1,0,0),(0,0,-1))}
 class Cubo:
-    __slots__='c s R bone mat facce bordo uv lum'.split()
+    __slots__='c s R bone mat facce bordo uv lum dec lungo'.split()
+    def __init__(s): s.dec=None; s.lum=0; s.lungo=None
 class Modello:
     def __init__(m,nome):
         m.nome=nome; m.cubi=[]; m.T=np.eye(4); m.bone='corpo'; m.pivot={}; m.genitore={}; m.info={}
@@ -45,6 +46,7 @@ class Modello:
         return m.b((a+z)/2,np.abs(z-a),mat,**k)
     def cil(m,c,d,l,mat,asse='z',n=8,bordo=False,tappi=True):
         """cilindro: centro, diametro, lunghezza"""
+        n=12 if n==8 and d>=.9 else 16 if n==12 and d>=1.15 else n
         k=n//2; w=d*math.tan(math.pi/n)
         for i in range(k):
             a=180/k*i; e=0.004*i
@@ -82,9 +84,29 @@ class Modello:
             d=np.array([0,-math.cos(a*D),-math.sin(a*D)])
             c=p+d*l/2
             lw=larg[i] if isinstance(larg,(list,tuple)) else larg
-            m.b(c,(lw,l+.12*pr*abs(math.sin(piega*D))*2+.02,pr),mat,(a,0,0))
+            m.b(c,(lw,l+.12*pr*abs(math.sin(piega*D))*2+.02,pr),mat,(a,0,0)).lungo=1
             out.append((c.copy(),a)); p=p+d*l; a+=piega
         return p,a,out
+
+PIATTI={'nero','lente','lente_rossa','reticolo','fiamma','punto_rosso','filo'}
+def smussa(m,cmax=.17,minimo=.42):
+    """smussa a 45 gradi gli spigoli lunghi delle parti piene: due scatole incrociate piu' quattro strisce"""
+    out=[]
+    for q in m.cubi:
+        s=q.s; k=int(np.argmax(s)) if q.lungo is None else q.lungo; a,b=[i for i in range(3) if i!=k]; mn=min(s[a],s[b])
+        if not q.bordo or len(q.facce)<6 or q.mat in PIATTI or mn<minimo or q.bone in('ottica','fiamma','punto'): out.append(q); continue
+        c=min(cmax,.17*mn); nome={0:('west','east'),1:('down','up'),2:('north','south')}
+        def nuovo(sz,facce,R=None,c0=None,bordo=True):
+            n=Cubo(); n.s=np.maximum(np.array(sz,float),.02); n.R=q.R if R is None else R; n.c=q.c.copy() if c0 is None else c0; n.bone=q.bone; n.mat=q.mat; n.facce=list(facce); n.bordo=bordo; n.uv={}; n.lum=0; out.append(n)
+        sa=s.copy(); sa[a]-=2*c; nuovo(sa,nome[b]+nome[k])
+        sb=s.copy(); sb[b]-=2*c; sb[k]-=.008; nuovo(sb,nome[a]+nome[k])
+        ax=np.eye(3)[k]
+        for da in(1,-1):
+            for db in(1,-1):
+                p=np.zeros(3); p[a]=da*(s[a]/2-c); p[b]=db*(s[b]/2-c); n_=np.zeros(3); n_[a]=da; n_[b]=db; n_/=math.sqrt(2)
+                # asse locale y verso l'esterno, z (o x) lungo il pezzo
+                y=n_; z=ax; x=np.cross(y,z); L=np.stack([x,y,z],1); nuovo((c*math.sqrt(2),c*math.sqrt(2),s[k]-.014),['up'],q.R@L,q.c+q.R@p,False); out[-1].lum=1
+    m.cubi=out; return m
 
 # ---------------------------------------------------------------- rumore
 @njit(cache=True)
@@ -106,50 +128,61 @@ def rumore(P,f0,f1,f2):
         o[i]=v
     return o
 @njit(parallel=True,cache=True)
-def occlusione(P,N,C,S,R,bid,own,raggi,dist):
-    n=P.shape[0]; ao=np.empty(n); nas=np.zeros(n,np.bool_); K=C.shape[0]
-    for i in prange(n):
-        nx,ny,nz=N[i]
-        # base
+def occlusione(P,N,ini,fin,own,C,S,R,bid,raggi,dist):
+    """un gruppo di texel per faccia; per ogni faccia si considerano solo i pezzi vicini"""
+    F=ini.shape[0]; n=P.shape[0]; ao=np.ones(n); nas=np.zeros(n,np.bool_); K=C.shape[0]
+    for f in prange(F):
+        a0,a1=ini[f],fin[f]; k0=own[f]
+        cx=0.;cy=0.;cz=0.
+        for i in range(a0,a1): cx+=P[i,0];cy+=P[i,1];cz+=P[i,2]
+        m=a1-a0;cx/=m;cy/=m;cz/=m; r=0.
+        for i in range(a0,a1):
+            d=(P[i,0]-cx)**2+(P[i,1]-cy)**2+(P[i,2]-cz)**2
+            if d>r:r=d
+        r=math.sqrt(r); nx,ny,nz=N[a0]
+        cand=np.empty(K,np.int64);nc=0
+        for k in range(K):
+            if k==k0: continue
+            bs=math.sqrt(S[k,0]**2+S[k,1]**2+S[k,2]**2); dx=C[k,0]-cx;dy=C[k,1]-cy;dz=C[k,2]-cz
+            if math.sqrt(dx*dx+dy*dy+dz*dz)>r+dist+bs: continue
+            if dx*nx+dy*ny+dz*nz<-bs-.05-.0*r: continue
+            cand[nc]=k;nc+=1
         if abs(ny)<.9: tx,ty,tz=nz,0.,-nx
         else: tx,ty,tz=1.,0.,0.
         l=math.sqrt(tx*tx+ty*ty+tz*tz);tx/=l;ty/=l;tz/=l
         bx=ny*tz-nz*ty;by=nz*tx-nx*tz;bz=nx*ty-ny*tx
-        px=P[i,0]+nx*.012;py=P[i,1]+ny*.012;pz=P[i,2]+nz*.012
-        for k in range(K):
-            if k==own[i] or bid[k]!=bid[own[i]]: continue
-            dx=px-C[k,0];dy=py-C[k,1];dz=pz-C[k,2]
-            if abs(dx*R[k,0,0]+dy*R[k,1,0]+dz*R[k,2,0])<S[k,0] and abs(dx*R[k,0,1]+dy*R[k,1,1]+dz*R[k,2,1])<S[k,1] and abs(dx*R[k,0,2]+dy*R[k,1,2]+dz*R[k,2,2])<S[k,2]:
-                nas[i]=True;break
-        if nas[i]: ao[i]=0;continue
-        tot=0.
-        for r in range(raggi.shape[0]):
-            a,b,c=raggi[r]
-            dx=tx*a+bx*b+nx*c;dy=ty*a+by*b+ny*c;dz=tz*a+bz*b+nz*c
-            best=dist
-            for k in range(K):
-                if k==own[i]: continue
-                ox=px-C[k,0];oy=py-C[k,1];oz=pz-C[k,2]
-                bs=S[k,0]*S[k,0]+S[k,1]*S[k,1]+S[k,2]*S[k,2]
-                pr=ox*dx+oy*dy+oz*dz
-                if ox*ox+oy*oy+oz*oz-pr*pr>bs: continue
-                t0=0.;t1=best;ok=True
-                for ax in range(3):
-                    o=ox*R[k,0,ax]+oy*R[k,1,ax]+oz*R[k,2,ax]
-                    d=dx*R[k,0,ax]+dy*R[k,1,ax]+dz*R[k,2,ax]
-                    if abs(d)<1e-9:
-                        if abs(o)>S[k,ax]: ok=False;break
-                    else:
-                        u=(-S[k,ax]-o)/d;v=(S[k,ax]-o)/d
-                        if u>v:u,v=v,u
-                        if u>t0:t0=u
-                        if v<t1:t1=v
-                        if t0>t1: ok=False;break
-                if ok: best=t0
-            tot+=best/dist
-        ao[i]=tot/raggi.shape[0]
+        for i in range(a0,a1):
+            px=P[i,0]+nx*.012;py=P[i,1]+ny*.012;pz=P[i,2]+nz*.012
+            for q in range(nc):
+                k=cand[q]
+                if bid[k]!=bid[k0]: continue
+                dx=px-C[k,0];dy=py-C[k,1];dz=pz-C[k,2]
+                if abs(dx*R[k,0,0]+dy*R[k,1,0]+dz*R[k,2,0])<S[k,0] and abs(dx*R[k,0,1]+dy*R[k,1,1]+dz*R[k,2,1])<S[k,1] and abs(dx*R[k,0,2]+dy*R[k,1,2]+dz*R[k,2,2])<S[k,2]:
+                    nas[i]=True;break
+            if nas[i]: ao[i]=0;continue
+            tot=0.
+            for rr in range(raggi.shape[0]):
+                a,b,c=raggi[rr]; dx=tx*a+bx*b+nx*c;dy=ty*a+by*b+ny*c;dz=tz*a+bz*b+nz*c; best=dist
+                for q in range(nc):
+                    k=cand[q]; ox=px-C[k,0];oy=py-C[k,1];oz=pz-C[k,2]
+                    bs=S[k,0]*S[k,0]+S[k,1]*S[k,1]+S[k,2]*S[k,2]; pr=ox*dx+oy*dy+oz*dz
+                    if ox*ox+oy*oy+oz*oz-pr*pr>bs: continue
+                    t0=0.;t1=best;ok=True
+                    for ax in range(3):
+                        o=ox*R[k,0,ax]+oy*R[k,1,ax]+oz*R[k,2,ax]; d=dx*R[k,0,ax]+dy*R[k,1,ax]+dz*R[k,2,ax]
+                        if abs(d)<1e-9:
+                            if abs(o)>S[k,ax]: ok=False;break
+                        else:
+                            u=(-S[k,ax]-o)/d;v=(S[k,ax]-o)/d
+                            if u>v:u,v=v,u
+                            if u>t0:t0=u
+                            if v<t1:t1=v
+                            if t0>t1: ok=False;break
+                    if ok: best=t0
+                tot+=best/dist
+            ao[i]=tot/raggi.shape[0]
     return ao,nas
-def _raggi(n=28):
+def _raggi(n=24):
     o=[]
     for i in range(n):
         u=(i+.5)/n; r=math.sqrt(u*.97); a=i*2.399963
@@ -160,19 +193,19 @@ RAGGI=_raggi()
 # ---------------------------------------------------------------- materiali
 # colore, grana, bordo(usura), lucido, tipo
 MAT={
- 'acciaio':((78,82,90),.12,.75,.55,'metallo'),
- 'acciaio_nero':((56,59,65),.12,.80,.50,'metallo'),
+ 'acciaio':((88,93,102),.12,.75,.55,'metallo'),
+ 'acciaio_nero':((66,70,78),.12,.80,.50,'metallo'),
  'acciaio_medio':((92,96,103),.10,.45,.6,'metallo'),
  'acciaio_chiaro':((156,160,166),.08,.35,.7,'metallo'),
  'cromo':((192,197,204),.05,.25,.9,'metallo'),
  'ottone':((190,146,62),.08,.35,.8,'metallo'),
  'rame':((176,98,58),.08,.35,.7,'metallo'),
  'bronzo':((133,98,54),.12,.4,.6,'metallo'),
- 'polimero':((58,60,64),.11,.42,.22,'polimero'),
+ 'polimero':((52,53,55),.11,.42,.22,'polimero'),
  'polimero_grigio':((74,77,82),.09,.22,.18,'polimero'),
  'polimero_sabbia':((166,142,104),.08,.20,.16,'polimero'),
  'polimero_verde':((78,86,58),.10,.20,.14,'polimero'),
- 'zigrino':((50,52,56),.10,.2,.12,'zigrino'),
+ 'zigrino':((44,45,47),.10,.2,.12,'zigrino'),
  'zigrino_sabbia':((150,127,92),.08,.2,.12,'zigrino'),
  'zigrino_verde':((68,75,50),.08,.2,.12,'zigrino'),
  'legno':((132,84,50),.16,.22,.30,'legno'),
@@ -187,6 +220,7 @@ MAT={
  'verde':((60,190,80),.05,.1,.2,'piatto'),
  'arancio':((222,112,28),.07,.15,.25,'polimero'),
  'bianco':((226,226,220),.05,.05,.2,'piatto'),
+ 'lama_katana':((182,188,196),.05,.4,.8,'lama'),
  'ambra':((168,104,40),.08,.1,.6,'polimero'),
  'lama':((176,182,190),.05,.5,.8,'lama'),
  'lama_scura':((70,73,79),.07,.6,.5,'lama'),
@@ -227,33 +261,40 @@ def dipingi(q,f,w,h,ao,P,N,nas):
         for t in (.16,.24,.32,.40):
             a[(np.abs(np.abs(Y)-t)<.006)&(np.abs(X)<.03)]=255; a[(np.abs(np.abs(X)-t)<.006)&(np.abs(Y)<.03)]=255
         return col,a
-    hi=rumore(P,9,9,9)-.5; lo=rumore(P,1.1,1.1,1.1)-.5
-    lum=1+gr*(hi*.8+lo*1.3)
+    hi=rumore(P,17,17,17)-.5; md=rumore(P,5.3,5.3,5.3)-.5; lo=rumore(P,1.1,1.1,1.1)-.5
+    lum=1+gr*(hi*.45+md*.5+lo*1.1)
+    nl0=N[:,1]; lato=1-np.abs(nl0)                       # 1 sulle facce verticali
     if tipo=='metallo':
-        br=rumore(P,14,14,.8)-.5; lum+=gr*br*1.1
-    if tipo=='polimero': lum+=gr*(rumore(P,22,22,22)-.5)*1.3
+        lum+=gr*(rumore(P,30,30,1.3)-.5)*.9              # satinatura lungo la canna
+        gf=np.sin((v if abs(vv[1])>.5 else u)*math.pi)    # riflesso morbido a mezza altezza
+        lum+=(luc*lato*(.16*gf-.07) if q.bordo else 0)
+        gx=np.abs(rumore(P,2.1,7.5,.55)-.5); lum+=(gx<.006)*bd*.28*(hi>-.15)          # graffi
+        mac=rumore(P,1.7,1.7,1.7); lum-=np.clip(mac-.72,0,1)*gr*2.2                    # brunitura irregolare
+    if tipo=='polimero': lum+=gr*(rumore(P,46,46,46)-.5)*1.25+luc*lato*.10*np.sin(v*math.pi)
     if tipo=='zigrino':
-        k=1.55; s1=np.sin((u*fw+v*fh)*k*math.pi);s2=np.sin((u*fw-v*fh)*k*math.pi)
-        lum*=np.where((np.abs(s1)<.42)|(np.abs(s2)<.42),.66,1.14)
+        k=2.15; s1=np.abs(((u*fw+v*fh)*k)%1-.5); s2=np.abs(((u*fw-v*fh)*k)%1-.5); d_=np.minimum(s1,s2)
+        lum*=np.where(d_<.12,.56,.92+.75*(d_-.12))
+        cr=np.minimum(np.minimum(u,1-u)*fw,np.minimum(v,1-v)*fh); lum=np.where((cr>.05)&(cr<.11),.6,np.where(cr<=.05,1.02,lum))
     if tipo=='legno':
-        wv=rumore(P,1.5,1.5,.35); g=np.sin((wv*9+P[:,1]*1.5+P[:,0]*1.2)*4)
-        fi=rumore(P,16,16,.9)-.5
-        lum+=.13*g*np.abs(g)+fi*.28; col*=np.stack([np.ones(n),1+.04*g,1-.03*g],1)
+        wv=rumore(P,.9,.9,.16); wv2=rumore(P,2.6,2.6,.4); g=np.sin((wv*7+wv2*1.6+P[:,1]*.9+P[:,0]*.8)*5.2)
+        po=rumore(P,34,34,1.6); lum+=.10*g+.07*np.sign(g)*np.abs(g)**3+(rumore(P,22,22,.7)-.5)*.20-(po>.80)*.20
+        lum+=luc*lato*(.18*np.sin(v*math.pi)-.06); col=col*np.stack([np.ones(n),1+.05*g,1-.05*g],1)
     if tipo in('lama',):
-        lz=((Pm-q.c)@q.R[:,2])/max(q.s[2],.2); lum+=.16*np.abs(lz)*np.sign(lz)+gr*(rumore(P,1.2,1.2,1.2)-.5)*1.5
+        lz=((Pm-q.c)@q.R[:,2])/max(q.s[2],.2); lum+=.13*lz+gr*(rumore(P,1.2,1.2,1.2)-.5)*1.2+gr*(rumore(P,40,2,40)-.5)*.8
+        if q.mat=='lama_katana':
+            on=-.12+.07*np.sin(Pm[:,1]*3.1)+.05*np.sin(Pm[:,1]*7.3+1)+.05*(rumore(Pm,3,3,3)-.5); lum=np.where(lz<on,lum*1.16+.03,lum*.90); lum=np.where(np.abs(lz-on)<.03,lum*1.07,lum)
     if tipo=='cuoio':
-        k=np.abs(((Pm@np.array([.35,1,.35]))*1.25)%1-.5); lum*=np.where(k>.42,.55,1+.18*(.42-k))
+        k=np.abs(((Pm@np.array([.35,1,.35]))*1.25)%1-.5); lum*=np.where(k>.44,.50,1+.22*(.44-k)); lum+=(rumore(P,13,13,13)-.5)*.16
     if tipo=='corda':
-        k=((Pm@np.array([.55,1,.55]))*3)%1; lum*=.72+.5*np.sin(k*math.pi)
+        k=((Pm@np.array([.55,1,.55]))*3)%1; lum*=.66+.52*np.sin(k*math.pi); lum+=(rumore(P,24,24,24)-.5)*.2
     if tipo=='seta':
-        L=v*fh if fh>=fw else u*fw; W=(u if fh>=fw else v)
-        t=(L/1.0)%1; dm=np.abs(W-.5)*2+np.abs(t-.5)*2
-        col=np.where((dm<.62)[:,None],np.array([214,206,186.])*(.85+.15*hi[:,None]),col); lum*=np.where(np.abs(dm-.72)<.10,.55,1.05)
+        L_=v*fh if fh>=fw else u*fw; W_=(u if fh>=fw else v)
+        t=(L_/1.0)%1; dm=np.abs(W_-.5)*2+np.abs(t-.5)*2
+        col=np.where((dm<.58)[:,None],np.array([206,198,178.])*(.86+.25*rumore(P,14,14,14)[:,None]),col); lum*=np.where(np.abs(dm-.68)<.09,.5,np.where(dm>.77,.86+.28*(((L_*7+W_*3)%1)>.5),1.02))
     if tipo=='stoffa': lum+=.10*np.sign(np.sin(u*fw*16)*np.sin(v*fh*16))
     if tipo=='mimetica':
         k=rumore(P,.9,.9,.9)+.35*(rumore(P,2.3,2.3,2.3)-.5)
-        pal=np.array([[62,58,38],[84,88,62],[112,110,80],[48,56,40.]]); idx=np.digitize(k,[.33,.52,.68]); col=pal[idx]
-        lum=1+.08*np.sign(np.sin(u*fw*14)*np.sin(v*fh*14))+.1*hi
+        pal=np.array([[62,58,38],[84,88,62],[112,110,80],[48,56,40.]]); idx=np.digitize(k,[.33,.52,.68]); col=pal[idx]; lum=1+.1*hi
     if tipo=='lente':
         k=np.clip(1.25-np.hypot(u-.35,v-.3)*1.5,.25,1.4); lum=k; col=col+np.clip((.16-np.hypot(u-.3,v-.25))*900,0,120)[:,None]
     # luce finta
@@ -261,21 +302,51 @@ def dipingi(q,f,w,h,ao,P,N,nas):
     lum+=luc*.42*np.clip(nl,0,1)**6
     # occlusione
     lum*=.42+.60*np.clip(ao*1.15,0,1)**.8
-    # bordi consumati
+    # bordi: filo chiaro in alto, scuro in basso, usura irregolare; gli smussi prendono luce
+    us=rumore(P,2.7,2.7,2.7)
+    if q.lum==1: lum*=1.05+bd*(.10+.34*np.clip(us-.42,0,1)*2)*np.clip(ao*1.3-.1,0,1)
     if q.bordo and bd>0:
-        du=np.minimum(u,1-u)*w; dv=np.minimum(v,1-v)*h
         e=np.zeros(n)
-        if w>3: e=np.maximum(e,(du<1))
-        if h>3: e=np.maximum(e,(dv<1))
-        us=rumore(P,2.7,2.7,2.7)
-        e=e*np.clip(.35+1.3*(us-.35),0.1,1)*np.clip(ao*1.4-.2,0,1)
-        lum+=e*bd*.55
-        if tipo=='metallo': 
-            gx=((us>.80)&(hi>.12)).astype(float); lum+=gx*bd*.16
+        if w>5: e=np.maximum(e,np.minimum(u,1-u)*w<1)
+        if h>5: e=np.maximum(e,v*h<1); lum*=np.where((1-v)*h<1,.86,1)
+        lum+=e*bd*.30*np.clip(.3+1.5*(us-.35),.1,1)*np.clip(ao*1.4-.2,0,1)
+    if tipo in('metallo','polimero','legno'): lum-=np.clip(.62-ao,0,1)*.35*(.6+.8*md)      # sporco negli angoli
+    if q.dec: lum,col=q.dec(f,w,h,lum,col)
     out=col*lum[:,None]
     if luc>.3: out+=np.clip(nl,0,1)[:,None]**8*luc*26
     return np.clip(out,0,255),a
 
+def _testo(t):
+    from PIL import Image,ImageDraw,ImageFont
+    f=ImageFont.load_default_imagefont(); b=f.getbbox(t); im=Image.new('L',(b[2]+2,b[3]+2)); ImageDraw.Draw(im).text((0,0),t,font=f,fill=255); a=np.array(im)>120
+    r=np.where(a.any(1))[0]; c=np.where(a.any(0))[0]; return a[r[0]:r[-1]+1,c[0]:c[-1]+1]
+def marchi(m,L,ao,na,sl,d):
+    """cerca su ogni fianco la zona libera piu' larga e ci incide le scritte (m.info['marchi']={'west':[righe],'east':[righe]})"""
+    out={}; fatti=set()
+    for lato,righe in [(l,r) for l,r in m.info['marchi'].items()]+[(l,r[1:] if l=='west' else r[:1]) for l,r in m.info['marchi'].items()]+[(l,[r]) for l,r in m.info.get('marchi_corti',{}).items()]:
+        if lato in fatti: continue
+        ms=[_testo(r) for r in righe]; tw=max(x.shape[1] for x in ms); th=sum(x.shape[0] for x in ms)+2*(len(ms)-1); T=np.zeros((th,tw),bool); y=0
+        for x in ms: T[y:y+x.shape[0],:x.shape[1]]=x; y+=x.shape[0]+2
+        best=None
+        for scala in(2,1):
+            K=np.kron(T,np.ones((scala,scala),bool)); H_,W_=K.shape
+            for (i,f,w,h,n,u,v),(a0,a1) in zip(L,sl):
+                q=m.cubi[i]; nn=q.R@n
+                if q.bone not in('corpo','carrello','canne','tamburo') or nn[0]*(1 if lato=='east' else -1)<.999 or q.mat in PIATTI or MAT[q.mat][4] not in('metallo','polimero') or w<W_+4 or h<H_+2 or H_>max(9,d*1.05): continue
+                A=ao[a0:a1].reshape(h,w).astype(np.float32); B=(na[a0:a1].reshape(h,w)|(A<.36)).astype(np.float32); k=(W_+2,H_)
+                bm=cv2.boxFilter(B,-1,k,normalize=False,anchor=(0,0),borderType=cv2.BORDER_CONSTANT)[:h-H_+1,:w-W_-1]
+                if bm.size==0 or bm.min()>.5: continue
+                am=cv2.boxFilter(A,-1,k,anchor=(0,0))[:h-H_+1,:w-W_-1]; pt=np.where(bm<.5,am,-1); yy,xx=np.unravel_index(pt.argmax(),pt.shape); val=pt[yy,xx]+min(1,w*h/9000)*.4+scala*.3
+                if best is None or val>best[0]: best=(val,(i,f),yy,xx+1,K)
+            if best: break
+        if best:
+            fatti.add(lato); _,k,yy,xx,K=best
+            def incidi(col,w,h,yy=yy,xx=xx,K=K):
+                c=col.reshape(h,w,3).copy(); H_,W_=K.shape; z=c[yy:yy+H_,xx:xx+W_]; chiaro=c.mean()<95; z[K]=z[K]*(1.0 if chiaro else .42)+(np.array([118,120,122]) if chiaro else 0)
+                o=np.zeros_like(K); o[1:]=K[:-1]&~K[1:]; z[o]=z[o]*(.6 if chiaro else 1.25); return np.clip(c,0,255).reshape(-1,3)
+            out[k]=incidi
+    if len(fatti)<2: print('   marchio senza posto',m.nome,{'east','west'}-fatti)
+    return out
 def impacchetta(rett,W):
     """scaffali"""
     ordi=sorted(range(len(rett)),key=lambda i:(-rett[i][1],-rett[i][0])); x=y=hr=0; pos=[None]*len(rett)
@@ -299,11 +370,11 @@ def cuoci(m,dens=10,maxW=512):
             for f in q.facce:
                 n,u,v=[np.array(k,float) for k in FACCE[f]]
                 fw,fh=abs(u@q.s),abs(v@q.s)
-                dd=d if q.mat!='reticolo' else 256/fw
+                dd=d if q.mat!='reticolo' else 208/fw
                 if q.mat in('guanto','manica','guanto_nocca'): dd=min(d,6)
                 if q.mat=='nero': w=h=2
                 else: w,h=max(1,round(fw*dd)),max(1,round(fh*dd))
-                if q.mat!='reticolo': w,h=min(w,400),min(h,400)
+                if q.mat!='reticolo': w,h=min(w,500),min(h,500)
                 L.append([i,f,w,h,n,u,v])
         return L
     # facce nascoste: prova a densita' fissa
@@ -313,13 +384,13 @@ def cuoci(m,dens=10,maxW=512):
             q=m.cubi[i]; U,V=np.meshgrid((np.arange(w)+.5)/w-.5,(np.arange(h)+.5)/h-.5)
             p=(n*q.s/2)[None]+U.ravel()[:,None]*(u*q.s)[None]*1+V.ravel()[:,None]*(v*q.s)[None]
             Ps.append(p@q.R.T+q.c); Ns.append(np.tile(q.R@n,(w*h,1))); ow.append(np.full(w*h,i)); sl.append((k,k+w*h)); k+=w*h
-        P=np.concatenate(Ps);N=np.concatenate(Ns);ow=np.concatenate(ow); ao=np.ones(len(P));na=np.zeros(len(P),bool)
+        P=np.concatenate(Ps);N=np.concatenate(Ns); ao=np.ones(len(P));na=np.zeros(len(P),bool); lo=np.array([l[0] for l in L]); ini=np.array([x[0] for x in sl]);fin=np.array([x[1] for x in sl])
         for g in (0,1):
-            km=np.where(grp==g)[0]
-            if len(km)==0: continue
-            mp=-np.ones(len(grp),int); mp[km]=np.arange(len(km)); s=grp[ow]==g
-            if not s.any(): continue
-            a,b=occlusione(P[s],N[s],C[km],S[km],R[km],bid[km],mp[ow[s]],raggi,4.0); ao[s]=a;na[s]=b
+            km=np.where(grp==g)[0]; fs=np.where(grp[lo]==g)[0]
+            if len(km)==0 or len(fs)==0: continue
+            mp=-np.ones(len(grp),int); mp[km]=np.arange(len(km))
+            A,B=occlusione(P,N,ini[fs],fin[fs],mp[lo[fs]],C[km],S[km],R[km],bid[km],raggi,4.0)
+            for f in fs: x,y=sl[f]; ao[x:y]=A[x:y]; na[x:y]=B[x:y]
         return P,N,ao,na,sl
     L=campioni(5); _,_,_,na,sl=occ(L,RAGGI[:1])
     viva={(l[0],l[1]) for l,(a,b) in zip(L,sl) if not na[a:b].all()}
@@ -335,13 +406,16 @@ def cuoci(m,dens=10,maxW=512):
             pos,H=impacchetta(r,W)
             if H<=W: best=(W,pos);break
         if best: break
-        d*=.94
+        d*=.955
     W,pos=best
     P,N,ao,na,sl=occ(L,RAGGI)
+    ao=np.where(na,.88,ao)
+    segni=marchi(m,L,ao,na,sl,d) if m.info.get('marchi') else {}
     tex=np.zeros((W,W,4),np.uint8)
     for l,(x,y),(a0,a1) in zip(L,pos,sl):
         i,f,w,h,n,u,v=l; q=m.cubi[i]
         col,al=dipingi(q,f,w,h,ao[a0:a1],P[a0:a1],N[a0:a1],na[a0:a1])
+        if (i,f) in segni: col=segni[(i,f)](col,w,h)
         t=np.concatenate([col,al[:,None]],1).reshape(h,w,4).round().astype(np.uint8)
         t[t[...,3]==0]=0
         tex[y:y+h+2,x:x+w+2]=np.pad(t,((1,1),(1,1),(0,0)),'edge')

@@ -7,7 +7,7 @@ def arma(id,classe):
         ARMI[id]=crea; return f
     return deco
 # ------------------------------------------------------------------ PISTOLE
-def pistola(m,L=6.9,w=1.08,h=1.15,carr='acciaio_nero',telaio='polimero',zig='zigrino',y=.95,ang=-16,lg=3.9,z1=1.75,tacche=True,arrot=False,rail=True,cane=False,cal=.42,pg=1.85,wg=1.12,finestra='acciaio_chiaro'):
+def pistola(m,L=6.9,w=1.08,h=1.15,carr='acciaio_nero',telaio='polimero',zig='zigrino',y=.95,ang=-16,lg=3.65,z1=1.75,tacche=True,arrot=False,rail=True,cane=False,cal=.42,pg=1.8,wg=1.12,finestra='acciaio_chiaro'):
     z0=z1-L; m.info.update(corsa=1.5,mira=y+h/2+.24)
     impugnatura(m,lg,wg,pg,ang,telaio,zig)
     # telaio
@@ -31,6 +31,8 @@ def pistola(m,L=6.9,w=1.08,h=1.15,carr='acciaio_nero',telaio='polimero',zig='zig
         m.bb((-.44,y+h/2-.04,z1-.62),(.44,y+h/2+.10,z1-.2),'acciaio_nero')
         for s in(1,-1): m.bb((s*.28-.16,y+h/2+.05,z1-.6),(s*.28+.16,y+h/2+.26,z1-.22),'acciaio_nero'); m.b((s*.28,y+h/2+.15,z1-.215),(.11,.11,.02),'bianco',facce=['south'],bordo=False)
         m.b((0,y-.1,z1+.02),(.42,.55,.06),'acciaio')
+        for s in(1,-1): m.b((s*(w/2+.006),y-h*.30,(z0+z1)/2-.5),(.02,.05,L*.62),'nero',facce=['east' if s>0 else 'west'],bordo=False); m.b((s*(w/2-.02),y+h*.33,(z0+z1)/2-2.0),(.08,.10,L*.34),carr)
+        m.b((w/2-.02,y+.30,-.95),(.10,.10,1.3),'ottone' if finestra!='ottone' else 'acciaio')
     m.cil((0,y+.08,z0-.02),.62,.14,'acciaio_chiaro',n=8); bocca(m,y+.08,z0-.095,cal); m.cil((0,y-.32,z0+.02),.34,.1,'acciaio',n=8)
     if cane: m.b((0,y+.12,z1+.32),(.34,.85,.34),'acciaio',(-32,0,0)); m.b((0,y+.45,z1+.55),(.36,.2,.42),'acciaio',(-32,0,0))
     fiamma(m,y+.08,z0-.15,3.4); mano_destra(m,ang,wg,pg); mano_sinistra_pistola(m,ang,wg,pg); return z0
@@ -186,7 +188,9 @@ def base_ar(m,mat='acciaio_nero',pol='polimero',zig='zigrino',ac=-12,car=True,ca
     m.b((.62,1.42,-1.35),(.08,.62,2.1),'acciaio_chiaro'); m.b((.68,1.05,-1.35),(.1,.16,2.2),mat); m.cil((.62,1.55,.35),.55,.7,mat,'z',8); m.b((.68,1.75,.0),(.3,.5,.6),mat,(0,30,0))
     m.vite(.62,.25,2.1,.34,'acciaio'); m.vite(.68,-.1,-4.2,.34,'acciaio'); m.vite(.62,.35,-1.1,.22,'acciaio'); m.vite(.62,.35,-.2,.22,'acciaio'); m.b((-.68,.45,.55),(.14,.22,.75),'acciaio',(0,0,0)); m.b((.68,.2,-2.2),(.12,.35,.4),'acciaio')
     m.b((0,1.95,2.75),(1.3,.25,.5),'acciaio'); m.slitta(0,2.05,-4.9,2.4,1.0,mat)
-    if car: caricatore_curvo(m,-3.5,-.7,6,.95,.88,1.75,2,4,carmat,base=pol)
+    if car: caricatore_polimero(m,-3.5,-.7,6,.9,.9,1.75,1,3.0,pol)
+    m.b((0,1.0,2.75),(.5,.9,.3),'acciaio'); anello_cinghia(m,-.72,.5,2.4); m.b((-.62,1.35,-.9),(.06,.5,1.2),'acciaio_medio'); m.b((.66,.62,.45),(.1,.2,.2),'acciaio_chiaro'); m.b((-.70,.55,-1.95),(.1,.6,.3),'acciaio_medio')
+    for z_ in(-3.9,-3.5,-3.1): m.b((0,-.73,z_),(1.42,.06,.12),mat)
 @arma('lupo','lunga')
 def _(m):
     base_ar(m); y=1.5; astina_scanalata(m,1.5,-13.2,-5.0,1.85,1.9,'polimero',6); m.slitta(0,2.45,-13.0,-5.1,.95,'polimero')
@@ -220,7 +224,7 @@ def _(m):
     m.b((0,-1.35,-1.9),(.75,.3,4.0),'polimero_verde'); m.b((0,-.75,-3.9),(.75,1.6,.5),'polimero_verde',(24,0,0)); grilletto(m,-1.5)
     m.b((.79,.95,5.8),(.05,.8,2.2),'acciaio_chiaro'); m.b((-.79,.95,5.8),(.05,.8,2.2),'polimero'); [m.vite(.78,yy,zz,.34) for yy,zz in((.5,1.6),(1.4,8.8),(-.9,8.6),(.4,-3.6))]; m.b((-.95,1.6,-6.2),(.6,.4,.5),'acciaio')
     canna(m,y,-15.4,-10.6,.64); m.cil((0,y,-11.2),1.0,1.0,'acciaio',n=8); spegnifiamma(m,y,-14.8,.92,1.8)
-    caricatore_curvo(m,4.3,-1.5,5,.95,.88,1.75,2,4,'acciaio_nero',base='polimero'); m.info['mira']=olografico(m,2.66,-2.0)
+    caricatore_polimero(m,4.3,-1.5,5,.95,.9,1.75,1,3.0,'polimero'); m.info['mira']=olografico(m,2.66,-2.0)
     m.b((0,-.9,-7.6),(.95,2.6,1.1),'polimero',(8,0,0)); fiamma(m,y,-16.7,3.8); mano_destra(m,-14,1.15,1.9); mano_sinistra(m,.35,-8.4,1.5)
 @arma('drago','lunga')
 def _(m):

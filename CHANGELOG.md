@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0-beta
+- Workbench windows rebuilt with Minecraft's own interface: panels, tabs, slots, arrow and buttons. Red slots mean missing materials, as in the recipe book. Tapping an ingredient shows its name.
+- 8 new firearms: Volkov TK-30, Norden UM-45, Norden GX-36, Volkov AV-9 Silent, Volkov SVK-63, Volkov KS-12, Ravelin GL-6 grenade launcher, Volkov RL-7 rocket launcher.
+- New ammo: 40mm Grenade and HE Rocket. Explosions do not break blocks unless `breakBlocks` is turned on in `scripts/config.js`.
+- Body gear with 3D models: Kessler set, Ravelin Bulwark set, night vision helmet and gas mask, each with its own effect.
+- New parts: Kevlar Fabric, Ballistic Plate, Night Vision Tube.
+- `/ucge:kit gear` gives all the body gear.
+
 ## 1.4.0-beta
 - Fixed: guns did not shoot when aiming at an entity within reach. The game turns that tap into a punch or an interaction, which was read as "reload"; now it shoots. Targets touching the player are hit too.
 - New block: Gunsmith Parts Bench, with its own model and window, to make parts and ammunition.

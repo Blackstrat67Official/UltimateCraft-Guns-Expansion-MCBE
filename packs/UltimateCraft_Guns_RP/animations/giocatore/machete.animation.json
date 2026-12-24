@@ -6,9 +6,9 @@
    "bones": {
     "rightarm": {
      "position": [
-      "-0.84 * v.is_first_person + ((v.is_first_person && q.is_sneaking && v.bob_animation) ? -math.sin(-q.walk_distance * 180.0) * v.hand_bob * 9.75 : 0.0)",
-      "6.81 * v.is_first_person + ((v.is_first_person && q.is_sneaking && v.bob_animation) ? math.abs(math.cos(-q.walk_distance * 180.0)) * v.hand_bob * 15.0 : 0.0)",
-      "-4.73 * v.is_first_person"
+      "-0.63 * v.is_first_person",
+      "6.79 * v.is_first_person",
+      "-4.34 * v.is_first_person"
      ],
      "rotation": [
       "-41.59 * v.is_first_person",
@@ -23,9 +23,9 @@
     },
     "rightitem": {
      "position": [
-      "-1.07 * v.is_first_person",
-      "-0.7 * v.is_first_person + ((v.is_first_person && q.is_sneaking && v.bob_animation) ? -math.sin(q.life_time * 45.0) * 0.5 : 0.0)",
-      "13.86 * v.is_first_person"
+      "-0.86 * v.is_first_person",
+      "-0.34 * v.is_first_person",
+      "13.27 * v.is_first_person"
      ],
      "rotation": [
       "21.77 * v.is_first_person",
@@ -52,57 +52,57 @@
        0.0
       ],
       "0.060": [
-       "-0.45 * v.is_first_person",
-       "-0.04 * v.is_first_person",
-       "-0.11 * v.is_first_person"
+       "-0.52 * v.is_first_person",
+       "-0.05 * v.is_first_person",
+       "-0.13 * v.is_first_person"
       ],
       "0.120": [
-       "-1.46 * v.is_first_person",
-       "-0.14 * v.is_first_person",
-       "-0.35 * v.is_first_person"
+       "-1.69 * v.is_first_person",
+       "-0.16 * v.is_first_person",
+       "-0.4 * v.is_first_person"
       ],
       "0.180": [
-       "-2.54 * v.is_first_person",
-       "-0.27 * v.is_first_person",
-       "-0.62 * v.is_first_person"
+       "-2.95 * v.is_first_person",
+       "-0.31 * v.is_first_person",
+       "-0.72 * v.is_first_person"
       ],
       "0.240": [
-       "-3.41 * v.is_first_person",
-       "-0.31 * v.is_first_person",
-       "-0.8 * v.is_first_person"
+       "-3.96 * v.is_first_person",
+       "-0.36 * v.is_first_person",
+       "-0.93 * v.is_first_person"
       ],
       "0.300": [
-       "-3.81 * v.is_first_person",
-       "-0.3 * v.is_first_person",
-       "-0.89 * v.is_first_person"
+       "-4.43 * v.is_first_person",
+       "-0.35 * v.is_first_person",
+       "-1.04 * v.is_first_person"
       ],
       "0.350": [
-       "-3.6 * v.is_first_person",
-       "-0.27 * v.is_first_person",
-       "-0.84 * v.is_first_person"
+       "-4.18 * v.is_first_person",
+       "-0.31 * v.is_first_person",
+       "-0.97 * v.is_first_person"
       ],
       "0.400": [
-       "-3.04 * v.is_first_person",
-       "-0.2 * v.is_first_person",
-       "-0.7 * v.is_first_person"
+       "-3.53 * v.is_first_person",
+       "-0.23 * v.is_first_person",
+       "-0.81 * v.is_first_person"
       ],
       "0.450": [
-       "-2.29 * v.is_first_person",
-       "-0.11 * v.is_first_person",
-       "-0.51 * v.is_first_person"
+       "-2.66 * v.is_first_person",
+       "-0.12 * v.is_first_person",
+       "-0.6 * v.is_first_person"
       ],
       "0.500": [
-       "-1.45 * v.is_first_person",
+       "-1.69 * v.is_first_person",
        "-0.04 * v.is_first_person",
-       "-0.31 * v.is_first_person"
+       "-0.36 * v.is_first_person"
       ],
       "0.550": [
-       "-0.7 * v.is_first_person",
+       "-0.81 * v.is_first_person",
        "-0.02 * v.is_first_person",
-       "-0.14 * v.is_first_person"
+       "-0.16 * v.is_first_person"
       ],
       "0.600": [
-       "-0.18 * v.is_first_person",
+       "-0.21 * v.is_first_person",
        "-0.01 * v.is_first_person",
        "-0.04 * v.is_first_person"
       ],
@@ -188,59 +188,59 @@
        0.0
       ],
       "0.060": [
-       "3.41 * v.is_first_person",
-       "3.18 * v.is_first_person",
-       "-0.95 * v.is_first_person"
+       "3.35 * v.is_first_person",
+       "2.98 * v.is_first_person",
+       "-1.05 * v.is_first_person"
       ],
       "0.120": [
-       "6.57 * v.is_first_person",
-       "5.51 * v.is_first_person",
-       "-3.19 * v.is_first_person"
+       "6.41 * v.is_first_person",
+       "5.09 * v.is_first_person",
+       "-3.31 * v.is_first_person"
       ],
       "0.180": [
-       "1.67 * v.is_first_person",
-       "2.93 * v.is_first_person",
-       "-0.66 * v.is_first_person"
+       "1.6 * v.is_first_person",
+       "2.79 * v.is_first_person",
+       "-0.74 * v.is_first_person"
       ],
       "0.240": [
-       "-7.73 * v.is_first_person",
-       "-5.4 * v.is_first_person",
-       "-3.61 * v.is_first_person"
+       "-7.71 * v.is_first_person",
+       "-5.17 * v.is_first_person",
+       "-3.37 * v.is_first_person"
       ],
       "0.300": [
-       "-10.4 * v.is_first_person",
-       "-8.75 * v.is_first_person",
-       "-10.03 * v.is_first_person"
+       "-10.39 * v.is_first_person",
+       "-8.44 * v.is_first_person",
+       "-9.54 * v.is_first_person"
       ],
       "0.350": [
        "-10.41 * v.is_first_person",
-       "-9.41 * v.is_first_person",
-       "-11.63 * v.is_first_person"
+       "-9.08 * v.is_first_person",
+       "-11.05 * v.is_first_person"
       ],
       "0.400": [
-       "-10.1 * v.is_first_person",
-       "-10.1 * v.is_first_person",
-       "-14.75 * v.is_first_person"
+       "-10.14 * v.is_first_person",
+       "-9.78 * v.is_first_person",
+       "-13.99 * v.is_first_person"
       ],
       "0.450": [
-       "-9.76 * v.is_first_person",
-       "-10.19 * v.is_first_person",
-       "-16.45 * v.is_first_person"
+       "-9.84 * v.is_first_person",
+       "-9.89 * v.is_first_person",
+       "-15.6 * v.is_first_person"
       ],
       "0.500": [
-       "-9.84 * v.is_first_person",
-       "-10.35 * v.is_first_person",
-       "-12.39 * v.is_first_person"
+       "-9.88 * v.is_first_person",
+       "-10.03 * v.is_first_person",
+       "-11.68 * v.is_first_person"
       ],
       "0.550": [
-       "-7.53 * v.is_first_person",
-       "-7.59 * v.is_first_person",
-       "-4.51 * v.is_first_person"
+       "-7.51 * v.is_first_person",
+       "-7.3 * v.is_first_person",
+       "-4.12 * v.is_first_person"
       ],
       "0.600": [
-       "-2.63 * v.is_first_person",
-       "-2.4 * v.is_first_person",
-       "-0.37 * v.is_first_person"
+       "-2.6 * v.is_first_person",
+       "-2.28 * v.is_first_person",
+       "-0.27 * v.is_first_person"
       ],
       "0.650": [
        0.0,

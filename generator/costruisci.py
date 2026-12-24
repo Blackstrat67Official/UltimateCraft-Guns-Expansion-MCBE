@@ -2,7 +2,7 @@ import os, shutil, uuid, zipfile, sys
 from braccia import *; import suoni; from hud import scrivi_hud, hud_id
 TAGM="q.equipped_item_any_tag('slot.weapon.mainhand', '%s')"; ATT="q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"; USO="query.main_hand_item_use_duration > 0.0"
 QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(QUI),'packs'); shutil.rmtree(OUT,ignore_errors=True)
-BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[1,1,0]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='1.1.0-beta'
+BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[1,2,0]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='1.2.0-beta'
 def J(p,o): os.makedirs(os.path.dirname(p),exist_ok=True); json.dump(o,open(p,'w'),ensure_ascii=False,indent=1 if 'models' not in p else None,separators=None if 'models' not in p else (',',':'))
 def PNG(p,a): os.makedirs(os.path.dirname(p),exist_ok=True); cv2.imwrite(p,a[...,[2,1,0,3]])
 def icona(m,rot,N=64,salta=('mano_d','mano_s','fiamma','ottica'),marg=2):
@@ -40,30 +40,23 @@ def attaccabile(id,m,pose_,parti,azione,ottica=None):
     J(f"{RP}/models/entity/arsenale/{id}.geo.json",esporta_geo(m,f"geometry.arsenale.{id}")); PNG(f"{RP}/textures/entity/arsenale/{id}.png",m.tex)
 # ---- animazioni del giocatore
 N2="q.is_swimming || q.is_sleeping || q.is_gliding"; MF=f"({FPV} && q.is_sneaking && v.bob_animation)"
-OFFS="10.0 * (1.0 - (context.player_offhand_arm_height ?? 1.0)) * v.is_first_person"
-def presa_anim(m,P,tp=None):
-    _,_,_,C=posa_base(m,P); B={}
-    for b in C:
-        c=C[b]; pos=canale('pos',c['pos']); rf=[n2(x*s) for x,s in zip(c['rot'],SEG['rot'])]
-        if tp and b in tp: rot=[f"{FPV} ? {x} : (({N2}) ? 0.0 : ({y}))" for x,y in zip(rf,tp[b])]
-        else: rot=canale('rot',c['rot'])
-        if b=='rightarm': pos=[f"{pos[0]} + ({MF} ? -math.sin(-q.walk_distance * 180.0) * v.hand_bob * 9.75 : 0.0)",f"{pos[1]} + ({MF} ? math.abs(math.cos(-q.walk_distance * 180.0)) * v.hand_bob * 15.0 : 0.0)",pos[2]]
-        if b=='leftarm': pos=[f"{pos[0]} + ({MF} ? -math.sin(-q.walk_distance * 180.0) * v.hand_bob * 9.75 : 0.0)",f"{pos[1]} + {OFFS} + ({MF} ? math.abs(math.cos(-q.walk_distance * 180.0)) * v.hand_bob * 15.0 : 0.0)",pos[2]]
-        if b=='rightitem': pos=[pos[0],f"{pos[1]} + ({MF} ? -math.sin(q.life_time * 45.0) * 0.5 : 0.0)",pos[2]]
-        if b=='rightarm' and tp: # il colpo a vuoto serve a ricaricare: annulla l'oscillazione vanilla del braccio in prima persona
-            F="v.first_person_item_rotation_factor"; Q="(1.0 - v.attack_time) * (1.0 - v.attack_time)"; no=lambda e:f" - (({FPV} && v.attack_time > 0.0) ? ({e}) : 0.0)"
-            S1=f"math.sin({F} * v.attack_time * 112.0)"; R1=f"math.sin({F} * {Q} * 280.0)"
-            pos=[pos[0]+no(f"math.clamp(-15.5 * {S1}, -7.0, 999.0) * {S1}"),pos[1]+no(f"math.sin({F} * {Q} * 200.0) * 7.5 - {F} * v.attack_time * 15.0"),str(pos[2])+no(f"math.sin({F} * v.attack_time * 120.0) * 1.75")]
-            rot=[f"({r})"+no(f"{R1} * {k}") for r,k in zip(rot,("-60.0","40.0","20.0"))]
-        B[b]={"position":pos,"rotation":rot,"scale":[f"{FPV} ? {c['scala']:.4f} : 1.0"]*3}
-    return {"loop":True,"bones":B}
-def tpp(rx,ry,lx,ly):
-    r=lambda x,y,a,b:[f"{x} + q.target_x_rotation - q.is_sneaking * 27.0 - this",f"{y} + math.clamp(q.target_y_rotation, {a}, {b}) - this","-this"]
-    return {'rightarm':r(rx,ry,-60.0,45.0),'leftarm':r(lx,ly,-45.0,5.0)}
+def presa_anim(m,P):
+    """solo numeri: braccia e compensazione dell'oggetto in prima persona"""
+    _,_,_,C=posa_base(m,P)
+    return {"loop":True,"bones":{b:{"position":canale('pos',c['pos']),"rotation":canale('rot',c['rot']),"scale":[f"{FPV} ? {x:.4f} : 1.0" for x in c['scala']]} for b,c in C.items()}}
+# comune a tutte le armi da fuoco: via il dondolio in mira e l'oscillazione vanilla del colpo a vuoto (in prima persona)
+F_="v.first_person_item_rotation_factor"; Q_="(1.0 - v.attack_time) * (1.0 - v.attack_time)"; S1_=f"math.sin({F_} * v.attack_time * 112.0)"; R1_=f"math.sin({F_} * {Q_} * 280.0)"
+no=lambda e:f"(({FPV} && v.attack_time > 0.0) ? ({e}) : 0.0)"
+BX=f"({MF} ? -math.sin(-q.walk_distance * 180.0) * v.hand_bob * 9.75 : 0.0)"; BY=f"({MF} ? math.abs(math.cos(-q.walk_distance * 180.0)) * v.hand_bob * 15.0 : 0.0)"
+CALMA={"loop":True,"bones":{"rightarm":{"position":[BX+" - "+no(f"math.clamp(-15.5 * {S1_}, -7.0, 999.0) * {S1_}"),BY+" - "+no(f"math.sin({F_} * {Q_} * 200.0) * 7.5 - {F_} * v.attack_time * 15.0"),"-1.0 * "+no(f"math.sin({F_} * v.attack_time * 120.0) * 1.75")],
+  "rotation":["-1.0 * "+no(f"{R1_} * {k}") for k in("-60.0","40.0","20.0")]},"leftarm":{"position":[BX,BY,0.0]},"rightitem":{"position":[0.0,f"{MF} ? -math.sin(q.life_time * 45.0) * 0.5 : 0.0",0.0]}}}
+def terza(rx,ry,lx,ly):
+    r=lambda x,y,a,b:[f"({FPV} || {N2}) ? 0.0 : ({e})" for e in(f"{x} + q.target_x_rotation - q.is_sneaking * 27.0 - this",f"{y} + math.clamp(q.target_y_rotation, {a}, {b}) - this","-this")]
+    return {"loop":True,"bones":{"rightarm":{"rotation":r(rx,ry,-60.0,45.0)},"leftarm":{"rotation":r(lx,ly,-45.0,5.0)}}}
 def mira_seq(m,P):
     G0,_,_,C0=posa_base(m,P); G1=G_cam(P['mira']); r0,s0,t0=sR(G0); r1,s1,t1=sR(G1); e0=np.array(deuler(r0)); e1=vicino(deuler(r1),e0); S=[]; prev=C0
     for i in range(5):
-        u=i/4; w=u*u*(3-2*u); g=M4(euler(*(e0*(1-w)+e1*w)),t0*(1-w)+t1*w,s0); Fd,Fs=stato(m,g); C=canali(g,Fd,Fs,P['fp'])
+        u=i/4; w=u*u*(3-2*u); g=M4v(euler(*(e0*(1-w)+e1*w)),t0*(1-w)+t1*w,s0); Fd,Fs=stato(m,g); C=canali(g,Fd,Fs,P['fp'])
         for b in C: C[b]['rot']=vicino(C[b]['rot'],prev[b]['rot'])
         prev=C; S.append((.15*u,{b:{'pos':C[b]['pos']-C0[b]['pos'],'rot':C[b]['rot']-C0[b]['rot']} for b in C}))
     return S
@@ -84,7 +77,7 @@ for id in ARMI:
         pz['riposo']={"loop":True,"bones":{"fiamma":ZERO}}
         A,L=sparo(m,d); pz['sparo']=in_file(solo(A),L,True if d[4] else "hold_on_last_frame")
         A,L=ricarica(m,d); assert L==d[6]; pz['ricarica']=in_file(solo(A),L,"hold_on_last_frame"); pz['ricarica']["bones"]["fiamma"]=ZERO
-        g={'presa':presa_anim(m,P,tpp(-48.0,-8.0,-66.0,38.0) if id=='tempesta' else tpp(-93.0,0.0,-93.0,42.0)),'ricarica':anim_delta(seq(m,P,A,L),L,False,TP_RIC)}
+        g={'presa':presa_anim(m,P),'ricarica':anim_delta(seq(m,P,A,L),L,False,TP_RIC)}
         A,L=rinculo_g(m,d); g['sparo']=anim_delta(seq(m,P,A,L,passo=.08),L,False,TP_COLPO,' * (q.is_sneaking ? 0.35 : 1.0)')
         if not z:
             S=mira_seq(m,P); g['mira']=anim_delta(S,.15,"hold_on_last_frame"); g['mira_via']=anim_delta([(.15-t,x) for t,x in S[::-1]],.15,False)
@@ -102,7 +95,7 @@ for id in ARMI:
         nome,dan,dur,mossa,att,ric=ARMI_MISCHIA[id]
         if id=='motosega':
             A,L=MOTOSEGA; pz={'riposo':{"loop":True,"bones":{"catena":{"position":[0,0,0]}}},'taglio':in_file(solo(A),L,True)}; az='motosega'
-            g={'presa':presa_anim(m,P,tpp(-60.0,-6.0,-72.0,34.0)),'taglio':anim_delta(seq(m,P,{'rinculo':{'pos':[(0,(0,0,0)),(.05,(.07,.06,0)),(.1,(-.06,-.05,.05)),(.15,(.05,-.05,0)),(.2,(0,0,0))]}},.2),.2,False)}
+            g={'presa':presa_anim(m,P),'taglio':anim_delta(seq(m,P,{'rinculo':{'pos':[(0,(0,0,0)),(.05,(.07,.06,0)),(.1,(-.06,-.05,.05)),(.15,(.05,-.05,0)),(.2,(0,0,0))]}},.2),.2,False)}
         else:
             A,L=MOSSE[mossa]; pz={'riposo':{"loop":True,"bones":{"rinculo":{"position":[0,0,0]}}}}; az='mischia'
             g={'presa':presa_anim(m,P),'mossa':anim_delta(seq(m,P,A,L,passo=.06),L,False,{'rightarm':[(0,(0,0,0)),(.2,(-120,0,20)),(.5,(-30,-35,0)),(1,(0,0,0))]})}
@@ -152,13 +145,17 @@ J(f"{RP}/animation_controllers/arsenale.animation_controllers.json",{"format_ver
  "controller.animation.arsenale.mischia":{"initial_state":"riposo","states":{"riposo":{"animations":["riposo"]}}}}})
 rc=lambda vis:{"geometry":"Geometry.default","materials":[{"*":"Material.default"},{"fiamma":"Material.luce"},{"punto":"Material.luce"}],"textures":["Texture.default"],"part_visibility":[{"*":True},{"fiamma":USO}]+vis}
 J(f"{RP}/render_controllers/arsenale.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.arsenale.fuoco":rc([]),"controller.render.arsenale.ottica":rc([{"ottica":f"q.is_sneaking && !({ATT})"}])}})
-# braccia della skin visibili in prima persona: copia del controller vanilla con in piu' le armi dell'addon
-NOOTT=f"!(q.is_sneaking && {TAGM%'arsenale:ottica'} && !({ATT}))"; DUE=f"({TAGM%'arsenale:braccia'} && {NOOTT})"; UNA=TAGM%'arsenale:braccio'
-VD="query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo || query.get_equipped_item_name(0, 1) == 'filled_map'"; VS="v.two_handed_map || (!query.item_is_charged && (v.offhand_map_or_photo || (variable.item_use_normalized > 0 && variable.item_use_normalized < 1.0 && !"+TAGM%'arsenale:ottica'+")))"
-J(f"{RP}/render_controllers/player.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.player.first_person":{"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Texture.default"],
+# braccia della skin visibili in prima persona. Percorso proprio: con lo stesso nome del file vanilla ne nasconderebbe gli altri controller.
+nomi=lambda L:"q.is_item_name_any('slot.weapon.mainhand', "+", ".join(f"'{NS}{x}'" for x in L)+")"
+due=[x for x in ARMI if x in ARMI_FUOCO or x=='motosega']; una=[x for x in ARMI if x not in due]; ott=[x for x in ARMI_FUOCO if modelli[x].info.get('zoom')]
+MIRA=f"(q.is_sneaking && ({nomi(ott)} || {TAGM%'arsenale:ottica'}) && !({ATT}))"
+DUE=f"(((v.ucge_mani ?? 0.0) > 1.5 || {nomi(due)} || {TAGM%'arsenale:braccia'}) && !{MIRA})"; UNA=f"(((v.ucge_mani ?? 0.0) > 0.5 && (v.ucge_mani ?? 0.0) < 1.5) || {nomi(una)} || {TAGM%'arsenale:braccio'})"
+VD="query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo || query.get_equipped_item_name(0, 1) == 'filled_map'"; VS=f"v.two_handed_map || (!query.item_is_charged && !{MIRA} && (v.offhand_map_or_photo || (variable.item_use_normalized > 0 && variable.item_use_normalized < 1.0)))"
+J(f"{RP}/render_controllers/ucge_braccia.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.player.first_person":{"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Texture.default"],
   "part_visibility":[{"*":False}]+[{k:f"{VD} || {DUE} || {UNA}"} for k in("rightArm","rightSleeve")]+[{k:f"({VS}) || {DUE}"} for k in("leftArm","leftSleeve")]}}})
 giu=lambda b:{"position":{"0.0":[0,f"-9.0 * {FPV}",0],"0.12":[0,f"-4.0 * {FPV}",0],"0.24":[0,f"0.6 * {FPV}",0],"0.34":[0,0,0]}}
-J(f"{RP}/animations/giocatore/comuni.animation.json",{"format_version":"1.8.0","animations":{"animation.arsenale.g.estrai":{"loop":False,"animation_length":.34,"bones":{"rightarm":giu(0),"leftarm":giu(0)}}}})
+J(f"{RP}/animations/giocatore/comuni.animation.json",{"format_version":"1.8.0","animations":{"animation.arsenale.g.vuota":{"loop":False,"animation_length":.05,"bones":{"rightitem":{"position":[0,0,0]}}},"animation.arsenale.g.calma":CALMA,
+ "animation.arsenale.g.terza_arma":terza(-93.0,0.0,-93.0,42.0),"animation.arsenale.g.terza_pesante":terza(-48.0,-8.0,-66.0,38.0),"animation.arsenale.g.terza_motosega":terza(-60.0,-6.0,-72.0,34.0),"animation.arsenale.g.estrai":{"loop":False,"animation_length":.34,"bones":{"rightarm":giu(0),"leftarm":giu(0)}}}})
 # ------- particelle
 a=np.zeros((64,64,4),np.uint8); yy,xx=np.mgrid[0:16,0:16]+.5; r=np.hypot(xx-8,yy-8)
 def cella(x,y,rgb,al): c=np.zeros((16,16,4)); c[...,:3]=rgb; c[...,3]=np.clip(al,0,255); a[y:y+16,x:x+16]=c

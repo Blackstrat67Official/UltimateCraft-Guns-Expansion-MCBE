@@ -50,7 +50,16 @@ function mostra(p, id, stato_ = "") {
   const col = stato_ === "ricarica" ? "§6" : n === 0 ? "§c" : n <= a.caricatore * 0.25 ? "§e" : "§f";
   p.onScreenDisplay.setActionBar(`ars:${a.hud}${col}${n}§7 / ${r}${!infinite && r === 0 ? `\n§c${MUNIZIONI[a.munizione]}` : ""}`);
 }
-const anima = (p, nome, controller, id) => prova(() => p.playAnimation(`animation.arsenale.g.${nome}`, { controller: `arsenale_${controller}`, blendOutTime: 0.1, ...(id ? { stopExpression: `!q.is_item_name_any('slot.weapon.mainhand', '${NS}${id}')` } : {}) }));
+// una tantum: finisce da sola. In ciclo: resta finche' lo script non la sostituisce; l'espressione segnala anche quante braccia mostrare (v.ucge_mani)
+const anima = (p, nome, controller) => prova(() => p.playAnimation(`animation.arsenale.g.${nome}`, { controller: `ucge_${controller}`, blendOutTime: 0.1 }));
+const cicla = (p, nome, controller, espr = "return 0.0;") => prova(() => p.playAnimation(`animation.arsenale.g.${nome}`, { controller: `ucge_${controller}`, blendOutTime: 0.1, stopExpression: espr }));
+function impugna(p, id) {
+  const due = !!ARMI[id] || id === "motosega";
+  cicla(p, `${id}.presa`, "presa", `v.ucge_mani = ${due ? "2.0" : "1.0"}; return 0.0;`);
+  if (due) { cicla(p, "calma", "calma"); cicla(p, id === "tempesta" ? "terza_pesante" : id === "motosega" ? "terza_motosega" : "terza_arma", "terza"); }
+  else { anima(p, "vuota", "calma"); anima(p, "vuota", "terza"); }
+}
+function lascia(p) { for (const c of ["presa", "calma", "terza", "mira", "azione"]) cicla(p, "vuota", c, "v.ucge_mani = 0.0; return q.any_animation_finished;"); }
 
 // ---------------------------------------------------------------- ricarica
 function avviaRicarica(p, id) {
@@ -67,7 +76,7 @@ function avviaRicarica(p, id) {
     : a.tipoRicarica === "tamburo" ? [[.15, "caricatore_via"], [.4, "bossolo"], [.6, "cartuccia"], [.7, "cartuccia"], [.84, "caricatore_dentro"]]
       : [[.2, "caricatore_via"], [.62, "caricatore_dentro"], [.82, "carrello"]];
   for (const [t, n] of passi) system.runTimeout(() => { if (p.isValid && s.ricarica?.id === id) suono(p, `arsenale.${n}`, 0.6); }, Math.round(T * t));
-  anima(p, `${id}.ricarica`, "azione", id); mostra(p, id, "ricarica");
+  anima(p, `${id}.ricarica`, "azione"); mostra(p, id, "ricarica");
 }
 function finisciRicarica(p) {
   const s = stato(p), { id } = s.ricarica, a = ARMI[id]; s.ricarica = undefined;
@@ -147,7 +156,7 @@ function spara(p, id) {
   let capo = false, preso = false;
   for (const o of danni.values()) if (ferisci(o.e, o.q, p)) { preso = true; capo ||= o.capo; particella(dim, "colpito", o.pt, vista); }
   if (preso) prova(() => p.playSound("random.orb", { volume: .25, pitch: capo ? 2 : 1.5 }));
-  if (!a.auto || ora - s.scossa >= 4) { s.scossa = ora; anima(p, `${id}.sparo`, "azione", id); }
+  if (!a.auto || ora - s.scossa >= 4) { s.scossa = ora; anima(p, `${id}.sparo`, "azione"); }
   suono(p, `arsenale.sparo_${a.suono}`, a.suono === "silenziata" ? 1 : 4, .96 + Math.random() * .08);
   particella(dim, "fumo", bocca, vista); particella(dim, "bossolo", som(bocca, vista, -.6), som(destra, { x: 0, y: .9, z: 0 }), { cal: a.pallini > 1 ? 1 : 0 });
   const f = (a.rinculo * (p.isSneaking ? .05 : .09)).toFixed(3); prova(() => p.runCommand(`camerashake add @s ${f} 0.12 rotational`));
@@ -200,12 +209,12 @@ function anello(p, r) { for (let i = 0; i < 20; i++) { const g = i / 20 * Math.P
 function usaMossa(p, id) {
   const m = MISCHIA[id], s = stato(p), ora = system.currentTick; if (!MOSSE[m.mossa] || ora < (s.mosse[id] ?? 0)) return;
   s.mosse[id] = ora + m.attesa * 20; prova(() => p.startItemCooldown(mossaCat(id), m.attesa * 20));
-  anima(p, `${id}.mossa`, "azione", id);
+  anima(p, `${id}.mossa`, "azione");
   MOSSE[m.mossa](p, m);
 }
 function sega(p, ora) {
   if (ora % 16 === 0) suono(p, "arsenale.motosega_taglio", .9, .95 + Math.random() * .1);
-  if (ora % 4) return; anima(p, "motosega.taglio", "azione", "motosega");
+  if (ora % 4) return; anima(p, "motosega.taglio", "azione");
   const t = p.getHeadLocation(), v = p.getViewDirection();
   for (const h of (prova(() => p.dimension.getEntitiesFromRay(t, v, { maxDistance: 3.6 })) ?? []).filter((x) => bersaglio(x.entity, p)).slice(0, 3)) { ferisci(h.entity, MISCHIA.motosega.danno * .6, p); particella(p.dimension, "colpito", som(t, v, h.distance), v); }
 }
@@ -231,7 +240,7 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
   if (m) suono(p, m.pesante ? "arsenale.impatto_pesante" : "arsenale.impatto_lama", m.pesante ? .5 : .6, 1.1);
 });
 
-function togliZoom(p, s, id) { s.zoom = false; if (id && !ARMI[id].ottica) anima(p, `${id}.mira_via`, "mira", id); prova(() => p.camera.setFov()); }
+function togliZoom(p, s, id) { s.zoom = false; if (id && !ARMI[id].ottica) anima(p, `${id}.mira_via`, "mira"); prova(() => p.camera.setFov()); }
 system.runInterval(() => {
   const ora = system.currentTick;
   for (const p of world.getAllPlayers()) prova(() => {
@@ -239,7 +248,7 @@ system.runInterval(() => {
     if (id !== s.arma) {
       if (ARMI[s.arma]) { p.setDynamicProperty(`colpi_${s.arma}`, colpi(p, s.arma)); prova(() => p.startItemCooldown(cat(s.arma), 0)); }
       s.arma = id; s.premuto = false; s.tocco = -999; s.ricarica = undefined; s.giri = 0; s.posa = -999; if (s.zoom) togliZoom(p, s);
-      if (id && (a || MISCHIA[id])) anima(p, "estrai", "azione");
+      if (a || MISCHIA[id]) { s.posa = ora; anima(p, "vuota", "mira"); impugna(p, id); anima(p, "estrai", "azione"); } else lascia(p);
       if (a) { mostra(p, id); suono(p, "arsenale.cartuccia", .4); } else p.onScreenDisplay.setActionBar(`ars:${MISCHIA[id]?.hud ?? "00"}`);
     }
     if (!id) return;
@@ -247,11 +256,11 @@ system.runInterval(() => {
     if (id === "motosega") { if (giu) sega(p, ora); }
     if (!a && !MISCHIA[id]) return;
     // posa delle braccia della skin (ripetuta per chi arriva dopo o cambia dimensione)
-    if (ora - s.posa >= 100) { s.posa = ora; anima(p, `${id}.presa`, "presa", id); }
+    if (ora - s.posa >= 100) { s.posa = ora; impugna(p, id); }
     if (!a) { if (ora % 40 === 0) p.onScreenDisplay.setActionBar(`ars:${MISCHIA[id].hud}`); return; }
     if (s.ricarica && ora >= s.ricarica.fine) finisciRicarica(p);
     const mira = p.isSneaking && !s.ricarica;
-    if (mira !== s.zoom) { if (mira) { s.zoom = true; if (!a.ottica) anima(p, `${id}.mira`, "mira", id); prova(() => p.camera.setFov({ fov: a.fov, easeOptions: { easeTime: .15 } })); } else togliZoom(p, s, id); }
+    if (mira !== s.zoom) { if (mira) { s.zoom = true; if (!a.ottica) cicla(p, `${id}.mira`, "mira"); prova(() => p.camera.setFov({ fov: a.fov, easeOptions: { easeTime: .15 } })); } else togliZoom(p, s, id); }
     if (giu && a.avvio) { if (s.giri < a.avvio) { if (s.giri === 0) suono(p, "arsenale.motosega_taglio", .35, 1.6); s.giri++; } }
     else if (s.giri > 0) s.giri = Math.max(0, s.giri - 2);
     if (giu && (a.auto || a.avvio)) spara(p, id);

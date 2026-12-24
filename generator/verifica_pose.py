@@ -1,7 +1,7 @@
 import subprocess,os; from braccia import *
 RP=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'packs','UltimateCraft_Guns_RP')
 D_=json.loads(subprocess.run(['node','verifica_pose.mjs',RP],capture_output=True,text=True,check=True).stdout)
-W_=lambda c,piv,par=None:M4(euler(-c['rotation'][0],-c['rotation'][1],c['rotation'][2]),np.array(piv)+np.array([-c['position'][0],c['position'][1],c['position'][2]]),c['scale'][0])
+W_=lambda c,piv,par=None:M4v(euler(-c['rotation'][0],-c['rotation'][1],c['rotation'][2]),np.array(piv)+np.array([-c['position'][0],c['position'][1],c['position'][2]]),c['scale'])
 def scena_file(id,C):
     Fd=W_(C['rightarm'],PIV_D); I=Fd@W_(C['rightitem'],REL); b=json.load(open(f"{RP}/animations/armi/{id}.pose.animation.json"))['animations'][f'animation.arsenale.{id}.fp']['bones']['radice']
     return VISTA@I@W_(b,(0,0,0)),VISTA@Fd,VISTA@W_(C['leftarm'],PIV_S)

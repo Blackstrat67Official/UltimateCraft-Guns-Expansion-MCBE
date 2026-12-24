@@ -1,19 +1,19 @@
 """Braccia vere del giocatore in prima persona.
 Il fotogramma dell'oggetto (ITEM_FP) resta quello del gioco: se le animazioni del giocatore non partissero, l'arma sarebbe comunque al suo posto."""
 from moto import *
-SC=.62; PIV_D=np.array([5,22,0.]); PIV_S=np.array([-5,22,0.]); REL=np.array([1,-7,1.])
+SC=np.array([.62]*3); SCS=np.array([.62,.92,.62]); PIV_D=np.array([5,22,0.]); PIV_S=np.array([-5,22,0.]); REL=np.array([1,-7,1.])
 BASE_POS=np.array([-13.5,-10,12.]); BASE_ROT=np.array([-95,45,115.])
 inv=np.linalg.inv
 def nrm(v): v=np.array(v,float); return v/np.linalg.norm(v)
 def arma_modello(id):
     m=ARMI[id](); m.cubi=[q for q in m.cubi if not q.bone.startswith('mano')]; return m
-def sR(M): s=np.cbrt(np.linalg.det(M[:3,:3])); return M[:3,:3]/s,s,M[:3,3]
-def braccio(h,d,lato,sc=SC,rollio=0):
+def sR(M): s=np.linalg.norm(M[:3,:3],axis=0); return M[:3,:3]/s,s,M[:3,3]
+def braccio(h,d,lato,sc=None,rollio=0):
     """trasformazione camera del braccio: h=mano, d=direzione spalla->mano, lato=+1 destro"""
     y=-nrm(d); x=nrm(np.cross(y,[0,0,1.]) if abs(y[2])<.98 else [1,0,0]); 
     if x[0]<0: x=-x
-    z=np.cross(x,y); R=np.stack([x,y,z],1)@euler(0,rollio,0); loc=np.array([lato*1.0,-9.4,0])*sc
-    return M4(R,np.array(h)-R@loc,sc)
+    z=np.cross(x,y); R=np.stack([x,y,z],1)@euler(0,rollio,0); sc=sc if sc is not None else SC if lato>0 else SCS; loc=np.array([lato*1.0,-9.4,0])*sc
+    return M4v(R,np.array(h)-R@loc,sc)
 def presa(m):
     """punti di presa e direzioni, spazio arma / camera"""
     I=m.info; c=I['classe']; id=I['id']

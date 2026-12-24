@@ -1,5 +1,11 @@
 # Modifiche
 
+## 1.2.0-beta
+- Braccia della skin invisibili: ora la loro comparsa non dipende più da un solo controllo ma da tre indipendenti, e il file che le mostra non ha più lo stesso percorso di quello di Minecraft.
+- Armi più ingombranti, in prima e in terza persona: minigun circa il doppio, poi mitragliatrice, fucile .50, motosega, maglio, ascia e falce. Ritoccate anche tutte le altre.
+- Minigun e motosega in terza persona sono tenute in orizzontale all'altezza dei fianchi.
+- Il braccio sinistro arriva sempre al bordo dello schermo.
+
 ## 1.1.0-beta
 - Corretta l'impugnatura: le armi restavano capovolte, con la fiammata sempre accesa e senza ricarica, perché le loro animazioni non partivano. Le pose ora sono in file separati e accese direttamente, e i fotogrammi di scala usano tre valori come nei file vanilla.
 - Tolte le mani militari finte: in prima persona si vedono le braccia della skin.

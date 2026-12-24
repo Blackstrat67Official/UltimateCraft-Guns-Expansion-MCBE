@@ -1,5 +1,9 @@
 # Modifiche
 
+## 1.2.1-beta
+- Trovata nel registro errori la causa delle braccia invisibili: il file che le mostra usava variabili (`two_handed_map`, `mainhand_map_or_photo`) che esistono solo da Minecraft 26.70. Sulle versioni precedenti l'errore annullava il controllo e le braccia restavano nascoste. Ora non vengono più usate.
+- Tutte le altre variabili del giocatore hanno un valore di riserva, e un controllo automatico segnala quelle che non lo hanno.
+
 ## 1.2.0-beta
 - Braccia della skin invisibili: ora la loro comparsa non dipende più da un solo controllo ma da tre indipendenti, e il file che le mostra non ha più lo stesso percorso di quello di Minecraft.
 - Armi più ingombranti, in prima e in terza persona: minigun circa il doppio, poi mitragliatrice, fucile .50, motosega, maglio, ascia e falce. Ritoccate anche tutte le altre.

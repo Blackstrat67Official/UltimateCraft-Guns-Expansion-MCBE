@@ -75,3 +75,8 @@ for id in ARMI:
         if f'animation.arsenale.g.{id}.{x}' not in ani: print('manca',id,x)
 from hud import hud_id
 print('icone riquadro',all(os.path.exists(f"{RP}/textures/ui/arsenale/{hud_id(i)}.png") for i in ARMI))
+
+# variabili del giocatore: tutte protette con "??" (in alcune versioni del gioco non esistono), tranne v.is_first_person che fornisce il motore
+for p in glob.glob(RP+'/animations/**/*.json',recursive=True)+glob.glob(RP+'/render_controllers/*.json')+glob.glob(RP+'/animation_controllers/*.json')+glob.glob(RP+'/attachables/**/*.json',recursive=True):
+    for m_ in re.finditer(r'(?<![\w.])(?:v|variable)\.(\w+)(?!\w)(\s*\?\?)?',open(p).read()):
+        if m_[1]!='is_first_person' and not m_[2]: print('variabile non protetta',os.path.basename(p),m_[0]); break

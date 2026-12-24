@@ -2,7 +2,7 @@ import os, shutil, uuid, zipfile, sys
 from braccia import *; import suoni; from hud import scrivi_hud, hud_id
 TAGM="q.equipped_item_any_tag('slot.weapon.mainhand', '%s')"; ATT="q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"; USO="query.main_hand_item_use_duration > 0.0"
 QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(QUI),'packs'); shutil.rmtree(OUT,ignore_errors=True)
-BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[1,2,0]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='1.2.0-beta'
+BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[1,2,1]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='1.2.1-beta'
 def J(p,o): os.makedirs(os.path.dirname(p),exist_ok=True); json.dump(o,open(p,'w'),ensure_ascii=False,indent=1 if 'models' not in p else None,separators=None if 'models' not in p else (',',':'))
 def PNG(p,a): os.makedirs(os.path.dirname(p),exist_ok=True); cv2.imwrite(p,a[...,[2,1,0,3]])
 def icona(m,rot,N=64,salta=('mano_d','mano_s','fiamma','ottica'),marg=2):
@@ -39,16 +39,16 @@ def attaccabile(id,m,pose_,parti,azione,ottica=None):
       "scripts":{"animate":anim},"render_controllers":["controller.render.arsenale.ottica" if ottica else "controller.render.arsenale.fuoco" if fuoco else "controller.render.item_default"]}}})
     J(f"{RP}/models/entity/arsenale/{id}.geo.json",esporta_geo(m,f"geometry.arsenale.{id}")); PNG(f"{RP}/textures/entity/arsenale/{id}.png",m.tex)
 # ---- animazioni del giocatore
-N2="q.is_swimming || q.is_sleeping || q.is_gliding"; MF=f"({FPV} && q.is_sneaking && v.bob_animation)"
+N2="q.is_swimming || q.is_sleeping || q.is_gliding"; MF=f"({FPV} && q.is_sneaking && (v.bob_animation ?? 0.0))"
 def presa_anim(m,P):
     """solo numeri: braccia e compensazione dell'oggetto in prima persona"""
     _,_,_,C=posa_base(m,P)
     return {"loop":True,"bones":{b:{"position":canale('pos',c['pos']),"rotation":canale('rot',c['rot']),"scale":[f"{FPV} ? {x:.4f} : 1.0" for x in c['scala']]} for b,c in C.items()}}
 # comune a tutte le armi da fuoco: via il dondolio in mira e l'oscillazione vanilla del colpo a vuoto (in prima persona)
-F_="v.first_person_item_rotation_factor"; Q_="(1.0 - v.attack_time) * (1.0 - v.attack_time)"; S1_=f"math.sin({F_} * v.attack_time * 112.0)"; R1_=f"math.sin({F_} * {Q_} * 280.0)"
-no=lambda e:f"(({FPV} && v.attack_time > 0.0) ? ({e}) : 0.0)"
-BX=f"({MF} ? -math.sin(-q.walk_distance * 180.0) * v.hand_bob * 9.75 : 0.0)"; BY=f"({MF} ? math.abs(math.cos(-q.walk_distance * 180.0)) * v.hand_bob * 15.0 : 0.0)"
-CALMA={"loop":True,"bones":{"rightarm":{"position":[BX+" - "+no(f"math.clamp(-15.5 * {S1_}, -7.0, 999.0) * {S1_}"),BY+" - "+no(f"math.sin({F_} * {Q_} * 200.0) * 7.5 - {F_} * v.attack_time * 15.0"),"-1.0 * "+no(f"math.sin({F_} * v.attack_time * 120.0) * 1.75")],
+AT_="(v.attack_time ?? 0.0)"; F_="(v.first_person_item_rotation_factor ?? 0.0)"; Q_=f"(1.0 - {AT_}) * (1.0 - {AT_})"; S1_=f"math.sin({F_} * {AT_} * 112.0)"; R1_=f"math.sin({F_} * {Q_} * 280.0)"
+no=lambda e:f"(({FPV} && {AT_} > 0.0) ? ({e}) : 0.0)"
+BX=f"({MF} ? -math.sin(-q.walk_distance * 180.0) * (v.hand_bob ?? 0.0) * 9.75 : 0.0)"; BY=f"({MF} ? math.abs(math.cos(-q.walk_distance * 180.0)) * (v.hand_bob ?? 0.0) * 15.0 : 0.0)"
+CALMA={"loop":True,"bones":{"rightarm":{"position":[BX+" - "+no(f"math.clamp(-15.5 * {S1_}, -7.0, 999.0) * {S1_}"),BY+" - "+no(f"math.sin({F_} * {Q_} * 200.0) * 7.5 - {F_} * {AT_} * 15.0"),"-1.0 * "+no(f"math.sin({F_} * {AT_} * 120.0) * 1.75")],
   "rotation":["-1.0 * "+no(f"{R1_} * {k}") for k in("-60.0","40.0","20.0")]},"leftarm":{"position":[BX,BY,0.0]},"rightitem":{"position":[0.0,f"{MF} ? -math.sin(q.life_time * 45.0) * 0.5 : 0.0",0.0]}}}
 def terza(rx,ry,lx,ly):
     r=lambda x,y,a,b:[f"({FPV} || {N2}) ? 0.0 : ({e})" for e in(f"{x} + q.target_x_rotation - q.is_sneaking * 27.0 - this",f"{y} + math.clamp(q.target_y_rotation, {a}, {b}) - this","-this")]
@@ -150,7 +150,9 @@ nomi=lambda L:"q.is_item_name_any('slot.weapon.mainhand', "+", ".join(f"'{NS}{x}
 due=[x for x in ARMI if x in ARMI_FUOCO or x=='motosega']; una=[x for x in ARMI if x not in due]; ott=[x for x in ARMI_FUOCO if modelli[x].info.get('zoom')]
 MIRA=f"(q.is_sneaking && ({nomi(ott)} || {TAGM%'arsenale:ottica'}) && !({ATT}))"
 DUE=f"(((v.ucge_mani ?? 0.0) > 1.5 || {nomi(due)} || {TAGM%'arsenale:braccia'}) && !{MIRA})"; UNA=f"(((v.ucge_mani ?? 0.0) > 0.5 && (v.ucge_mani ?? 0.0) < 1.5) || {nomi(una)} || {TAGM%'arsenale:braccio'})"
-VD="query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo || query.get_equipped_item_name(0, 1) == 'filled_map'"; VS=f"v.two_handed_map || (!query.item_is_charged && !{MIRA} && (v.offhand_map_or_photo || (variable.item_use_normalized > 0 && variable.item_use_normalized < 1.0)))"
+# Niente v.two_handed_map / v.mainhand_map_or_photo: esistono solo da Minecraft 1.26.70 e, dove mancano, l'errore annulla tutta l'espressione.
+NM="query.get_equipped_item_name(0, 1)"; NO_="query.get_equipped_item_name('off_hand')"; MP=lambda n:f"({n} == 'filled_map' || {n} == 'photo_item')"; UN="(variable.item_use_normalized ?? 0.0)"
+VD=f"{NM} == '' || {MP(NM)}"; VS=f"({MP(NM)} && {NO_} == '') || (!query.item_is_charged && !{MIRA} && ({MP(NO_)} || ({UN} > 0.0 && {UN} < 1.0)))"
 J(f"{RP}/render_controllers/ucge_braccia.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.player.first_person":{"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Texture.default"],
   "part_visibility":[{"*":False}]+[{k:f"{VD} || {DUE} || {UNA}"} for k in("rightArm","rightSleeve")]+[{k:f"({VS}) || {DUE}"} for k in("leftArm","leftSleeve")]}}})
 giu=lambda b:{"position":{"0.0":[0,f"-9.0 * {FPV}",0],"0.12":[0,f"-4.0 * {FPV}",0],"0.24":[0,f"0.6 * {FPV}",0],"0.34":[0,0,0]}}

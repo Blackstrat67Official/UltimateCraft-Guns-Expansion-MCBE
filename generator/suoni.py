@@ -174,6 +174,27 @@ def tutti(c):
         return y*np.minimum(1,t/.25)*np.minimum(1,(d-t)/.5)
     M('gran_fuoco',[brace(1),brace(2)],-22)
     t=t_(1.1); n=rum(1.1); S('paracadute',pb(n,1300)*(np.exp(-((t-.07)/.03)**2)*2.2+np.exp(-((t-.3)/.05)**2)*3)+grave(58,1.1,.5)*0+bp(n,300,2600)*np.exp(-((t-.42)/.2)**2)*.6,-16)
+    # oggetti curativi
+    def stoffa(k,d,c):   # fruscio di tessuto: soffi irregolari
+        r=np.random.default_rng(110+k); t=t_(d); y=bp(r.standard_normal(len(t)),700,5200); return y*sum(a*np.exp(-((t-p)/w)**2) for p,w,a in c)*(1+.5*pb(r.standard_normal(len(t)),45)*14)
+    M('med_benda',[stoffa(k,.62,((.10,.05,.8),(.27,.07,1.),(.46,.06,.6))) for k in(1,2,3)],-24)
+    def strappo(k):
+        r=np.random.default_rng(120+k); d=.42; t=t_(d); y=np.zeros(len(t)); p=.03
+        while p<.34: i=int(p*SR); m=int(.006*SR); y[i:i+m]+=bp(r.standard_normal(m),1200,9000)*np.exp(-np.arange(m)/SR/.0016)*r.uniform(.5,1); p+=r.uniform(.0025,.006)*(1.3-p)
+        return y+stoffa(k+5,d,((.36,.03,.5),))*.6
+    M('med_strappo',[strappo(1),strappo(2)],-22)
+    def zip_(k):
+        r=np.random.default_rng(130+k); d=.46; t=t_(d); f=np.cumsum(62+150*np.sin(np.pi*t/d))/SR; return (np.maximum(0,np.sin(2*np.pi*f))**9*bp(r.standard_normal(len(t)),1500,8000)*2+bp(r.standard_normal(len(t)),2500,9000)*.18)*np.sin(np.pi*np.clip(t/d,0,1))**.6
+    M('med_zip',[zip_(1),zip_(2)],-23)
+    M('med_scatto',[mett([(0,mecc('selettore',1,.7)),(.13,mecc('selettore',2,.72)),(.3,mecc('po_apri',1,1.1)*.4)])],-20)
+    M('med_tappo',[mett([(0,stoffa(20,.22,((.05,.02,.6),(.13,.02,.7)))*.5),(.2,tonfo(4)[:int(.14*SR)]*np.linspace(1,0,int(.14*SR)))])],-23)
+    def pillole(k):
+        r=np.random.default_rng(140+k); L=[]
+        for i in range(17): d=.05; t=t_(d); f=r.uniform(1500,3600); L.append((r.uniform(0,.26),(np.sin(2*np.pi*f*t)+.6*np.sin(2*np.pi*f*1.63*t))*np.exp(-t/.006)*r.uniform(.3,1)+pa(r.standard_normal(len(t)),2500)*np.exp(-t/.002)*.5))
+        return mett(L)
+    M('med_pillole',[pillole(1),pillole(2),pillole(3)],-23)
+    def inietta(k): r=np.random.default_rng(150+k); t=t_(.62); return lungo(mecc('pi_vuoto',1,1.1),len(t))*.9+bp(r.standard_normal(len(t)),2600,9500)*np.exp(-((t-.2)/.12)**2)*.30
+    M('med_iniezione',[inietta(1),inietta(2)],-20)
     M('pagina',[bp(np.random.default_rng(80+k).standard_normal(int(.34*SR)),1400,8500)*(np.exp(-((t_(.34)-.09)/.05)**2)+.7*np.exp(-((t_(.34)-.2)/.035)**2))*(1+.6*np.sign(np.sin(2*np.pi*(38+9*k)*t_(.34)))) for k in(1,2,3)],-26)
     return E
 def anticipi(E,c):

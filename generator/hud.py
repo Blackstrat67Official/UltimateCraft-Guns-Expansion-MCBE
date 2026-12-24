@@ -10,13 +10,13 @@ def figura(m,W=128,H=64,chiara=False):   # chiara: contorno e luce in piu' per l
 from granate import GRANATE
 hud_granata=lambda k:f"{len(IDS)+list(GRANATE).index(k)+1:03d}"
 def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
-    from rivestimenti import vestito
+    from rivestimenti import vestito, RIVESTIMENTI
     TUTTI=[hud_id(i,r) for r in(0,*SKIN) for i in IDS]+[hud_granata(k) for k in GRANATE]
     for k in GRANATE: PNG(f"{RP}/textures/ui/arsenale/{hud_granata(k)}.png",figura(modelli[k]))
     for i in IDS:
         PNG(f"{RP}/textures/ui/arsenale/{hud_id(i)}.png",figura(modelli[i]))
         for r in SKIN:
-            with vestito(modelli[i],r) as m: PNG(f"{RP}/textures/ui/arsenale/{hud_id(i,r)}.png",figura(m,chiara=True))
+            with vestito(modelli[i],r) as m: PNG(f"{RP}/textures/ui/arsenale/{hud_id(i,r)}.png",figura(m,chiara=bool(RIVESTIMENTI[r].get('scura'))))
     J(f"{RP}/ui/hud_screen.json",{"namespace":"hud",
      "hud_actionbar_text":{"$atext":"$actionbar_text","visible":"(($atext - 'ars:') = $atext)"},
      "ars_svanisci":{"anim_type":"alpha","easing":"in_expo","duration":3,"from":1.0,"to":0,"destroy_at_end":"hud_actionbar_text","end_event":"hud_actionbar_text_complete"},

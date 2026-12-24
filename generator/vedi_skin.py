@@ -9,8 +9,18 @@ def coppia(i,n=1,mod=True,dens=16):
     m.tex=rivesti(m,n)
     for x,k in zip(MM,pr): mm=cassa_ks() if i=='ks12' and k=='g_mag' else modello_mod(k); x.tex=rivesti(mm,n)
     B=scena(m,MM,nas); nome=(ARMI_FUOCO.get(i) or ARMI_MISCHIA[i])[0]; cv2.putText(A,nome,(10,20),0,.55,(245,245,245),1,cv2.LINE_AA); cv2.putText(B,RIVESTIMENTI[n]['nome'],(10,20),0,.55,(245,245,245),1,cv2.LINE_AA); return np.vstack([A,B])
+def tavola(ids,W=440,H=200):
+    """una riga per arma: di fabbrica e con ogni rivestimento, modificatori compresi"""
+    T=[]; t=np.full((34,W*(1+len(RIVESTIMENTI)),3),(43,37,33),np.uint8)
+    for j,n in enumerate(['Factory']+[r['nome'] for r in RIVESTIMENTI.values()]): (w,_h),_b=cv2.getTextSize(n,0,.7,2); cv2.putText(t,n,(j*W+(W-w)//2,24),0,.7,(245,245,245),2,cv2.LINE_AA)
+    T.append(t)
+    for i in ids:
+        m=arma_modello(i); cuoci(m,16); fu=i in ARMI_FUOCO; pr=[k for k in adatti(i) if MODS[k][3]==1] if fu else []; MM=[monta(m,k) for k in pr]; nas=(tuple(NASCOSTI(i,pr)) if fu else ())+('fiamma','ottica'); r=[scena(m,MM,nas,W=W,H=H)]
+        for n in RIVESTIMENTI:
+            m.tex=rivesti(m,n)
+            for x,k in zip(MM,pr): x.tex=rivesti(cassa_ks() if i=='ks12' and k=='g_mag' else modello_mod(k),n)
+            r.append(scena(m,MM,nas,W=W,H=H))
+        T.append(np.hstack(r))
+    return np.vstack(T)
 if __name__=='__main__':
-    if sys.argv[1]=='docs': sys.argv=['','lupo,orso,artico,sceriffo,rinoceronte,falco,cobra,cacciatore,katana,ascia,tempesta,motosega','../docs/coatings.png']
-    ids=list(ARMI) if sys.argv[1]=='tutte' else sys.argv[1].split(','); T=[coppia(i) for i in ids]
-    while len(T)%3: T.append(np.full_like(T[0],60))
-    cv2.imwrite(sys.argv[2],np.vstack([np.hstack(T[r:r+3]) for r in range(0,len(T),3)]))
+    ids=['lupo','orso','sceriffo','artico','rinoceronte','rg1','xb4','katana','ascia','motosega'] if sys.argv[1]=='docs' else list(ARMI) if sys.argv[1]=='tutte' else sys.argv[1].split(','); im=tavola(ids); cv2.imwrite('../docs/coatings.png' if sys.argv[1]=='docs' else sys.argv[2],cv2.resize(im,None,fx=.8,fy=.8,interpolation=cv2.INTER_AREA) if sys.argv[1]=='docs' else im)

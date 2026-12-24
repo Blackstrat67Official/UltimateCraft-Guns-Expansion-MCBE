@@ -239,10 +239,10 @@ MAT={
 }
 CHIARO=[1.0]; SETA=[(206,198,178)]   # incisioni e rombi dell'impugnatura: cambiano con i rivestimenti
 LUCE=np.array([.35,.86,-.36]); LUCE/=np.linalg.norm(LUCE)
-ASSE=['z']
+ASSE=['z']; MOTIVO=[None]   # rivestimenti con disegno: (materiali, funzione posizione -> colore)
 def dipingi(q,f,w,h,ao,P,N,nas):
     Pm=P; P=P[:,[0,2,1]] if ASSE[0]=='y' else P[:,{0:[1,2,0],1:[0,2,1],2:[0,1,2]}[int(np.argmax(q.s))]]*(np.array([.45,.45,.8]) if q.mat.startswith('legno') else 1) if ASSE[0]=='lungo' else P
-    base,gr,bd,luc,tipo=MAT[q.mat]; c=np.array(base,float); n=w*h
+    base,gr,bd,luc,tipo=MAT[q.mat]; mot=MOTIVO[0] if MOTIVO[0] and q.mat in MOTIVO[0][0] else None; c=np.array((100,100,100) if mot else base,float); n=w*h
     a=np.full(n,255.); col=np.tile(c,(n,1))
     U,V=np.meshgrid((np.arange(w)+.5)/w,(np.arange(h)+.5)/h); u=U.ravel();v=V.ravel()
     nn,uu,vv=[np.array(k,float) for k in FACCE[f]]
@@ -313,6 +313,7 @@ def dipingi(q,f,w,h,ao,P,N,nas):
         lum+=e*bd*.30*np.clip(.3+1.5*(us-.35),.1,1)*np.clip(ao*1.4-.2,0,1)
     if tipo in('metallo','polimero','legno'): lum-=np.clip(.62-ao,0,1)*.35*(.6+.8*md)      # sporco negli angoli
     if q.dec: lum,col=q.dec(f,w,h,lum,col)
+    if mot: col=col/100*mot[1](Pm)
     out=col*lum[:,None]
     if luc>.3: out+=np.clip(nl,0,1)[:,None]**8*luc*26
     return np.clip(out,0,255),a

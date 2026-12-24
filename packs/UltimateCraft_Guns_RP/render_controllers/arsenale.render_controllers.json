@@ -16,6 +16,42 @@
    ],
    "textures": [
     "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "fiamma": "query.main_hand_item_use_duration > 0.0"
+    }
+   ]
+  },
+  "controller.render.arsenale.ottica": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "fiamma": "Material.luce"
+    },
+    {
+     "punto": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "fiamma": "query.main_hand_item_use_duration > 0.0"
+    },
+    {
+     "ottica": "q.is_sneaking && !(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)"
+    }
    ]
   }
  }

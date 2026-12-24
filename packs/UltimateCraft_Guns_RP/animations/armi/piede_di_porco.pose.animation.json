@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.piede_di_porco.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      61.5436,
+      33.4129,
+      -120.6762
+     ],
+     "position": [
+      -4.4202,
+      2.1909,
+      -7.2208
+     ],
+     "scale": [
+      0.62,
+      0.62,
+      0.62
+     ]
+    }
+   }
+  },
+  "animation.arsenale.piede_di_porco.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -2.6,
+      -1.2
+     ],
+     "scale": [
+      0.7,
+      0.7,
+      0.7
+     ]
+    }
+   }
+  }
+ }
+}

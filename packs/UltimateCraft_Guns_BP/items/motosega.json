@@ -22,7 +22,7 @@
    "minecraft:can_destroy_in_creative": true,
    "minecraft:tags": {
     "tags": [
-     "arsenale:arma"
+     "arsenale:braccia"
     ]
    },
    "minecraft:interact_button": "action.arsenale.taglia",

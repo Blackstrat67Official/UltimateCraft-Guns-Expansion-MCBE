@@ -1,0 +1,59 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.g.estrai": {
+   "loop": false,
+   "animation_length": 0.34,
+   "bones": {
+    "rightarm": {
+     "position": {
+      "0.0": [
+       0,
+       "-9.0 * v.is_first_person",
+       0
+      ],
+      "0.12": [
+       0,
+       "-4.0 * v.is_first_person",
+       0
+      ],
+      "0.24": [
+       0,
+       "0.6 * v.is_first_person",
+       0
+      ],
+      "0.34": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "leftarm": {
+     "position": {
+      "0.0": [
+       0,
+       "-9.0 * v.is_first_person",
+       0
+      ],
+      "0.12": [
+       0,
+       "-4.0 * v.is_first_person",
+       0
+      ],
+      "0.24": [
+       0,
+       "0.6 * v.is_first_person",
+       0
+      ],
+      "0.34": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "format_version": "1.8.0",
+ "render_controllers": {
+  "controller.render.player.first_person": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "rightArm": "query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo || query.get_equipped_item_name(0, 1) == 'filled_map' || (q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:braccia') && !(q.is_sneaking && q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:ottica') && !(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06))) || q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:braccio')"
+    },
+    {
+     "rightSleeve": "query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo || query.get_equipped_item_name(0, 1) == 'filled_map' || (q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:braccia') && !(q.is_sneaking && q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:ottica') && !(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06))) || q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:braccio')"
+    },
+    {
+     "leftArm": "(v.two_handed_map || (!query.item_is_charged && (v.offhand_map_or_photo || (variable.item_use_normalized > 0 && variable.item_use_normalized < 1.0 && !q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:ottica'))))) || (q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:braccia') && !(q.is_sneaking && q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:ottica') && !(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)))"
+    },
+    {
+     "leftSleeve": "(v.two_handed_map || (!query.item_is_charged && (v.offhand_map_or_photo || (variable.item_use_normalized > 0 && variable.item_use_normalized < 1.0 && !q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:ottica'))))) || (q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:braccia') && !(q.is_sneaking && q.equipped_item_any_tag('slot.weapon.mainhand', 'arsenale:ottica') && !(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)))"
+    }
+   ]
+  }
+ }
+}

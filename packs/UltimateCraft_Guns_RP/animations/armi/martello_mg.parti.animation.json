@@ -1,0 +1,125 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.martello_mg.riposo": {
+   "loop": true,
+   "bones": {
+    "fiamma": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "animation.arsenale.martello_mg.sparo": {
+   "loop": true,
+   "animation_length": 0.1,
+   "bones": {
+    "fiamma": {
+     "scale": {
+      "0.0": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "0.05": [
+       0.75,
+       0.75,
+       0.75
+      ],
+      "0.055": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.05": [
+       0.0,
+       0.0,
+       40.0
+      ]
+     }
+    },
+    "grilletto": {
+     "rotation": {
+      "0.0": [
+       14.0,
+       0.0,
+       0.0
+      ],
+      "0.08": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "animation.arsenale.martello_mg.ricarica": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 4.2,
+   "bones": {
+    "caricatore": {
+     "position": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.756": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "1.344": [
+       1.2,
+       -9.0,
+       -1.0
+      ],
+      "1.386": [
+       0.0,
+       -60.0,
+       0.0
+      ],
+      "1.764": [
+       0.0,
+       -60.0,
+       0.0
+      ],
+      "1.806": [
+       1.2,
+       -9.0,
+       -1.0
+      ],
+      "2.52": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "2.772": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "fiamma": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

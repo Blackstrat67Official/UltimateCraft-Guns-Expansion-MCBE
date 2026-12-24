@@ -1,0 +1,125 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.g.motosega.presa": {
+   "loop": true,
+   "bones": {
+    "rightarm": {
+     "position": [
+      "-1.23 * v.is_first_person + ((v.is_first_person && q.is_sneaking && v.bob_animation) ? -math.sin(-q.walk_distance * 180.0) * v.hand_bob * 9.75 : 0.0) - ((v.is_first_person && v.attack_time > 0.0) ? (math.clamp(-15.5 * math.sin(v.first_person_item_rotation_factor * v.attack_time * 112.0), -7.0, 999.0) * math.sin(v.first_person_item_rotation_factor * v.attack_time * 112.0)) : 0.0)",
+      "9.03 * v.is_first_person + ((v.is_first_person && q.is_sneaking && v.bob_animation) ? math.abs(math.cos(-q.walk_distance * 180.0)) * v.hand_bob * 15.0 : 0.0) - ((v.is_first_person && v.attack_time > 0.0) ? (math.sin(v.first_person_item_rotation_factor * (1.0 - v.attack_time) * (1.0 - v.attack_time) * 200.0) * 7.5 - v.first_person_item_rotation_factor * v.attack_time * 15.0) : 0.0)",
+      "-8.3 * v.is_first_person - ((v.is_first_person && v.attack_time > 0.0) ? (math.sin(v.first_person_item_rotation_factor * v.attack_time * 120.0) * 1.75) : 0.0)"
+     ],
+     "rotation": [
+      "(v.is_first_person ? -32.95 : ((q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : (-60.0 + q.target_x_rotation - q.is_sneaking * 27.0 - this))) - ((v.is_first_person && v.attack_time > 0.0) ? (math.sin(v.first_person_item_rotation_factor * (1.0 - v.attack_time) * (1.0 - v.attack_time) * 280.0) * -60.0) : 0.0)",
+      "(v.is_first_person ? 45 : ((q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : (-6.0 + math.clamp(q.target_y_rotation, -60.0, 45.0) - this))) - ((v.is_first_person && v.attack_time > 0.0) ? (math.sin(v.first_person_item_rotation_factor * (1.0 - v.attack_time) * (1.0 - v.attack_time) * 280.0) * 40.0) : 0.0)",
+      "(v.is_first_person ? 21.74 : ((q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : (-this))) - ((v.is_first_person && v.attack_time > 0.0) ? (math.sin(v.first_person_item_rotation_factor * (1.0 - v.attack_time) * (1.0 - v.attack_time) * 280.0) * 20.0) : 0.0)"
+     ],
+     "scale": [
+      "v.is_first_person ? 0.6200 : 1.0",
+      "v.is_first_person ? 0.6200 : 1.0",
+      "v.is_first_person ? 0.6200 : 1.0"
+     ]
+    },
+    "rightitem": {
+     "position": [
+      "0.72 * v.is_first_person",
+      "-6.39 * v.is_first_person + ((v.is_first_person && q.is_sneaking && v.bob_animation) ? -math.sin(q.life_time * 45.0) * 0.5 : 0.0)",
+      "17.88 * v.is_first_person"
+     ],
+     "rotation": [
+      "11.95 * v.is_first_person",
+      "-34.24 * v.is_first_person",
+      "37.38 * v.is_first_person"
+     ],
+     "scale": [
+      "v.is_first_person ? 1.6129 : 1.0",
+      "v.is_first_person ? 1.6129 : 1.0",
+      "v.is_first_person ? 1.6129 : 1.0"
+     ]
+    },
+    "leftarm": {
+     "position": [
+      "-3.62 * v.is_first_person + ((v.is_first_person && q.is_sneaking && v.bob_animation) ? -math.sin(-q.walk_distance * 180.0) * v.hand_bob * 9.75 : 0.0)",
+      "-1.12 * v.is_first_person + 10.0 * (1.0 - (context.player_offhand_arm_height ?? 1.0)) * v.is_first_person + ((v.is_first_person && q.is_sneaking && v.bob_animation) ? math.abs(math.cos(-q.walk_distance * 180.0)) * v.hand_bob * 15.0 : 0.0)",
+      "8.2 * v.is_first_person"
+     ],
+     "rotation": [
+      "v.is_first_person ? 36.66 : ((q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : (-72.0 + q.target_x_rotation - q.is_sneaking * 27.0 - this))",
+      "v.is_first_person ? 0 : ((q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : (34.0 + math.clamp(q.target_y_rotation, -45.0, 5.0) - this))",
+      "v.is_first_person ? -150.26 : ((q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : (-this))"
+     ],
+     "scale": [
+      "v.is_first_person ? 0.6200 : 1.0",
+      "v.is_first_person ? 0.6200 : 1.0",
+      "v.is_first_person ? 0.6200 : 1.0"
+     ]
+    }
+   }
+  },
+  "animation.arsenale.g.motosega.taglio": {
+   "loop": false,
+   "animation_length": 0.2,
+   "bones": {
+    "rightarm": {
+     "position": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.050": [
+       "0.04 * v.is_first_person",
+       "0.04 * v.is_first_person",
+       "0.01 * v.is_first_person"
+      ],
+      "0.100": [
+       "-0.02 * v.is_first_person",
+       "-0.04 * v.is_first_person",
+       "-0.04 * v.is_first_person"
+      ],
+      "0.150": [
+       "0.03 * v.is_first_person",
+       "-0.03 * v.is_first_person",
+       "0.02 * v.is_first_person"
+      ],
+      "0.200": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "leftarm": {
+     "position": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.050": [
+       "0.04 * v.is_first_person",
+       "0.04 * v.is_first_person",
+       "0.01 * v.is_first_person"
+      ],
+      "0.100": [
+       "-0.02 * v.is_first_person",
+       "-0.04 * v.is_first_person",
+       "-0.04 * v.is_first_person"
+      ],
+      "0.150": [
+       "0.03 * v.is_first_person",
+       "-0.03 * v.is_first_person",
+       "0.02 * v.is_first_person"
+      ],
+      "0.200": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

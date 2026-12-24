@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.tempesta.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      47.3259,
+      49.4863,
+      -89.5008
+     ],
+     "position": [
+      -8.7872,
+      1.2789,
+      -7.9605
+     ],
+     "scale": [
+      0.58,
+      0.58,
+      0.58
+     ]
+    }
+   }
+  },
+  "animation.arsenale.tempesta.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.4,
+      -1.5
+     ],
+     "scale": [
+      0.6,
+      0.6,
+      0.6
+     ]
+    }
+   }
+  }
+ }
+}

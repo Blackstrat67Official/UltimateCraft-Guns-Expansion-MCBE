@@ -21,7 +21,7 @@
    "minecraft:can_destroy_in_creative": false,
    "minecraft:tags": {
     "tags": [
-     "arsenale:pesante"
+     "arsenale:braccia"
     ]
    },
    "minecraft:interact_button": "action.arsenale.spara",

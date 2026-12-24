@@ -1,0 +1,129 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.cacciatore.riposo": {
+   "loop": true,
+   "bones": {
+    "fiamma": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "animation.arsenale.cacciatore.sparo": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.65,
+   "bones": {
+    "fiamma": {
+     "scale": {
+      "0.0": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "0.05": [
+       0.75,
+       0.75,
+       0.75
+      ],
+      "0.055": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.05": [
+       0.0,
+       0.0,
+       40.0
+      ]
+     }
+    },
+    "grilletto": {
+     "rotation": {
+      "0.0": [
+       14.0,
+       0.0,
+       0.0
+      ],
+      "0.532": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "leva": {
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.16": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.32": [
+       62.0,
+       0.0,
+       0.0
+      ],
+      "0.4": [
+       62.0,
+       0.0,
+       0.0
+      ],
+      "0.55": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "cane": {
+     "rotation": {
+      "0.0": [
+       -30.0,
+       0.0,
+       0.0
+      ],
+      "0.3": [
+       -30.0,
+       0.0,
+       0.0
+      ],
+      "0.36": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "animation.arsenale.cacciatore.ricarica": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 2.8,
+   "bones": {
+    "fiamma": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

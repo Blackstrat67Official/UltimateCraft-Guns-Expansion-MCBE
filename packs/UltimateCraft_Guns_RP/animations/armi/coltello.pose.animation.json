@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.coltello.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      72.0518,
+      43.2403,
+      -120.157
+     ],
+     "position": [
+      -6.0108,
+      2.8269,
+      -8.402
+     ],
+     "scale": [
+      0.75,
+      0.75,
+      0.75
+     ]
+    }
+   }
+  },
+  "animation.arsenale.coltello.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -2.6,
+      -1.2
+     ],
+     "scale": [
+      0.7,
+      0.7,
+      0.7
+     ]
+    }
+   }
+  }
+ }
+}

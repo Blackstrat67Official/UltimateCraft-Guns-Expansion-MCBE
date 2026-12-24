@@ -1,0 +1,85 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.aquila.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      70.478,
+      56.8041,
+      -63.6142
+     ],
+     "position": [
+      -6.7384,
+      4.2827,
+      -9.051
+     ],
+     "scale": [
+      0.62,
+      0.62,
+      0.62
+     ]
+    }
+   }
+  },
+  "animation.arsenale.aquila.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.6,
+      -2.2
+     ],
+     "scale": [
+      0.66,
+      0.66,
+      0.66
+     ]
+    },
+    "ottica": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "animation.arsenale.aquila.ottica": {
+   "loop": true,
+   "bones": {
+    "rinculo": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "ottica": {
+     "rotation": [
+      1.6444,
+      7.0915,
+      -2.7758
+     ],
+     "position": [
+      6.192,
+      7.6426,
+      1.7366
+     ],
+     "scale": [
+      1.6129,
+      1.6129,
+      1.6129
+     ]
+    }
+   }
+  }
+ }
+}

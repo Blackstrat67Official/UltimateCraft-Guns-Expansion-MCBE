@@ -1,76 +1,6 @@
 {
  "format_version": "1.10.0",
  "animation_controllers": {
-  "controller.animation.arsenale.posa": {
-   "initial_state": "prima",
-   "states": {
-    "prima": {
-     "animations": [
-      "fp"
-     ],
-     "transitions": [
-      {
-       "terza": "!c.is_first_person"
-      },
-      {
-       "mira": "v.mira && !v.attesa"
-      }
-     ],
-     "blend_transition": 0.12,
-     "blend_via_shortest_path": true
-    },
-    "mira": {
-     "animations": [
-      "mira"
-     ],
-     "transitions": [
-      {
-       "terza": "!c.is_first_person"
-      },
-      {
-       "prima": "!v.mira || v.attesa"
-      }
-     ],
-     "blend_transition": 0.12,
-     "blend_via_shortest_path": true
-    },
-    "terza": {
-     "animations": [
-      "tp"
-     ],
-     "transitions": [
-      {
-       "prima": "c.is_first_person"
-      }
-     ]
-    }
-   }
-  },
-  "controller.animation.arsenale.posa_mischia": {
-   "initial_state": "prima",
-   "states": {
-    "prima": {
-     "animations": [
-      "fp"
-     ],
-     "transitions": [
-      {
-       "terza": "!c.is_first_person"
-      }
-     ]
-    },
-    "terza": {
-     "animations": [
-      "tp"
-     ],
-     "transitions": [
-      {
-       "prima": "c.is_first_person"
-      }
-     ]
-    }
-   }
-  },
   "controller.animation.arsenale.singola": {
    "initial_state": "riposo",
    "states": {
@@ -80,10 +10,10 @@
      ],
      "transitions": [
       {
-       "ricarica": "v.attesa"
+       "ricarica": "q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"
       },
       {
-       "sparo": "v.uso"
+       "sparo": "query.main_hand_item_use_duration > 0.0"
       }
      ]
     },
@@ -93,13 +23,12 @@
      ],
      "transitions": [
       {
-       "ricarica": "v.attesa"
+       "ricarica": "q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"
       },
       {
-       "riposo": "q.all_animations_finished && !v.uso"
+       "riposo": "q.all_animations_finished && !(query.main_hand_item_use_duration > 0.0)"
       }
-     ],
-     "blend_transition": 0.05
+     ]
     },
     "ricarica": {
      "animations": [
@@ -107,10 +36,9 @@
      ],
      "transitions": [
       {
-       "riposo": "!v.attesa"
+       "riposo": "!(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)"
       }
-     ],
-     "blend_transition": 0.1
+     ]
     }
    }
   },
@@ -123,10 +51,10 @@
      ],
      "transitions": [
       {
-       "ricarica": "v.attesa"
+       "ricarica": "q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"
       },
       {
-       "sparo": "v.uso"
+       "sparo": "query.main_hand_item_use_duration > 0.0"
       }
      ]
     },
@@ -136,13 +64,12 @@
      ],
      "transitions": [
       {
-       "ricarica": "v.attesa"
+       "ricarica": "q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"
       },
       {
-       "riposo": "!v.uso"
+       "riposo": "!(query.main_hand_item_use_duration > 0.0)"
       }
-     ],
-     "blend_transition": 0.05
+     ]
     },
     "ricarica": {
      "animations": [
@@ -150,10 +77,9 @@
      ],
      "transitions": [
       {
-       "riposo": "!v.attesa"
+       "riposo": "!(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)"
       }
-     ],
-     "blend_transition": 0.1
+     ]
     }
    }
   },
@@ -166,17 +92,17 @@
      ],
      "transitions": [
       {
-       "taglio": "v.uso"
+       "taglio": "query.main_hand_item_use_duration > 0.0"
       }
      ]
     },
     "taglio": {
      "animations": [
-      "mossa"
+      "taglio"
      ],
      "transitions": [
       {
-       "riposo": "!v.uso"
+       "riposo": "!(query.main_hand_item_use_duration > 0.0)"
       }
      ]
     }
@@ -186,20 +112,8 @@
    "initial_state": "riposo",
    "states": {
     "riposo": {
-     "transitions": [
-      {
-       "mossa": "v.attesa"
-      }
-     ]
-    },
-    "mossa": {
      "animations": [
-      "mossa"
-     ],
-     "transitions": [
-      {
-       "riposo": "!v.attesa"
-      }
+      "riposo"
      ]
     }
    }

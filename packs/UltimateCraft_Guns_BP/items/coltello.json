@@ -45,7 +45,8 @@
    },
    "minecraft:tags": {
     "tags": [
-     "minecraft:is_sword"
+     "minecraft:is_sword",
+     "arsenale:braccio"
     ]
    }
   }

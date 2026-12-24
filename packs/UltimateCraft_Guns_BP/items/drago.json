@@ -21,7 +21,8 @@
    "minecraft:can_destroy_in_creative": false,
    "minecraft:tags": {
     "tags": [
-     "arsenale:arma"
+     "arsenale:braccia",
+     "arsenale:ottica"
     ]
    },
    "minecraft:interact_button": "action.arsenale.spara",

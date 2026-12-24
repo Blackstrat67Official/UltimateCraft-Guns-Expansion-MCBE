@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.titano.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      70.405,
+      58.0474,
+      -62.38
+     ],
+     "position": [
+      -6.4291,
+      3.4786,
+      -9.2911
+     ],
+     "scale": [
+      0.78,
+      0.78,
+      0.78
+     ]
+    }
+   }
+  },
+  "animation.arsenale.titano.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.6,
+      -2.2
+     ],
+     "scale": [
+      0.66,
+      0.66,
+      0.66
+     ]
+    }
+   }
+  }
+ }
+}

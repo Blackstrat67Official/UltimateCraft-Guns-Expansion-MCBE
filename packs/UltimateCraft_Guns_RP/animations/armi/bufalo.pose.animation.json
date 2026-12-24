@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.bufalo.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      70.478,
+      56.8041,
+      -63.6142
+     ],
+     "position": [
+      -6.7384,
+      4.2827,
+      -9.051
+     ],
+     "scale": [
+      0.62,
+      0.62,
+      0.62
+     ]
+    }
+   }
+  },
+  "animation.arsenale.bufalo.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.6,
+      -2.2
+     ],
+     "scale": [
+      0.66,
+      0.66,
+      0.66
+     ]
+    }
+   }
+  }
+ }
+}

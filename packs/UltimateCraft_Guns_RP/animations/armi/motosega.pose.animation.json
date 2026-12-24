@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.motosega.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      41.6835,
+      46.8228,
+      -90.1556
+     ],
+     "position": [
+      -8.4089,
+      2.8055,
+      -8.0881
+     ],
+     "scale": [
+      0.6,
+      0.6,
+      0.6
+     ]
+    }
+   }
+  },
+  "animation.arsenale.motosega.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.4,
+      -1.8
+     ],
+     "scale": [
+      0.64,
+      0.64,
+      0.64
+     ]
+    }
+   }
+  }
+ }
+}

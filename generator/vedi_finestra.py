@@ -15,9 +15,10 @@ def nove(im,w,h,p):
     """stira l'immagine come fa il gioco: angoli fissi se la texture ha un file nineslice"""
     W,H=round(w*K),round(h*K); j=next((f'{r}/{p}.json' for r in(RP,sys.argv[2]) if os.path.exists(f'{r}/{p}.json')),None)
     if not j: return im.resize((W,H),Image.NEAREST)
-    d=json.load(open(j)); n=d['nineslice_size']; bw,bh=d['base_size']; sx,sy=im.width/bw,im.height/bh; o=Image.new('RGBA',(W,H)); c=n*K
-    X=[(0,n,0,c),(n,bw-n,c,W-c),(bw-n,bw,W-c,W)]; Y=[(0,n,0,c),(n,bh-n,c,H-c),(bh-n,bh,H-c,H)]
-    if min(bw,bh)<=2*n: return im.resize((W,H),Image.NEAREST)   # ritaglio degenere: il gioco stira
+    d=json.load(open(j)); n=d['nineslice_size']; bw,bh=d['base_size']; L4=n if isinstance(n,list) else [n]*4; n=max(L4[0],L4[1],L4[2],L4[3]); sx,sy=im.width/bw,im.height/bh; o=Image.new('RGBA',(W,H)); c=n*K
+    l_,t_,r_,b_=L4; X=[(0,l_,0,l_*K),(l_,max(l_,bw-r_),l_*K,W-r_*K),(bw-r_,bw,W-r_*K,W)]; Y=[(0,t_,0,t_*K),(t_,max(t_,bh-b_),t_*K,H-b_*K),(bh-b_,bh,H-b_*K,H)]
+    if d.get('tiled') or isinstance(d['nineslice_size'],list): X[1]=(min(l_,bw-1),max(l_,bw-r_)+(bw-r_<=l_),*X[1][2:]); Y[1]=(min(t_,bh-1),max(t_,bh-b_)+(bh-b_<=t_),*Y[1][2:])
+    elif min(bw,bh)<=2*n: return im.resize((W,H),Image.NEAREST)   # ritaglio degenere: il gioco stira
     for a0,a1,p0,p1 in X:
         for b0,b1,q0,q1 in Y:
             if a1>a0 and b1>b0 and p1>p0 and q1>q0: o.paste(im.crop((round(a0*sx),round(b0*sy),max(round(a0*sx)+1,round(a1*sx)),max(round(b0*sy)+1,round(b1*sy)))).resize((p1-p0,q1-q0),Image.NEAREST),(p0,q0))
@@ -61,7 +62,7 @@ class Finestra:
                     cur+=par; n+=larg(p_); c=re.findall('§.',cur); ult=c[-1] if c else ''
                     if larg(p_)>lim+1: avvisi.append(('parola troppo lunga',i,p_))
                 righe.append(cur)
-            W=max([larg(re.sub('§.','',r))*sc for r in righe]+[0]) if o['size'][0]=='default' or o.get('text_alignment')!='center' else o['size'][0]; H=9*len(righe)*sc
+            W=max([larg(re.sub('§.','',r))*sc for r in righe]+[0]) if o['size'][0]=='default' or o.get('text_alignment','left')=='left' else o['size'][0]; H=9*len(righe)*sc
             if o['size'][1]!='default' and H>o['size'][1]: avvisi.append(('testo alto',i,tx))
             if larg(re.sub('§.','',max(righe,key=len)))*sc>300: avvisi.append(('riga lunga',righe))
             if h and H>h+2 and o['anchor_from']=='top_left' and oy<3: avvisi.append(('testo piu alto del riquadro',i,round(H),h,tx))
@@ -84,7 +85,7 @@ class Finestra:
             else:
                 _,_,_,x,y,sc,col,ombra,righe,Wt,al=e
                 for n,r in enumerate(righe):
-                    cx=x+((Wt-larg(re.sub('§.','',r))*sc)/2 if al=='center' else 0); c0=tuple(int(255*q) for q in col); c=c0; k=0; y0=y+n*9*sc
+                    cx=x+((Wt-larg(re.sub('§.','',r))*sc)/(2 if al=='center' else 1) if al!='left' else 0); c0=tuple(int(255*q) for q in col); c=c0; k=0; y0=y+n*9*sc
                     while k<len(r):
                         if r[k]=='§': c=COL.get(r[k+1],c0); k+=2; continue
                         ch=r[k]; q=Image.new('RGBA',(12*K,12*K)); d=ImageDraw.Draw(q); a=(STR.get(ch,6)-1)*K; bw=max(1,d.textlength(ch,F))

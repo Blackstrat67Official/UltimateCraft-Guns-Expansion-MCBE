@@ -17,6 +17,7 @@ val(S+'/server/crafting_catalog/1.21.60/Crafting Catalog Document.json',J(BP+'/i
 for p in glob.glob(RP+'/particles/*.json'): val(S+'/client/particles/1.21.10/particle_effect component.json',J(p)['particle_effect']['components'],os.path.basename(p))
 # riferimenti
 ids={J(p)['minecraft:item']['description']['identifier'] for p in glob.glob(BP+'/items/*.json')}
+varianti={J(p)['minecraft:item']['description']['identifier'] for p in glob.glob(BP+'/items/varianti/*.json')}
 cat=[i for c in J(BP+'/item_catalog/crafting_item_catalog.json')['minecraft:crafting_items_catalog']['categories'] for g in c['groups'] for i in g['items']]
 blocchi={J(p)['minecraft:block']['description']['identifier'] for p in glob.glob(BP+'/blocks/*.json')}
 if set(cat)!=ids|blocchi or len(cat)!=len(set(cat)): err.append(('catalogo',set(cat)^ids^blocchi))
@@ -38,7 +39,7 @@ ani={k:v for p in glob.glob(RP+'/animations/**/*.json',recursive=True) for k,v i
 con=J(RP+'/animation_controllers/arsenale.animation_controllers.json')['animation_controllers']; rc=J(RP+'/render_controllers/arsenale.render_controllers.json')['render_controllers']
 for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
     d=J(p)['minecraft:attachable']['description']; g=geo[d['geometry']['default']]; b={x['name'] for x in g['bones']}
-    if d['identifier'] not in ids: err.append((p,'id'))
+    if d['identifier'] not in ids|varianti: err.append((p,'id'))
     if not os.path.exists(f"{RP}/{d['textures']['default']}.png"): err.append((p,'tex'))
     for k,a in d.get('animations',{}).items():
         if a.startswith('controller'):
@@ -46,7 +47,7 @@ for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
                 for x in s.get('animations',[]):
                     if x not in d['animations']: err.append((p,a,x))
         else:
-            if not set(ani[a]['bones'])<=b: err.append((p,a,set(ani[a]['bones'])-b))
+            if not set(ani[a]['bones'])<=b|{'ottica'}: err.append((p,a,set(ani[a]['bones'])-b))
 sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; js=open(BP+'/scripts/main.js').read()+open(BP+'/scripts/gear.js').read()
 from dati import *
 usa={'arsenale.sparo_'+d[12] for d in ARMI_FUOCO.values()}|set(re.findall(r'"(arsenale\.[a-z_]+)"',js))-{'arsenale.'}|{'arsenale.'+x for x in('cartuccia','carrello','caricatore_via','caricatore_dentro','bossolo','pompa_azione','otturatore')}
@@ -121,3 +122,22 @@ for p in glob.glob(BP+'/blocks/*.json'):
         for a in range(8): v=o+s_*[(a>>j)&1 for j in range(3)]; v=(v-pv)*[-1,1,1]; P.append(R@v*[-1,1,1]+pv)
     P=np.array(P); d=np.ptp(P,axis=0); print(k,'cubi',len(g['bones'][0]['cubes']),'ingombro',d.round(2),'minimi',P.min(0).round(2),'texture',im.shape[:2]); assert (d<=30).all() and im.shape[0]==g['description']['texture_width']
     if f'tile.arsenale:{k}.name=' not in lang: print('nome blocco mancante',k)
+
+# modificatori: ogni variante ha oggetto, attachable, modelli, texture e controller di resa
+rcs={k for p in glob.glob(RP+'/render_controllers/*.json') for k in J(p)['render_controllers']}; gia=set(); nv=0
+for p in glob.glob(RP+'/attachables/varianti/*.json'):
+    d=J(p)['minecraft:attachable']['description']; gia.add(d['identifier']); nv+=1
+    for g in d['geometry'].values():
+        if g not in geo: print('modello mancante',p,g)
+    for t in d['textures'].values():
+        if 'arsenale' in t and not os.path.exists(f'{RP}/{t}.png'): print('texture mancante',p,t)
+    for r in d['render_controllers']:
+        if r not in rcs: print('controller mancante',p,r)
+    for a in d['animations'].values():
+        if not a.startswith('controller') and a not in ani: print('animazione mancante',p,a)
+print('varianti',nv,'oggetti',len(varianti),'uguali',gia==varianti)
+import modificatori as MO
+for id in ARMI_FUOCO:
+    if any(MO.MODS[k][2]==0 and not MO.MODS[k][5].get('scope') for k in MO.adatti(id)):
+        for x in('mira_o','mira_via_o'):
+            if f'animation.arsenale.g.{id}.{x}' not in ani: print('manca',id,x)

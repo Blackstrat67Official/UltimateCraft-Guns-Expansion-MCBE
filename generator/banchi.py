@@ -62,8 +62,31 @@ def banco_assemblaggio(m):
     m.bb((-5.8,14.6,6.75),(-.6,17.9,6.9),'blu'); [m.bb((-5.2,15.4+i*.7,6.7),(-1.4-i*.7,15.5+i*.7,6.76),'bianco',facce=['north'],bordo=False) for i in range(3)]; m.bb((-4.4,17.0,6.7),(-1.2,17.4,6.76),'bianco',facce=['north'],bordo=False)
     m.bb((.4,14.6,6.75),(3.2,18.0,6.9),'carta'); [m.bb((.8,15.2+i*.6,6.7),(2.8-(i%2)*.6,15.32+i*.6,6.76),'nero',facce=['north'],bordo=False) for i in range(4)]
     lampada(m,5.4,14,4.8,-1)
+def banco_modifiche(m):
+    # telaio in acciaio, cassettiera rossa a destra, ripiano con valigette
+    m.bb((-7.7,0,-7.0),(7.7,.8,7.6),'acciaio_nero')
+    for x in(-7.6,6.1):
+        for z in(-6.9,6.0): m.bb((x,.8,z),(x+1.5,12.3,z+1.5),'acciaio_medio')
+    m.bb((-7.0,.8,-6.4),(-1.2,12.3,7.2),'blu_m'); [cassetto(m,-6.7,-1.5,a,b,-6.4,'blu_m') for a,b in((1.2,3.7),(4.0,6.5),(6.8,9.3),(9.6,11.9))]
+    m.bb((-1.2,5.0,-6.2),(6.4,5.6,7.0),'acciaio'); m.bb((-1.0,.8,6.6),(6.4,12.3,7.1),'acciaio_nero')
+    m.bb((-.4,5.6,-5.0),(5.6,8.3,.2),'polimero'); m.bb((-.5,7.0,-5.1),(5.7,7.3,.3),'acciaio_nero'); m.bb((1.8,7.6,-5.4),(3.4,8.0,-4.9),'arancio'); m.bb((-.2,.8,-4.6),(5.4,3.6,1.4),'polimero_verde'); m.bb((-.3,2.6,-4.7),(5.5,2.9,1.5),'acciaio_nero')
+    m.bb((-8,12.3,-8),(8,14,8),'polimero_grigio'); m.bb((-7.98,12.5,-8.07),(7.98,13.6,-7.9),'arancio'); m.bb((-7.4,14,-7.4),(7.4,14.1,2.0),'gomma')
+    # culla con l'arma bloccata, mirino e silenziatore pronti da montare
+    for x in(-3.6,2.8): m.bb((x-.5,14.1,-3.2),(x+.5,15.9,-.6),'acciaio_medio'); m.bb((x-.6,15.9,-3.3),(x+.6,16.7,-2.6),'gomma'); m.bb((x-.6,15.9,-1.2),(x+.6,16.7,-.5),'gomma')
+    with m.tr(sposta=(-.2,16.9,-1.9)): fucilino(m,ottica=False,cassa=True)
+    m.cil((-5.0,14.7,-5.6),1.2,4.2,'acciaio_nero','x',12); m.cil((-7.0,14.7,-5.6),1.3,.4,'acciaio_medio','x',12); m.cil((-.6,14.75,-5.6),1.25,2.6,'polimero','x',12); m.cil((-2.0,14.75,-5.6),1.5,.7,'acciaio_nero','x',12); m.cil((-2.38,14.75,-5.6),1.2,.05,'lente','x',12); m.cil((.9,14.75,-5.6),1.4,.6,'acciaio_nero','x',12)
+    m.bb((2.4,14.1,-6.6),(4.0,14.9,-4.8),'polimero_sabbia'); m.cil((2.3,14.5,-5.7),.5,.2,'lente_rossa','x',8); m.b((5.8,14.3,-5.2),(2.2,.4,1.2),'arancio',(0,24,0)); m.cil((6.2,14.35,-3.0),.4,2.4,'cromo','z',8); m.cil((6.2,14.35,-1.4),.7,1.2,'rosso','z',8)
+    # pannello: silenziatori, mirini e caricatori in ordine di grandezza
+    m.bb((-7.9,14,6.9),(7.9,27,7.7),'acciaio_nero'); m.bb((-7.4,18.2,6.7),(7.4,26.4,6.95),'blu_m'); m.bb((-7.4,14.8,6.7),(7.4,17.6,6.95),'polimero')
+    for i,(l,d) in enumerate(((3.0,.9),(3.8,1.1),(4.6,1.3),(5.4,1.5))): m.cil((-6.4+i*1.8,25.6-l/2,6.1),d,l,('acciaio_nero','polimero','polimero_sabbia','corda')[i],'y',12); m.bb((-6.7+i*1.8,25.6,5.6),(-6.1+i*1.8,25.9,6.8),'acciaio_chiaro')
+    for y,w,mt in((24.9,1.8,'polimero'),(23.0,2.4,'polimero_sabbia'),(20.8,3.2,'acciaio_nero')): m.bb((2.0,y-.5,5.7),(2.0+w,y+.2,6.8),mt); m.bb((2.0,y+.2,5.9),(2.25,y+1.0,6.4),mt); m.bb((1.8+w,y+.2,5.9),(2.0+w,y+1.0,6.4),mt); m.bb((2.0,y+.9,5.9),(2.0+w,y+1.1,6.4),mt)
+    for i,(h,c) in enumerate(((2.4,'acciaio'),(3.4,'ambra'),(4.4,'polimero'))): m.b((6.0+i*.0,0,0),(.02,.02,.02),'nero') if False else m.bb((5.9 if i<2 else 5.9,25.4-h-(0 if i==0 else 0),5.8),(6.9,25.4,6.7),c) if i==1 else None
+    for i in range(6): m.b((-6.4+i*2.5,16.2,6.5),(1.7,1.9,.7),('arancio','polimero_grigio','rosso','polimero_grigio','arancio','polimero_grigio')[i]); m.b((-6.4+i*2.5,16.6,6.1),(1.1,.5,.1),'bianco',bordo=False)
+    m.bb((-3.0,26.9,4.6),(3.0,27.5,7.6),'acciaio_medio'); m.bb((-2.6,26.75,4.8),(2.6,26.95,7.0),'luce_lampada')
+MAT['blu_m']=((44,74,108),.10,.40,.25,'polimero')
 BANCHI={'parts_bench':("Gunsmith Parts Bench",banco_parti,'metal','#5A6470',4,(["III","WTW","WRW"],{'I':'minecraft:iron_ingot','W':'#planks','T':'minecraft:crafting_table','R':'minecraft:redstone'})),
- 'assembly_bench':("Weapon Assembly Bench",banco_assemblaggio,'wood','#6B4A30',7,(["ILI","WTW","WCW"],{'I':'minecraft:iron_ingot','L':'minecraft:leather','W':'#planks','T':'minecraft:crafting_table','C':'minecraft:chest'}))}
+ 'assembly_bench':("Weapon Assembly Bench",banco_assemblaggio,'wood','#6B4A30',7,(["ILI","WTW","WCW"],{'I':'minecraft:iron_ingot','L':'minecraft:leather','W':'#planks','T':'minecraft:crafting_table','C':'minecraft:chest'})),
+ 'mod_bench':("Weapon Mod Bench",banco_modifiche,'metal','#2C4A6C',8,(["IRI","ITI","WCW"],{'I':'minecraft:iron_ingot','R':'minecraft:redstone','W':'#planks','T':'minecraft:crafting_table','C':'minecraft:chest'}))}
 def modello_banco(k):
     m=Modello(k); m.info['classe']='banco'; BANCHI[k][1](m); cuoci(m,9,256)
     # i vuoti dell'atlante prendono il colore vicino: da lontano il gioco sfuma la texture e i bordi diventerebbero neri
@@ -93,4 +116,4 @@ if __name__=='__main__':
         m=modello_banco(k); P=np.array([q.R@(np.array(s)*q.s/2)+q.c for q in m.cubi for s in((1,1,1),(-1,-1,-1),(1,-1,1),(-1,1,-1),(1,1,-1),(-1,-1,1),(1,-1,-1),(-1,1,1))]); print(k,len(m.cubi),'cubi, densita',round(m.dens,2),m.W,P.min(0).round(2),P.max(0).round(2))
         for g in(148,200,20):
             t=Tela(620,700,2); t.disegna(m,M4(euler(24,0,0)@euler(0,g,0),(0,0,0))@M4(None,(0,-13.5,0)),orto=21); T.append(t.fine((196,206,214))[...,::-1])
-    cv2.imwrite('/tmp/banchi.png',np.vstack([np.hstack(T[:3]),np.hstack(T[3:])]))
+    cv2.imwrite('/tmp/banchi.png',np.vstack([np.hstack(T[r:r+3]) for r in range(0,len(T),3)]))

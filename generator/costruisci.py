@@ -1,0 +1,204 @@
+import os, shutil, uuid, zipfile, sys
+from braccia import *; import suoni; from hud import scrivi_hud, hud_id
+TAGM="q.equipped_item_any_tag('slot.weapon.mainhand', '%s')"; ATT="q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"; USO="query.main_hand_item_use_duration > 0.0"
+QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(QUI),'packs'); shutil.rmtree(OUT,ignore_errors=True)
+BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[1,1,0]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='1.1.0-beta'
+def J(p,o): os.makedirs(os.path.dirname(p),exist_ok=True); json.dump(o,open(p,'w'),ensure_ascii=False,indent=1 if 'models' not in p else None,separators=None if 'models' not in p else (',',':'))
+def PNG(p,a): os.makedirs(os.path.dirname(p),exist_ok=True); cv2.imwrite(p,a[...,[2,1,0,3]])
+def icona(m,rot,N=64,salta=('mano_d','mano_s','fiamma','ottica'),marg=2):
+    P=np.array([q.R@(np.array(s)*q.s/2)+q.c for q in m.cubi if q.bone not in salta for s in((1,1,1),(-1,-1,-1),(1,-1,1),(-1,1,-1),(1,1,-1),(-1,-1,1),(1,-1,-1),(-1,1,1))])
+    Q=P@rot.T; a,b=Q.min(0),Q.max(0); k=(N-2*marg)/max(b[0]-a[0],b[1]-a[1]); c=(a+b)/2
+    t=Tela(N,N,8); t.disegna(m,M4(rot,(-c[0],-c[1],0)),orto=k,salta=salta); im=t.fine().astype(float); im[...,:3]=np.clip(im[...,:3]*1.28+8,0,255)
+    al=im[...,3]; im[...,3]=np.where(al>90,255,0); im[im[...,3]==0]=0
+    return im.astype(np.uint8)
+RG=euler(0,0,-32)@euler(12,0,0)@euler(0,112,0); RGp=euler(0,0,-8)@euler(12,0,0)@euler(0,112,0); RM=euler(0,0,-45)@euler(0,70,0)
+item_tex={}; lang=[]; cat_items={g[0]:[] for g in GRUPPI}; snd={}; cfgA={};cfgM={}; modelli={}
+def oggetto(id,comp,cat='equipment'):
+    c={"minecraft:icon":{"textures":{"default":f"arsenale_{id}"}},"minecraft:display_name":{"value":f"item.arsenale.{id}.name"}}; c.update(comp)
+    J(f"{BP}/items/{id}.json",{"format_version":"1.21.100","minecraft:item":{"description":{"identifier":NS+id,"menu_category":{"category":cat}},"components":c}})
+    item_tex[f"arsenale_{id}"]={"textures":f"textures/items/arsenale/{id}"}
+def ricetta(id,ing,n=1,tab=ING):
+    J(f"{BP}/recipes/{id}.json",{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":NS+id},"tags":["crafting_table"],"ingredients":[{"item":tab[c]} for c in ing],"unlock":[{"item":tab[ing[0]]}],"result":{"item":NS+id,"count":n}}})
+usati={}
+def unica(id,ing,tab=ING):
+    k=tuple(sorted(tab[c] for c in ing)); assert len(ing)<=9 and k not in usati,(id,usati.get(k),len(ing)); usati[k]=id
+A_=lambda P:{"rotation":[r4(-P['rot'][0]),r4(-P['rot'][1]),r4(P['rot'][2])],"position":[r4(-P['pos'][0]),r4(P['pos'][1]),r4(P['pos'][2])],"scale":[r4(P['scala'])]*3}
+ZERO={"scale":[0.0,0.0,0.0]}
+def attaccabile(id,m,pose_,parti,azione,ottica=None):
+    """pose_: fp/tp statiche in un file a parte, accese direttamente; parti: animazioni dei pezzi mobili guidate dal controller"""
+    n=lambda k:f"animation.arsenale.{id}.{k}"
+    J(f"{RP}/animations/armi/{id}.pose.animation.json",{"format_version":"1.8.0","animations":{n(k):v for k,v in pose_.items()}})
+    J(f"{RP}/animations/armi/{id}.parti.animation.json",{"format_version":"1.8.0","animations":{n(k):v for k,v in parti.items()}})
+    al={k:n(k) for k in list(pose_)+list(parti)}; al['azione']=f"controller.animation.arsenale.{azione}"
+    anim=[{"fp":"c.is_first_person"},{"tp":"!c.is_first_person"}]
+    if ottica: anim.append({"ottica":f"c.is_first_person && q.is_sneaking && !({ATT})"})
+    anim.append("azione"); fuoco=id in ARMI_FUOCO
+    mt={"default":"entity_alphatest","enchanted":"entity_alphatest_glint"}
+    if fuoco: mt["luce"]="entity_emissive_alpha"
+    J(f"{RP}/attachables/armi/{id}.json",{"format_version":"1.10.0","minecraft:attachable":{"description":{"identifier":NS+id,"materials":mt,"textures":{"default":f"textures/entity/arsenale/{id}","enchanted":"textures/misc/enchanted_item_glint"},"geometry":{"default":f"geometry.arsenale.{id}"},"animations":al,
+      "scripts":{"animate":anim},"render_controllers":["controller.render.arsenale.ottica" if ottica else "controller.render.arsenale.fuoco" if fuoco else "controller.render.item_default"]}}})
+    J(f"{RP}/models/entity/arsenale/{id}.geo.json",esporta_geo(m,f"geometry.arsenale.{id}")); PNG(f"{RP}/textures/entity/arsenale/{id}.png",m.tex)
+# ---- animazioni del giocatore
+N2="q.is_swimming || q.is_sleeping || q.is_gliding"; MF=f"({FPV} && q.is_sneaking && v.bob_animation)"
+OFFS="10.0 * (1.0 - (context.player_offhand_arm_height ?? 1.0)) * v.is_first_person"
+def presa_anim(m,P,tp=None):
+    _,_,_,C=posa_base(m,P); B={}
+    for b in C:
+        c=C[b]; pos=canale('pos',c['pos']); rf=[n2(x*s) for x,s in zip(c['rot'],SEG['rot'])]
+        if tp and b in tp: rot=[f"{FPV} ? {x} : (({N2}) ? 0.0 : ({y}))" for x,y in zip(rf,tp[b])]
+        else: rot=canale('rot',c['rot'])
+        if b=='rightarm': pos=[f"{pos[0]} + ({MF} ? -math.sin(-q.walk_distance * 180.0) * v.hand_bob * 9.75 : 0.0)",f"{pos[1]} + ({MF} ? math.abs(math.cos(-q.walk_distance * 180.0)) * v.hand_bob * 15.0 : 0.0)",pos[2]]
+        if b=='leftarm': pos=[f"{pos[0]} + ({MF} ? -math.sin(-q.walk_distance * 180.0) * v.hand_bob * 9.75 : 0.0)",f"{pos[1]} + {OFFS} + ({MF} ? math.abs(math.cos(-q.walk_distance * 180.0)) * v.hand_bob * 15.0 : 0.0)",pos[2]]
+        if b=='rightitem': pos=[pos[0],f"{pos[1]} + ({MF} ? -math.sin(q.life_time * 45.0) * 0.5 : 0.0)",pos[2]]
+        if b=='rightarm' and tp: # il colpo a vuoto serve a ricaricare: annulla l'oscillazione vanilla del braccio in prima persona
+            F="v.first_person_item_rotation_factor"; Q="(1.0 - v.attack_time) * (1.0 - v.attack_time)"; no=lambda e:f" - (({FPV} && v.attack_time > 0.0) ? ({e}) : 0.0)"
+            S1=f"math.sin({F} * v.attack_time * 112.0)"; R1=f"math.sin({F} * {Q} * 280.0)"
+            pos=[pos[0]+no(f"math.clamp(-15.5 * {S1}, -7.0, 999.0) * {S1}"),pos[1]+no(f"math.sin({F} * {Q} * 200.0) * 7.5 - {F} * v.attack_time * 15.0"),str(pos[2])+no(f"math.sin({F} * v.attack_time * 120.0) * 1.75")]
+            rot=[f"({r})"+no(f"{R1} * {k}") for r,k in zip(rot,("-60.0","40.0","20.0"))]
+        B[b]={"position":pos,"rotation":rot,"scale":[f"{FPV} ? {c['scala']:.4f} : 1.0"]*3}
+    return {"loop":True,"bones":B}
+def tpp(rx,ry,lx,ly):
+    r=lambda x,y,a,b:[f"{x} + q.target_x_rotation - q.is_sneaking * 27.0 - this",f"{y} + math.clamp(q.target_y_rotation, {a}, {b}) - this","-this"]
+    return {'rightarm':r(rx,ry,-60.0,45.0),'leftarm':r(lx,ly,-45.0,5.0)}
+def mira_seq(m,P):
+    G0,_,_,C0=posa_base(m,P); G1=G_cam(P['mira']); r0,s0,t0=sR(G0); r1,s1,t1=sR(G1); e0=np.array(deuler(r0)); e1=vicino(deuler(r1),e0); S=[]; prev=C0
+    for i in range(5):
+        u=i/4; w=u*u*(3-2*u); g=M4(euler(*(e0*(1-w)+e1*w)),t0*(1-w)+t1*w,s0); Fd,Fs=stato(m,g); C=canali(g,Fd,Fs,P['fp'])
+        for b in C: C[b]['rot']=vicino(C[b]['rot'],prev[b]['rot'])
+        prev=C; S.append((.15*u,{b:{'pos':C[b]['pos']-C0[b]['pos'],'rot':C[b]['rot']-C0[b]['rot']} for b in C}))
+    return S
+def rinculo_g(m,d):
+    A,L=sparo(m,d); r=A['rinculo']
+    if d[4]:
+        i=max(v[2] for _,v in r['pos']); s=max(v[0] for _,v in r['rot']); L=.2
+        A={'rinculo':{'pos':[(0,(0,0,0)),(.03,(0,0,i)),(.09,(.05,0,i*.4)),(.13,(-.04,0,i*.95)),(.2,(0,0,0))],'rot':[(0,(0,0,0)),(.03,(s,.5,0)),(.09,(s*.4,-.4,0)),(.13,(s,.3,0)),(.2,(0,0,0))]}}
+    return A,L
+def giocatore(id,an): J(f"{RP}/animations/giocatore/{id}.animation.json",{"format_version":"1.8.0","animations":{f"animation.arsenale.g.{id}.{k}":v for k,v in an.items()}})
+for id in ARMI:
+    m=arma_modello(id); cuoci(m,8,512); ossi={q.bone for q in m.cubi}; P=pose(m); nas={"ottica":ZERO} if 'ottica' in ossi else {}
+    ps={'fp':{"loop":True,"bones":{"radice":A_(P['fp'])}},'tp':{"loop":True,"bones":{"radice":A_(P['tp']),**nas}}}; modelli[id]=m; pz={}
+    solo=lambda A:{k:v for k,v in A.items() if k in ossi}
+    if id in ARMI_FUOCO:
+        d=ARMI_FUOCO[id]; z=m.info.get('zoom')
+        if z: ps['ottica']={"loop":True,"bones":{"rinculo":ZERO,"ottica":A_(dec(inv(T_di(P['fp']))@T_di(P['mira'])))}}
+        pz['riposo']={"loop":True,"bones":{"fiamma":ZERO}}
+        A,L=sparo(m,d); pz['sparo']=in_file(solo(A),L,True if d[4] else "hold_on_last_frame")
+        A,L=ricarica(m,d); assert L==d[6]; pz['ricarica']=in_file(solo(A),L,"hold_on_last_frame"); pz['ricarica']["bones"]["fiamma"]=ZERO
+        g={'presa':presa_anim(m,P,tpp(-48.0,-8.0,-66.0,38.0) if id=='tempesta' else tpp(-93.0,0.0,-93.0,42.0)),'ricarica':anim_delta(seq(m,P,A,L),L,False,TP_RIC)}
+        A,L=rinculo_g(m,d); g['sparo']=anim_delta(seq(m,P,A,L,passo=.08),L,False,TP_COLPO,' * (q.is_sneaking ? 0.35 : 1.0)')
+        if not z:
+            S=mira_seq(m,P); g['mira']=anim_delta(S,.15,"hold_on_last_frame"); g['mira_via']=anim_delta([(.15-t,x) for t,x in S[::-1]],.15,False)
+        giocatore(id,g); attaccabile(id,m,ps,pz,'automatica' if d[4] else 'singola',ottica=z)
+        tag=["arsenale:braccia"]+(["arsenale:ottica"] if z else [])
+        oggetto(id,{"minecraft:max_stack_size":1,"minecraft:hand_equipped":True,"minecraft:can_destroy_in_creative":False,"minecraft:tags":{"tags":tag},"minecraft:interact_button":"action.arsenale.spara",
+          "minecraft:use_modifiers":{"use_duration":72000,"movement_modifier":d[14],"emit_vibrations":False},"minecraft:cooldown":{"category":f"arsenale:ric_{id}","duration":0.01,"type":"use"}})
+        cfgA[id]={"nome":d[0],"gruppo":d[1],"danno":d[2],"cadenza":d[3],"auto":bool(d[4]),"caricatore":d[5],"ricarica":d[6],"munizione":d[7],"gittata":d[8],"dispersione":d[9],"pallini":d[10],"fov":d[11],"suono":d[12],"rinculo":d[13],"perfora":3 if d[1]=='precisione' else 1,"ottica":bool(z),"hud":hud_id(id)}
+        if id in('rinoceronte','cacciatore'): cfgA[id].update(azione='pompa_azione' if id=='rinoceronte' else 'otturatore',tipoRicarica='colpi')
+        elif 'tamburo' in ossi or id=='doppietta': cfgA[id]['tipoRicarica']='tamburo'
+        if id in('aquila','artico'): cfgA[id]['azione']='otturatore'
+        if id=='tempesta': cfgA[id]['avvio']=12
+        cat_items[d[1]].append(id); unica(id,d[15]); ricetta(id,d[15]); nome=d[0]
+    else:
+        nome,dan,dur,mossa,att,ric=ARMI_MISCHIA[id]
+        if id=='motosega':
+            A,L=MOTOSEGA; pz={'riposo':{"loop":True,"bones":{"catena":{"position":[0,0,0]}}},'taglio':in_file(solo(A),L,True)}; az='motosega'
+            g={'presa':presa_anim(m,P,tpp(-60.0,-6.0,-72.0,34.0)),'taglio':anim_delta(seq(m,P,{'rinculo':{'pos':[(0,(0,0,0)),(.05,(.07,.06,0)),(.1,(-.06,-.05,.05)),(.15,(.05,-.05,0)),(.2,(0,0,0))]}},.2),.2,False)}
+        else:
+            A,L=MOSSE[mossa]; pz={'riposo':{"loop":True,"bones":{"rinculo":{"position":[0,0,0]}}}}; az='mischia'
+            g={'presa':presa_anim(m,P),'mossa':anim_delta(seq(m,P,A,L,passo=.06),L,False,{'rightarm':[(0,(0,0,0)),(.2,(-120,0,20)),(.5,(-30,-35,0)),(1,(0,0,0))]})}
+        giocatore(id,g); attaccabile(id,m,ps,pz,az); pes=id in('ascia','mazza_ferrata','maglio','mazza_chiodata','piede_di_porco')
+        c={"minecraft:max_stack_size":1,"minecraft:hand_equipped":True,"minecraft:damage":dan,"minecraft:can_destroy_in_creative":id in('ascia','motosega')}
+        if id=='motosega':
+            c.update({"minecraft:tags":{"tags":["arsenale:braccia"]},"minecraft:interact_button":"action.arsenale.taglia","minecraft:use_modifiers":{"use_duration":72000,"movement_modifier":.85,"emit_vibrations":False}})
+        else:
+            c.update({"minecraft:durability":{"max_durability":dur},"minecraft:enchantable":{"slot":"axe" if id=='ascia' else "sword","value":14},"minecraft:repairable":{"repair_items":[{"items":["minecraft:iron_ingot"],"repair_amount":"q.max_durability * 0.25"}]},"minecraft:interact_button":"action.arsenale.mossa","minecraft:cooldown":{"category":f"arsenale:mossa_{id}","duration":float(att),"type":"use"},
+              "minecraft:tags":{"tags":["minecraft:is_axe" if id=='ascia' else "minecraft:is_sword","arsenale:braccio"]}})
+        if id in('ascia','motosega'): c["minecraft:digger"]={"use_efficiency":True,"destroy_speeds":[{"block":{"tags":"q.any_tag('wood', 'log', 'minecraft:is_axe_item_destructible')"},"speed":8 if id=='ascia' else 14}]}
+        oggetto(id,c); cfgM[id]={"danno":dan,"mossa":mossa,"attesa":att,"pesante":pes,"hud":hud_id(id)}; cat_items['mischia'].append(id); unica(id,ric); ricetta(id,ric)
+    lang.append((f"item.arsenale.{id}.name",nome)); PNG(f"{RP}/textures/items/arsenale/{id}.png",icona(m,RM if m.info['classe']=='mischia' else RGp if m.info['classe']=='pistola' else RG)[...,[0,1,2,3]]); print(id,len(m.cubi),m.W,round(m.dens,1),flush=True)
+# ------- munizioni e componenti
+def proiettile(m,x,z,d,h,punta,boss='ottone'):
+    m.cil((x,h*.32,z),d,h*.62,boss,'y',12); m.cil((x,.05*h,z),d*1.12,h*.05,boss,'y',12); m.cil((x,h*.66,z),d*.82,h*.1,boss,'y',12)
+    for i in range(6): m.cil((x,h*(.72+.047*i),z),d*.78*(1-(i/6.3)**2.1),h*.05,punta,'y',12)
+def cartuccia(m,x,z,d,h): m.cil((x,h*.12,z),d,h*.24,'ottone','y',12); m.cil((x,.02*h,z),d*1.12,h*.05,'ottone','y',12); m.cil((x,h*.6,z),d*.94,h*.74,'rosso','y',12); m.cil((x,h*.975,z),d*.5,h*.02,'nero','y',8)
+def fai(id,nome,dis,rot,cat,ing,n,tab,stack=64):
+    m=Modello(id); m.info['classe']='mischia'; dis(m); cuoci(m,10,512); PNG(f"{RP}/textures/items/arsenale/{id}.png",icona(m,rot)); oggetto(id,{"minecraft:max_stack_size":stack},cat); lang.append((f"item.arsenale.{id}.name",nome)); cat_items['munizioni'].append(id); unica(id,ing,tab); ricetta(id,ing,n,tab); modelli[id]=m
+RI=euler(20,0,0)@euler(0,-35,0); par={'9mm':(1.5,3.6,'rame'),'magnum':(1.7,4.4,'acciaio_medio'),'556':(1.0,6.2,'rame'),'762':(1.3,7.4,'rame'),'50':(1.9,10.5,'acciaio')}
+for k,(nome,n,ing) in MUNI.items():
+    def dis(m,k=k):
+        for x,z in((-1.15,0),(0,1.0),(1.15,0)): 
+            if k=='cal12': cartuccia(m,x*1.55,z*1.4,2.1,6.2)
+            else: d,h,p=par[k]; proiettile(m,x*d,z*d,d,h,p)
+    fai('muni_'+k,nome,dis,RI,'items',ing,n,ING_MUNI)
+def d_canna(m): canna(m,0,-7,7,1.6); m.cil((0,0,5.5),2.3,2.4,'acciaio',n=12); m.cil((0,0,-6),2.0,.8,'acciaio_medio',n=12)
+def d_mec(m): m.bb((-1,-.3,-3.6),(1,2,3.2),'acciaio_medio'); m.vite(1,.9,2.2,.7); m.vite(1,.9,-2.6,.7); guardia(m,-2.4,1.4,-.2,2.4,.8,'acciaio'); m.b((0,-1.1,-.4),(.5,1.8,.5),'ottone',(-14,0,0)); [m.cil((0,2.5,-2+i*.5),1.0,.25,'cromo',n=8) for i in range(8)]
+def d_imp(m): impugnatura(m,5.2,1.7,2.8,-16,'legno','legno_zigrino'); m.vite(.9,-1.2,.3,.5,'ottone')
+for k,f in(('canna',d_canna),('meccanismo',d_mec),('impugnatura',d_imp)): fai(k,PARTI[k][0],f,RG if k=='canna' else RGp,'items',PARTI[k][2],1,ING)
+# ------- catalogo, lingue, texture
+J(f"{BP}/item_catalog/crafting_item_catalog.json",{"format_version":"1.21.60","minecraft:crafting_items_catalog":{"categories":[
+ {"category_name":"equipment","groups":[{"group_identifier":{"icon":NS+i,"name":f"arsenale:itemGroup.name.{g}"},"items":[NS+x for x in cat_items[g]]} for g,_,i in GRUPPI[:-1]]},
+ {"category_name":"items","groups":[{"group_identifier":{"icon":NS+GRUPPI[-1][2],"name":"arsenale:itemGroup.name.munizioni"},"items":[NS+x for x in cat_items['munizioni']]}]}]}})
+lang+= [(f"arsenale:itemGroup.name.{g}",n) for g,n,_ in GRUPPI]+[("action.arsenale.spara","Spara"),("action.arsenale.mossa","Mossa speciale"),("action.arsenale.taglia","Taglia")]
+for p,descr in((BP,"Comportamenti, script e ricette. Attivalo nel mondo."),(RP,"Modelli 3D, texture, animazioni e suoni.")):
+    os.makedirs(p+'/texts',exist_ok=True); J(p+'/texts/languages.json',["en_US","it_IT"])
+    for l in("en_US","it_IT"): open(f"{p}/texts/{l}.lang",'w').write(f"pack.name={NOME}\npack.description={descr} v{ETICHETTA}\n"+"".join(f"{a}={b}\n" for a,b in(lang if p==RP else [])))
+J(f"{RP}/textures/item_texture.json",{"resource_pack_name":"ultimatecraft_guns","texture_name":"atlas.items","texture_data":item_tex})
+# ------- controller
+st=lambda an,tr,**k:{"animations":an,"transitions":[{a:x} for a,x in tr],**k}
+fz=lambda loop:{"initial_state":"riposo","states":{"riposo":st(["riposo"],[("ricarica",ATT),("sparo",USO)]),"sparo":st(["sparo"],[("ricarica",ATT),("riposo",f"!({USO})" if loop else f"q.all_animations_finished && !({USO})")]),"ricarica":st(["ricarica"],[("riposo",f"!({ATT})")])}}
+J(f"{RP}/animation_controllers/arsenale.animation_controllers.json",{"format_version":"1.10.0","animation_controllers":{
+ "controller.animation.arsenale.singola":fz(0),"controller.animation.arsenale.automatica":fz(1),
+ "controller.animation.arsenale.motosega":{"initial_state":"riposo","states":{"riposo":st(["riposo"],[("taglio",USO)]),"taglio":st(["taglio"],[("riposo",f"!({USO})")])}},
+ "controller.animation.arsenale.mischia":{"initial_state":"riposo","states":{"riposo":{"animations":["riposo"]}}}}})
+rc=lambda vis:{"geometry":"Geometry.default","materials":[{"*":"Material.default"},{"fiamma":"Material.luce"},{"punto":"Material.luce"}],"textures":["Texture.default"],"part_visibility":[{"*":True},{"fiamma":USO}]+vis}
+J(f"{RP}/render_controllers/arsenale.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.arsenale.fuoco":rc([]),"controller.render.arsenale.ottica":rc([{"ottica":f"q.is_sneaking && !({ATT})"}])}})
+# braccia della skin visibili in prima persona: copia del controller vanilla con in piu' le armi dell'addon
+NOOTT=f"!(q.is_sneaking && {TAGM%'arsenale:ottica'} && !({ATT}))"; DUE=f"({TAGM%'arsenale:braccia'} && {NOOTT})"; UNA=TAGM%'arsenale:braccio'
+VD="query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo || query.get_equipped_item_name(0, 1) == 'filled_map'"; VS="v.two_handed_map || (!query.item_is_charged && (v.offhand_map_or_photo || (variable.item_use_normalized > 0 && variable.item_use_normalized < 1.0 && !"+TAGM%'arsenale:ottica'+")))"
+J(f"{RP}/render_controllers/player.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.player.first_person":{"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Texture.default"],
+  "part_visibility":[{"*":False}]+[{k:f"{VD} || {DUE} || {UNA}"} for k in("rightArm","rightSleeve")]+[{k:f"({VS}) || {DUE}"} for k in("leftArm","leftSleeve")]}}})
+giu=lambda b:{"position":{"0.0":[0,f"-9.0 * {FPV}",0],"0.12":[0,f"-4.0 * {FPV}",0],"0.24":[0,f"0.6 * {FPV}",0],"0.34":[0,0,0]}}
+J(f"{RP}/animations/giocatore/comuni.animation.json",{"format_version":"1.8.0","animations":{"animation.arsenale.g.estrai":{"loop":False,"animation_length":.34,"bones":{"rightarm":giu(0),"leftarm":giu(0)}}}})
+# ------- particelle
+a=np.zeros((64,64,4),np.uint8); yy,xx=np.mgrid[0:16,0:16]+.5; r=np.hypot(xx-8,yy-8)
+def cella(x,y,rgb,al): c=np.zeros((16,16,4)); c[...,:3]=rgb; c[...,3]=np.clip(al,0,255); a[y:y+16,x:x+16]=c
+rn=np.random.default_rng(3)
+cella(0,0,np.stack([np.full((16,16),255),215+40*(np.abs(yy-8)<2),120+135*(np.abs(yy-8)<2)],2),255*np.clip(xx/12,0,1)*np.clip(1-np.abs(yy-8)/7,0,1)**1.3)
+cella(16,0,np.where(r[...,None]<3,(8,8,8),(60,56,52)),np.where(r<3,255,np.where(r+rn.random((16,16))*2.5<7.5,130,0)))
+cella(32,0,(255,214,110),255*np.clip(1-r/6,0,1)); cella(48,0,(205,205,205),150*np.clip(1-r/8,0,1)*(.7+.3*rn.random((16,16))))
+cella(0,16,np.stack([(196+40*(yy<7)),(150+40*(yy<7)),(66+30*(yy<7))],2),np.where((np.abs(yy-8)<2.6)&(np.abs(xx-8)<6),255,0)); cella(16,16,np.where((xx<5)[...,None],(200,156,70),(196,36,32)),np.where((np.abs(yy-8)<3.6)&(np.abs(xx-8)<7),255,0))
+cella(32,16,(168,16,14),np.where(r<5.5,255,0)); PNG(f"{RP}/textures/particle/arsenale.png",a)
+UV=lambda x,y:{"texture_width":64,"texture_height":64,"uv":[x,y],"uv_size":[16,16]}; DIR=["v.dx","v.dy","v.dz"]
+def part(id,mat,n,comp): J(f"{RP}/particles/arsenale_{id}.json",{"format_version":"1.10.0","particle_effect":{"description":{"identifier":NS+id,"basic_render_parameters":{"material":mat,"texture":"textures/particle/arsenale"}},"components":{"minecraft:emitter_rate_instant":{"num_particles":n},"minecraft:emitter_lifetime_once":{"active_time":.1},**comp}}})
+FA="minecraft:particle_appearance_billboard"; SH="minecraft:emitter_shape_point"; rnd=lambda k:[f"{d} + math.random(-{k}, {k})" for d in DIR]
+part('tracciante','particles_add',1,{SH:{"direction":DIR},"minecraft:particle_initial_speed":"v.vel","minecraft:particle_lifetime_expression":{"max_lifetime":"v.vita"},"minecraft:particle_motion_dynamic":{},FA:{"size":[.9,.022],"facing_camera_mode":"lookat_direction","direction":{"mode":"derive_from_velocity","min_speed_threshold":.01},"uv":UV(0,0)}})
+part('foro','particles_blend',1,{SH:{},"minecraft:particle_initial_speed":0,"minecraft:particle_lifetime_expression":{"max_lifetime":12},FA:{"size":[.07,.07],"facing_camera_mode":"direction_z","direction":{"mode":"custom","custom_direction":DIR},"uv":UV(16,0)},"minecraft:particle_appearance_lighting":{}})
+part('scintille','particles_add',7,{SH:{"direction":rnd(.7)},"minecraft:particle_initial_speed":"math.random(2, 5)","minecraft:particle_lifetime_expression":{"max_lifetime":"math.random(0.1, 0.35)"},"minecraft:particle_motion_dynamic":{"linear_acceleration":[0,-12,0]},FA:{"size":[.09,.02],"facing_camera_mode":"lookat_direction","direction":{"mode":"derive_from_velocity","min_speed_threshold":.01},"uv":UV(32,0)}})
+part('colpito','particles_alpha',9,{SH:{"direction":rnd(.8)},"minecraft:particle_initial_speed":"math.random(1, 3.2)","minecraft:particle_lifetime_expression":{"max_lifetime":"math.random(0.2, 0.5)"},"minecraft:particle_motion_dynamic":{"linear_acceleration":[0,-11,0]},FA:{"size":["0.035 + v.particle_random_1 * 0.03","0.035 + v.particle_random_1 * 0.03"],"facing_camera_mode":"lookat_xyz","uv":UV(32,16)},"minecraft:particle_appearance_lighting":{}})
+part('fumo','particles_blend',2,{SH:{"direction":rnd(.25)},"minecraft:particle_initial_speed":"math.random(0.5, 1.6)","minecraft:particle_lifetime_expression":{"max_lifetime":"math.random(0.35, 0.7)"},"minecraft:particle_motion_dynamic":{"linear_acceleration":[0,.5,0],"linear_drag_coefficient":2.5},FA:{"size":["0.05 + v.particle_age * 0.22","0.05 + v.particle_age * 0.22"],"facing_camera_mode":"lookat_xyz","uv":UV(48,0)},"minecraft:particle_appearance_tinting":{"color":[1,1,1,"0.55 * (1.0 - v.particle_age / v.particle_lifetime)"]},"minecraft:particle_appearance_lighting":{}})
+part('bossolo','particles_alpha',1,{SH:{"direction":rnd(.2)},"minecraft:particle_initial_speed":"math.random(1.8, 2.8)","minecraft:particle_initial_spin":{"rotation":"math.random(0, 360)","rotation_rate":"math.random(400, 1100)"},"minecraft:particle_lifetime_expression":{"max_lifetime":1.6},"minecraft:particle_motion_dynamic":{"linear_acceleration":[0,-9.8,0]},"minecraft:particle_motion_collision":{"collision_drag":4,"coefficient_of_restitution":.35,"collision_radius":.03},FA:{"size":["0.035 + v.cal * 0.02","0.035 + v.cal * 0.02"],"facing_camera_mode":"lookat_xyz","uv":{"texture_width":64,"texture_height":64,"uv":["v.cal * 16",16],"uv_size":[16,16]}},"minecraft:particle_appearance_lighting":{}})
+# ------- suoni
+suoni.tutti(RP+'/sounds/arsenale')
+for f in sorted(os.listdir(RP+'/sounds/arsenale')):
+    n=f[:-4]; g=n.startswith('sparo') and 'silenz' not in n; snd['arsenale.'+n]={"category":"player","min_distance":8.0 if g else 2.0,"max_distance":80.0 if g else 20.0,"sounds":[{"name":"sounds/arsenale/"+n,"volume":1.0 if g else .8,"load_on_low_memory":True}]}
+J(RP+'/sounds/sound_definitions.json',{"format_version":"1.20.20","sound_definitions":snd})
+# ------- script e manifest
+os.makedirs(BP+'/scripts',exist_ok=True); shutil.copy(QUI+'/script.js',BP+'/scripts/main.js')
+jl=lambda o:"{\n"+"".join(f"  {k}: {json.dumps(v,ensure_ascii=False)},\n" for k,v in o.items())+"}"
+open(BP+'/scripts/config.js','w').write("// cadenza = tick tra un colpo e l'altro (20 tick = 1 secondo), ricarica in secondi (la durata dell'animazione resta quella originale),\n// dispersione in gradi, fov = zoom in mira (minimo 30, massimo 110)\nexport const ARMI = "+jl(cfgA)+";\n\n// attesa = secondi tra due mosse speciali\nexport const MISCHIA = "+jl(cfgM)+";\n\nexport const MUNIZIONI = "+json.dumps({k:v[0] for k,v in MUNI.items()},ensure_ascii=False)+";\n")
+u=lambda n:str(uuid.uuid5(uuid.NAMESPACE_URL,'arsenale-realistico/'+n)); ME=[1,26,0]
+J(BP+'/manifest.json',{"format_version":2,"header":{"name":"pack.name","description":"pack.description","uuid":u('bp'),"version":VER,"min_engine_version":ME},"modules":[{"type":"data","uuid":u('bpd'),"version":VER},{"type":"script","language":"javascript","entry":"scripts/main.js","uuid":u('bps'),"version":VER}],"dependencies":[{"uuid":u('rp'),"version":VER},{"module_name":"@minecraft/server","version":"2.5.0"}],"metadata":{"product_type":"addon"}})
+J(RP+'/manifest.json',{"format_version":2,"header":{"name":"pack.name","description":"pack.description","uuid":u('rp'),"version":VER,"min_engine_version":ME},"modules":[{"type":"resources","uuid":u('rpr'),"version":VER}],"dependencies":[{"uuid":u('bp'),"version":VER}],"metadata":{"product_type":"addon"}})
+# ------- icona del pacchetto
+ic=[icona(modelli['orso'],euler(0,0,-38)@euler(10,0,0)@euler(0,118,0),232),icona(modelli['katana'],euler(0,0,-52)@euler(0,75,0),232)]
+im=np.zeros((256,256,4))
+for k in(1,0):
+    c=np.pad(ic[k].astype(float),((12,12),(12,12),(0,0))); q=c[...,3:]/255; im=np.dstack([c[...,:3]*q+im[...,:3]*(1-q),np.maximum(im[...,3],c[...,3])])
+g=np.linspace(0,1,256)[:,None,None]; bg=np.array([58,66,74])*(1-g)+np.array([24,27,31])*g; bg=np.broadcast_to(bg,(256,256,3)); al=im[...,3:]/255; o=(im[...,:3]*1.15*al+bg*(1-al)).clip(0,255)
+for p in(BP,RP): PNG(p+'/pack_icon.png',np.dstack([o,np.full((256,256),255)]).astype(np.uint8))
+scrivi_hud(RP,modelli,J,PNG)
+os.makedirs(os.path.dirname(QUI)+'/dist',exist_ok=True); ARC=f"{os.path.dirname(QUI)}/dist/UltimateCraft-Guns-Expansion-v{ETICHETTA}.mcaddon"
+with zipfile.ZipFile(ARC,'w',zipfile.ZIP_DEFLATED) as z:
+    for r,_,ff in os.walk(OUT):
+        for f in sorted(ff): p=os.path.join(r,f); z.write(p,os.path.relpath(p,OUT))
+print(ARC,os.path.getsize(ARC)/1e6,'MB',len(ARMI),'armi')

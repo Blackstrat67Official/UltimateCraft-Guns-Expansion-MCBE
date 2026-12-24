@@ -1,0 +1,86 @@
+"""animazioni: dict bone->{pos,rot,scala}, spazio modello, tempi in secondi. Le stringhe 'k*' vengono scalate con la mira."""
+from anim import *
+from dati import *
+def sparo(m,d):
+    I=m.info; k=d[13]; cad=d[3]*.05; auto=d[4]; pist=I['classe']=='pistola'
+    dur=max(cad,.05) if auto else min(max(.22,cad*.95),1.3); q=min(.04,dur*.35)
+    ind=(1.5 if pist else 1.1)*k**.5; su=(5.0 if pist else 2.0)*k**.75
+    A={'rinculo':{'pos':[(0,(0,0,0)),(q,(0,.12*k,ind)),(min(dur,.2 if not auto else dur),(0,0,0))],'rot':[(0,(0,0,0)),(q,(su,0,0)),(min(dur,.24 if not auto else dur),(0,0,0))]},
+       'fiamma':{'scala':[(0,1.0),(min(.05,dur*.5),.75),(min(.055,dur*.6),0.0)],'rot':[(0,(0,0,0)),(.05,(0,0,40))]},
+       'grilletto':{'rot':[(0,(-14,0,0)),(dur*.8,(0,0,0))]}}
+    if auto: A['rinculo']['rot']=[(0,(su*.35,.0,0)),(q,(su,.5,0)),(dur,(su*.35,0,0))]; A['rinculo']['pos']=[(0,(0,0,ind*.3)),(q,(0,0,ind)),(dur,(0,0,ind*.3))]
+    ossi={x.bone for x in m.cubi}
+    if I.get('girevole'):
+        c=I['corsa']; A['carrello']={'rot':[(0,(0,0,0)),(.35,(0,0,0)),(.45,(0,0,50)),(.85,(0,0,50)),(.95,(0,0,0))],'pos':[(0,(0,0,0)),(.45,(0,0,0)),(.6,(0,0,c)),(.7,(0,0,c)),(.85,(0,0,0))]}
+        A['rinculo']['rot']+= [(.4,(3,0,-4)),(.8,(3,0,-4)),(1.0,(0,0,0))]; A['mano_d']={'pos':[(0,(0,0,0)),(.3,(0,0,0)),(.42,(1.4,2.2,1.6)),(.6,(1.4,2.2,1.6+c)),(.7,(1.4,2.2,1.6+c)),(.85,(1.4,2.2,1.6)),(1.0,(0,0,0))]}; dur=max(dur,1.1)
+    elif 'pompa' in ossi:
+        c=I['pompa']; A['pompa']={'pos':[(0,(0,0,0)),(.25,(0,0,0)),(.4,(0,0,c)),(.5,(0,0,c)),(.65,(0,0,0))]}; A['rinculo']['rot']+=[(.38,(4,0,0)),(.6,(1,0,0)),(.75,(0,0,0))]; dur=.85
+    elif 'leva' in ossi:
+        A['leva']={'rot':[(0,(0,0,0)),(.16,(0,0,0)),(.32,(-62,0,0)),(.4,(-62,0,0)),(.55,(0,0,0))]}; A['mano_d']={'pos':[(.16,(0,0,0)),(.32,(0,-1.6,-1.8)),(.4,(0,-1.6,-1.8)),(.55,(0,0,0))]}; A['cane']={'rot':[(0,(30,0,0)),(.3,(30,0,0)),(.36,(0,0,0))]}; dur=.65
+    elif I['corsa'] and 'carrello' in ossi:
+        A['carrello']={'pos':[(0,(0,0,0)),(q,(0,0,I['corsa'])),(min(dur,.12) if not auto else dur*.9,(0,0,0))]}
+    if 'tamburo' in ossi: A['tamburo']={'rot':[(0,(0,0,0)),(.12,(0,0,60))]}; A['cane']={'rot':[(0,(-30,0,0)),(.05,(30,0,0)),(.2,(0,0,0))]}; 
+    if 'canne_rot' in ossi: A={k_:v for k_,v in A.items()}; A['canne_rot']={'rot':[(0,(0,0,0)),(.05,(0,0,60))]}; dur=.05
+    return A,round(dur,3)
+def ricarica(m,d):
+    T=d[6]; I=m.info; ossi={x.bone for x in m.cubi}; k=lambda *L:[(round(t*T,3),v) for t,v in L]; z=(0,0,0); A={}
+    if 'canne' in ossi:
+        A['rinculo']={'rot':k((0,z),(.12,(-10,8,0)),(.8,(-10,8,0)),(1,z))}; A['canne']={'rot':k((0,z),(.12,z),(.25,(-34,0,0)),(.72,(-34,0,0)),(.84,z))}
+        A['mano_d']={'pos':k((0,z),(.28,z),(.4,(1.5,-4,2)),(.5,(1,2.5,-1.6)),(.6,(1.5,-4,2)),(.68,(1,2.5,-1.6)),(.82,z))}; return A,T
+    if 'tamburo' in ossi:
+        A['rinculo']={'rot':k((0,z),(.1,(18,0,18)),(.25,(38,0,20)),(.42,(-12,0,14)),(.8,(-8,0,14)),(1,z))}
+        A['tamburo']={'pos':k((0,z),(.12,z),(.2,(-1.7,-.5,0)),(.78,(-1.7,-.5,0)),(.86,z)),'rot':k((0,z),(.45,z),(.7,(0,0,300)),(.86,(0,0,360)))}
+        A['mano_s']={'pos':k((0,z),(.12,(-2,0,0)),(.4,(-3,-5,1)),(.55,(-1.5,1.6,-1)),(.7,(-1.6,1.6,-1)),(.9,z))}; return A,T
+    if 'caricatore' not in ossi:  # colpo per colpo (pompa, leva)
+        n=min(d[5],5); p=[(0,z),(.1,(-1,-1,0))]
+        for i in range(n): a=.14+.62*i/n; p+=[(a,(-1.5,-5,3)),(a+.31/n,(.3,-.4,4.2)),(a+.45/n,(.3,-.2,3.6))]
+        A['rinculo']={'rot':k((0,z),(.1,(14,6,26)),(.8,(14,6,26)),(1,z)),'pos':k((0,z),(.1,(-.5,.6,.5)),(.8,(-.5,.6,.5)),(1,z))}
+        A['mano_s']={'pos':k(*p,(.92,z),(1,z))}
+        if 'pompa' in ossi: A['mano_s']={'pos':k(*[(t,(v[0],v[1],v[2]+1.5)) if 0<t<.9 else (t,v) for t,v in p],(.92,z),(1,z))}
+        return A,T
+    c=[x for x in m.cubi if x.bone=='caricatore']; ctr=np.mean([x.c for x in c],0); basso=min(x.c[1] for x in c)
+    su=I['id']=='mantide'; v=(-3,4,-7) if su else (-1.2,-9,2.5 if I['classe']=='pistola' else -1)
+    A['caricatore']={'pos':k((0,z),(.18,z),(.32,v),(.33,(0,-60,0)),(.42,(0,-60,0)),(.43,v),(.6,(0,.4 if su else -1.0,0)),(.66,z))}
+    if I['classe']=='pesante': A['rinculo']={'rot':k((0,z),(.12,(-14,0,-8)),(.8,(-14,0,-8)),(1,z))}
+    elif I['classe']=='pistola': A['rinculo']={'rot':k((0,z),(.12,(20,16,-24)),(.6,(18,16,-24)),(.66,(24,16,-24)),(.74,(18,14,-20)),(.86,(8,0,4)),(1,z)),'pos':k((0,z),(.12,(-1.6,3.0,.2)),(.74,(-1.5,2.8,.2)),(1,z))}
+    elif su: A['rinculo']={'rot':k((0,z),(.12,(-8,10,-10)),(.8,(-8,10,-10)),(1,z)),'pos':k((0,z),(.12,(-1,-1,-1)),(.8,(-1,-1,-1)),(1,z))}
+    else: A['rinculo']={'rot':k((0,z),(.12,(20,18,-32)),(.6,(18,18,-32)),(.66,(24,18,-32)),(.72,(18,16,-28)),(.82,(4,-3,-8)),(.92,(3,-2,-5)),(1,z)),'pos':k((0,z),(.12,(-2.5,4.2,-1.5)),(.72,(-2.4,4.0,-1.5)),(.84,(-.5,1,0)),(1,z))}
+    if 'mano_s' in m.pivot and I['classe']!='pesante' and not su:
+        h=m.pivot['mano_s']; 
+        t=np.array([ctr[0],(ctr[1]-.5 if not su else ctr[1]+2.6),ctr[2]])-np.array([0,h[1]+.4,h[2]])
+        if I['classe']=='pistola': t=np.array([0,-3.8,.8])
+        g=lambda o:tuple(np.array(t)+np.array(o)); 
+        A['mano_s']={'pos':k((0,z),(.16,g((0,0,0))),(.32,g(v)),(.42,g(v)),(.6,g((0,-.8 if not su else .4,0))),(.68,g((0,0,0))),(.82,z),(1,z))}
+    if 'carrello' in ossi and I['corsa']:
+        A['carrello']={'pos':k((0,z),(.76,z),(.82,(0,0,I['corsa'])),(.87,(0,0,I['corsa'])),(.9,z))}
+        if I.get('girevole'): A['carrello']['rot']=k((0,z),(.72,z),(.76,(0,0,50)),(.92,(0,0,50)),(.96,z))
+    return A,T
+MOSSE={
+ 'sanguina':({'rinculo':{'rot':[(0,(0,0,0)),(.08,(30,0,0)),(.2,(-70,20,0)),(.32,(-50,-40,0)),(.5,(0,0,0))],'pos':[(0,(0,0,0)),(.2,(-3,1,-5)),(.5,(0,0,0))]}},.5),
+ 'giro':({'rinculo':{'rot':[(0,(0,0,0)),(.12,(20,0,-40)),(.3,(-60,0,60)),(.45,(-60,0,90)),(.65,(0,0,0))],'pos':[(0,(0,0,0)),(.3,(-5,1,-4)),(.65,(0,0,0))]}},.65),
+ 'scatto':({'rinculo':{'rot':[(0,(0,0,0)),(.08,(35,0,-20)),(.22,(-52,0,35)),(.4,(-46,0,42)),(.6,(0,0,0))],'pos':[(0,(0,0,0)),(.22,(-6,0,-6)),(.6,(0,0,0))]}},.6),
+ 'onda':({'rinculo':{'rot':[(0,(0,0,0)),(.2,(50,0,0)),(.34,(-58,0,0)),(.55,(-52,0,0)),(.85,(0,0,0))],'pos':[(0,(0,0,0)),(.2,(0,5,2)),(.34,(-2,-3,-5)),(.85,(0,0,0))]}},.85),
+ 'affondo':({'rinculo':{'pos':[(0,(0,0,0)),(.12,(0,-5,2)),(.24,(0,8,-3)),(.38,(0,7,-2.5)),(.6,(0,0,0))],'rot':[(0,(0,0,0)),(.12,(-20,0,0)),(.38,(-30,0,0)),(.6,(0,0,0))]}},.6),
+ 'fuoricampo':({'rinculo':{'rot':[(0,(0,0,0)),(.15,(40,0,-60)),(.3,(-60,0,70)),(.45,(-40,0,90)),(.7,(0,0,0))],'pos':[(0,(0,0,0)),(.3,(-6,2,-3)),(.7,(0,0,0))]}},.7),
+}
+MOSSE['mietitura']=MOSSE['giro']
+MOTOSEGA=({'catena':{'pos':[(0,(0,0,0)),(.05,(0,0,-.68))]},'rinculo':{'pos':[(0,(0,0,0)),(.0125,(.06,.05,0)),(.0375,(-.06,-.04,0)),(.05,(0,0,0))]}},.05)
+def in_file(A,L,loop,mira=None,osso_mira=('rinculo',)):
+    """verso il formato Bedrock (x specchiata, rotazioni x/y negate)"""
+    B={}
+    def conv(c,v):
+        if c=='scala': return [round(float(v),4)]*3
+        s=(-1,1,1) if c=='pos' else (-1,-1,1); return [r4(a*b) for a,b in zip(v,s)]
+    for b,ch in A.items():
+        o={}
+        for c,kf in ch.items():
+            n={'pos':'position','rot':'rotation','scala':'scale'}[c]
+            def w(v):
+                v=conv(c,v)
+                if mira and b in osso_mira and c!='scala': v=[(f"{x}*(q.is_sneaking ? {mira} : 1.0)" if x else 0.0) for x in v]
+                return v
+            if isinstance(kf,list):
+                ts=sorted({round(t,4) for t,_ in kf}); o[n]={f"{t:.4f}".rstrip('0').rstrip('.') if t else "0.0":w(val(kf,t)) for t in ts if t<=L+1e-6}
+            else: o[n]=w(kf)
+        B[b]=o
+    return {"loop":loop,"animation_length":round(L,4),"bones":B}

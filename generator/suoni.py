@@ -1,47 +1,160 @@
-import numpy as np, subprocess, os, wave
-SR=44100; rng=np.random.default_rng(7)
-def t_(d): return np.arange(int(SR*d))/SR
-def rum(d): return rng.standard_normal(int(SR*d))
-def pb(x,f):  # passa-basso doppio
-    X=np.fft.rfft(x); w=np.fft.rfftfreq(len(x),1/SR); return np.fft.irfft(X/(1+(w/f)**4)**.5,len(x))
-def pa(x,f): 
-    X=np.fft.rfft(x); w=np.fft.rfftfreq(len(x),1/SR); return np.fft.irfft(X*(w/f)**2/(1+(w/f)**4)**.5,len(x))
-def bp(x,a,b): return pa(pb(x,b),a)
-def salva(n,x,cart,v=.89):
-    x=np.concatenate([x,np.zeros(200)]); x=x/np.abs(x).max()*v; x[-400:]*=np.linspace(1,0,400); os.makedirs(cart,exist_ok=True)
-    w=f'/tmp/{n}.wav'; f=wave.open(w,'wb'); f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((x*32767).astype('<i2').tobytes());f.close()
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',w,'-c:a','libvorbis','-q:a','5','-map_metadata','-1',f'{cart}/{n}.ogg'],check=True)
-def sparo(d,crepa,corpo,fc,coda,tau,fcoda,sat=2.2,sub=55):
-    t=t_(d); x=pa(rum(d),1800)*np.exp(-t/.0022)*crepa
-    x+=pb(rum(d),fc)*np.exp(-t/corpo)*1.6
-    x+=np.sin(2*np.pi*(sub*t+ (sub*1.8)*.03*(1-np.exp(-t/.03))))*np.exp(-t/(corpo*1.5))*1.3
-    a=np.tanh(x*sat); c=pb(rum(d),fcoda)*(np.exp(-t/tau))*(1-np.exp(-t/.02))*coda
-    for e,g in((.071,.35),(.127,.22),(.213,.14)): c+=np.roll(a,int(e*SR))*(t>e)*g*np.exp(-t/tau*.5)*.35*coda
-    return a+pb(c,fcoda*1.6)
-def clic(d,ff,dur=.012,m=1):
-    t=t_(d); return (sum(np.sin(2*np.pi*f*t+i)*np.exp(-t/(dur*(1+.5*i))) for i,f in enumerate(ff))/len(ff)+pa(rum(d),2500)*np.exp(-t/.004)*.7)*m
-def mett(L,d):
-    o=np.zeros(int(SR*d))
-    for s,x in L: i=int(s*SR); n=min(len(x),len(o)-i); o[i:i+n]+=x[:n]
+"""Sounds of the pack: real recordings (registrazioni/, all CC0, see SOUND_CREDITS.md) cut, layered and mastered here.
+Every shot is made of three sounds played together by the script: the shot, the answer of the place (open air, room, cave) and,
+for the players far away, a distant boom."""
+import numpy as np, subprocess, os
+from numba import njit
+from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
+from fractions import Fraction
+SR=44100; rng=np.random.default_rng(7); QUI=os.path.dirname(os.path.abspath(__file__)); _m={}
+t_=lambda d:np.arange(int(SR*d))/SR
+rum=lambda d:rng.standard_normal(int(SR*d))
+def filtro(x,tipo,f,o=2): return sosfilt(butter(o,f,tipo,fs=SR,output='sos'),x)
+pb=lambda x,f,o=2:filtro(x,'low',f,o); pa=lambda x,f,o=2:filtro(x,'high',f,o); bp=lambda x,a,b,o=2:filtro(x,'band',[a,b],o)
+def reg(n):
+    if n not in _m: _m[n]=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',f'{QUI}/registrazioni/{n}.flac','-f','f64le','-'],capture_output=True,check=True).stdout,'<f8')
+    return _m[n].copy()
+def quante(n): return sum(1 for f in os.listdir(QUI+'/registrazioni') if f.rsplit('_',1)[0]==n)
+def vel(x,v):   # piu' lento e grave (v<1) o piu' veloce e acuto
+    f=Fraction(1/v).limit_denominator(60); return resample_poly(x,f.numerator,f.denominator)
+def lungo(x,n): return x[:n] if len(x)>=n else np.concatenate([x,np.zeros(n-len(x))])
+@njit(cache=True)
+def inviluppo(x,att,ril):
+    o=np.empty_like(x); e=0.
+    for i in range(len(x)):
+        a=abs(x[i]); e=a+(e-a)*(att if a>e else ril); o[i]=e
     return o
-def sibilo(d,f0,f1,k=1):
-    t=t_(d); n=rum(d); o=np.zeros_like(t); 
-    for i in range(6):
-        f=f0*(f1/f0)**(i/5); o+=bp(n,f*.8,f*1.25)*np.exp(-((t/d-(.25+.1*i))/.16)**2)
-    return o*k
+def comprimi(x,k,ril=.018,fondo=-66,att=.0004):
+    """output level = level^k: brings up the quiet end of a recording; below 'fondo' dB it closes, so the hiss stays down"""
+    x=x/np.abs(x).max(); e=inviluppo(x,np.exp(-1/(att*SR)),np.exp(-1/(ril*SR)))+1e-7; g=e**(k-1); s=10**(fondo/20); return x*g*np.minimum(1,(e/s)**1.6)
+def sfuma(x,a=.0008,b=.04):
+    x=x.copy(); n=max(2,int(a*SR)); x[:n]*=np.linspace(0,1,n); n=min(len(x),int(b*SR)); x[-n:]*=np.cos(np.linspace(0,np.pi/2,n))**2; return x
+def salva(n,x,cart,liv=-13,tetto=.94,q=5):
+    """level measured on the loudest 60 ms, so all the weapons keep the balance decided here; soft limiter"""
+    x=pa(x,32); w=int(.06*SR); r=np.sqrt(np.convolve(x**2,np.ones(w)/w,'same').max()) if len(x)>w else np.sqrt((x**2).mean()); x=x*10**(liv/20)/r
+    a=np.abs(x); x=np.where(a>.6,np.sign(x)*(.6+(tetto-.6)*np.tanh((a-.6)/(tetto-.6))),x); os.makedirs(cart,exist_ok=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f64le','-ar',str(SR),'-ac','1','-i','-','-c:a','libvorbis','-q:a',str(q),'-map_metadata','-1','-fflags','+bitexact','-flags:a','+bitexact','-serial_offset','1',f'{cart}/{n}.ogg'],input=sfuma(x,.0004,min(.06,len(x)/SR/3)).tobytes(),check=True)
+
+# ---------------------------------------------------------------- spari
+# arma: registrazione, velocita', durata, corpo, colpo grave (Hz, forza), brillantezza, secondo strato (registrazione, velocita', forza), livello dB
+VOCI={
+'vipera':('ppq',1.0,.42,.5,(74,.5),1.0,None,-13.5),'falco':('ppq',1.07,.42,.4,(82,.4),1.15,None,-13.5),'scorpione':('ppq',1.14,.34,.35,(88,.35),1.1,('ppsh',1.1,.3),-14),
+'centurione':('m1911',.98,.5,.7,(62,.7),.9,None,-13),'tk30':('bersa',.9,.46,.6,(72,.6),1.2,('ppsh',.92,.35),-13),'titano':('m1911',.8,.7,1.0,(46,1.1),.95,('m1917',.95,.5),-11.5),
+'sceriffo':('sw',.88,.62,.8,(54,.8),1.1,('m1911',.86,.35),-12),'mastino':('sw',1.0,.55,.7,(60,.7),1.25,None,-12.3),
+'vespa':('ppsh',1.08,.32,.4,(84,.4),1.1,None,-14),'cobra':('m45',1.0,.36,.5,(76,.5),1.0,None,-14),'gangster':('m45',.86,.42,.8,(60,.7),.85,('m1911',.95,.4),-13.3),'mantide':('ppsh',1.22,.24,.3,(96,.35),1.15,None,-14.8),'um45':('m45',.92,.4,.75,(64,.65),.9,('m1911',1.05,.3),-13.5),
+'lupo':('ar15',1.0,.5,.6,(66,.65),1.15,None,-12.5),'grifone':('ar15',1.06,.48,.5,(70,.6),1.05,('sks',1.1,.25),-12.6),'gx36':('ar15',.94,.48,.6,(64,.65),1.0,None,-12.5),
+'orso':('ak',1.0,.55,.8,(56,.8),1.0,None,-12),'drago':('sks',.92,.62,.8,(54,.85),1.05,('ar15',.84,.4),-11.8),'veterano':('m1917',1.06,.62,.7,(54,.8),1.05,None,-11.6),'svk63':('mosin',1.05,.7,.8,(52,.85),1.05,('ak',.92,.3),-11.5),
+'aquila':('tikka',1.0,.95,.8,(50,.9),1.1,None,-11.2),'artico':('m1917',.93,.95,.9,(46,1.0),1.1,('tikka',.92,.45),-11),'tuono':('m1917',.72,1.1,1.3,(36,1.4),1.0,('nova',.74,.6),-10),'cacciatore':('marlin',1.0,.75,.7,(58,.75),1.1,None,-12),
+'rinoceronte':('nova',.96,.75,1.0,(48,1.1),.95,None,-11.3),'doppietta':('model12',.86,.85,1.2,(44,1.2),.9,('nova',.86,.35),-10.8),'bufalo':('daly',1.05,.6,.9,(52,.9),1.0,None,-11.6),'ks12':('mossberg',1.0,.62,.95,(50,1.0),.95,None,-11.5),
+'martello_mg':('mosin',1.08,.42,.9,(56,.9),.95,('ak',1.0,.5),-11.8),'tempesta':('ar15',1.12,.2,.5,(74,.7),1.0,None,-13),
+}
+# armi silenziate di serie o con il silenziatore: registrazioni di una pistola silenziata, piu' gravi per i calibri maggiori
+SIL={'pistola':(1.0,.3,(120,.18),1.0,-19),'mitra':(1.06,.26,(110,.2),.9,-19.5),'fucile':(.88,.36,(92,.32),.95,-18),'grosso':(.74,.45,(74,.45),.85,-17),'pompa':(.62,.5,(62,.6),.75,-16)}
+def grave(f,d,g):   # colpo di pressione: seno breve che scende, saturato: le armoniche si sentono anche dalle casse piccole
+    t=t_(d); return np.tanh(2.6*np.sin(2*np.pi*(f*t+f*1.8*.016*(1-np.exp(-t/.016)))))*np.exp(-t/(1.35/f))*g*(1-np.exp(-t/.0008))
+def modella(x,t1,t2,m,fermo=.0035):
+    """keeps the real attack, then replaces the uneven decay of the recording with a double exponential: t1 = body, t2 = end"""
+    x=x/np.abs(x).max(); t=np.arange(len(x))/SR; e=inviluppo(x,np.exp(-1/(.0003*SR)),np.exp(-1/(.012*SR)))+1e-6; i=int(np.abs(x).argmax())/SR
+    u=np.maximum(0,t-i-fermo); v=np.exp(-u/t1)*(1-m)+m*np.exp(-u/t2); q=np.clip(u/.02,0,1)*.88; g=(v/e)**q; return x*g*np.minimum(1,(e/2.5e-4)**1.2)
+def brillante(x,f,db): return x+pa(x,f,1)*(10**(db/20)-1)
+def sparo(nome,k,v,dur,corpo,sub,luce,strato):
+    n=int(dur*SR); x=lungo(vel(reg(f'{nome}_{k}'),v),n); t1=.016+.018*corpo; a=modella(x,t1,dur*.27,.19)
+    y=brillante(pa(a,160),2600,7*luce)+pb(a,500)*.5
+    b=lungo(modella(pb(vel(reg(f'{nome}_{k}'),v*.64),1400),t1*1.5,dur*.25,.2),n); y+=np.tanh(b*2)*corpo*.5
+    if strato: s=reg(f'{strato[0]}_{(k-1)%quante(strato[0])+1}'); y+=brillante(lungo(modella(vel(s,strato[1]),t1,dur*.27,.19),n),2600,5)*strato[2]
+    y+=grave(sub[0],dur,sub[1]*.42); y=np.tanh(y*1.1)
+    t=np.arange(n)/n; return y*np.minimum(1,(1-t)/.5)**1.2
+# ---------------------------------------------------------------- risposta dell'ambiente
+def coda(nome,k,v,dur,tau,f,ritardo=.07):   # aria aperta: il ritorno vero registrato a media distanza, spianato
+    x=vel(reg(f'{nome}_{k}'),v); i=int(ritardo*SR); x=lungo(x[i:],int(dur*SR)); x=x/np.abs(x).max(); e=inviluppo(x,np.exp(-1/(.004*SR)),np.exp(-1/(.05*SR)))+1e-5
+    t=np.arange(len(x))/SR; y=x/e**.78*np.minimum(1,(e/4e-4)**1.5)*(np.exp(-t/tau)+.22*np.exp(-t/(tau*2.6)))*(1-np.exp(-t/.012)); d=t_(.05); d=np.random.default_rng(k).standard_normal(len(d))*np.exp(-d/.012); d/=np.sqrt((d**2).sum()); return pb(pa(y*.35+fftconvolve(y,d)[:len(y)]*.8,70),f,1)   # un po' diffuso: il primo ritorno non deve sembrare un secondo sparo
+def eco(rt,dur,luce,primi,seme):   # risposta all'impulso di un ambiente chiuso
+    r=np.random.default_rng(seme); t=t_(dur); h=np.zeros(len(t))
+    for lo,hi,q in((60,300,1.0),(300,1200,1.0),(1200,4000,.62*luce),(4000,11000,.32*luce)): h+=bp(r.standard_normal(len(t)),lo,hi)*np.exp(-6.9*t/(rt*q))*(1 if lo<1200 else .8*luce)
+    h*=1-np.exp(-t/.009); h/=np.abs(h).max()
+    for g,a in primi: h[int(g*SR)]+=a*r.choice([-1,1])*4
+    return h
+STANZA=eco(.42,.6,1.0,[(.0043,.8),(.0071,.7),(.0117,.6),(.0163,.5),(.0229,.45),(.031,.3)],3)
+GROTTA=eco(2.3,2.3,.55,[(.021,.5),(.038,.45),(.061,.4),(.097,.34),(.143,.26),(.21,.2),(.29,.14)],5)
+def riverbero(nome,k,v,ir,dur,f): x=comprimi(lungo(vel(reg(f'{nome}_{k}'),v),int(.35*SR)),.62); y=fftconvolve(x,ir)[:int(dur*SR)]; return pb(pa(y,60),f,1)
+def lontano(nome,k,v,f,dur):
+    x=lungo(vel(reg(f'{nome}_{k}'),v),int(dur*SR)); x=comprimi(x,.5,.05,-60); y=pb(pb(x,f),f*1.6); t=np.arange(len(y))/SR; y=y/np.abs(y).max()*(1-np.exp(-t/.004))*(np.exp(-t/.34)+.25*np.exp(-t/.9)); d=t_(.09); d=np.random.default_rng(k).standard_normal(len(d))*np.exp(-d/.025); d/=np.sqrt((d**2).sum()); y=y*.4+fftconvolve(y,d)[:len(y)]*.8; e=int(.31*SR); y[e:]+=pb(y[:-e],f*.6)*.35; return y
+CODE={'pistola':('m_ppq',1.0,.95,.17,5200,-20.5,('ppq',1.0)),'fucile':('m_ar15',1.0,1.25,.25,4800,-18.5,('ar15',1.0)),'pesante':('m_tikka',.94,1.8,.42,4200,-16.5,('m1917',.9)),'pompa':('m_nova',.95,1.4,.3,3600,-17.5,('nova',.92)),'silenziata':('m_sil',1.0,.5,.1,3400,-29,('ppq_sil',1.0))}
+
+# ---------------------------------------------------------------- meccaniche, lame, esplosioni
+def mecc(n,k=1,v=1.0,comp=.72,basso=0): 
+    x=comprimi(vel(reg(f'{n}_{k}'),v),comp,.02,-50); x=pa(x,90); return pb(x,8500,1)+bp(x,150,900,1)*.9+(pb(vel(x,.7),700)[:len(x)]*basso if basso else 0)   # microfoni vicinissimi: meno punta, piu' corpo
+def mett(L):
+    d=max(s+len(x)/SR for s,x in L); o=np.zeros(int(SR*d)+2)
+    for s,x in L: i=int(s*SR); o[i:i+len(x)]+=x
+    return o
+def metallo(d,modi,colpo=.5):   # modi di vibrazione di un pezzo di metallo
+    t=t_(d); return sum(a*np.sin(2*np.pi*f*t+f)*np.exp(-t/q) for f,a,q in modi)+pa(rum(d),3000)*np.exp(-t/.0016)*colpo
+def bossolo(seme,grosso=False):
+    r=np.random.default_rng(seme); s=.45 if grosso else 1; o=[]; T=0; g=1.
+    for i in range(5):
+        d=.2; m=[(f*s*r.uniform(.985,1.015),a*r.uniform(.6,1),q) for f,a,q in((3120,.7,.03),(4870,1,.045),(7350,.7,.03),(9900,.4,.018))]; o.append((T,metallo(d,m,.35)*g)); T+=r.uniform(.05,.12)*(.75**i)+.018; g*=r.uniform(.4,.65)
+    return mett(o)
+def ronzio(d,giri,seme):  # motosega a due tempi: scoppi del motore attraverso la marmitta, piu' la catena
+    r=np.random.default_rng(seme); n=int(d*SR); x=np.zeros(n); p=0.
+    while p<n: i=int(p); x[i]=r.uniform(.75,1.15); p+=SR/giri*r.normal(1,.012)
+    t=t_(.05); ir=sum(a*np.sin(2*np.pi*f*t)*np.exp(-t/q) for f,a,q in((170,1,.012),(420,.9,.007),(980,.7,.004),(2300,.45,.002),(4100,.2,.0012))); y=np.tanh(fftconvolve(x,ir)[:n]*1.6)
+    c=bp(r.standard_normal(n),2500,9000)*(.55+.45*np.sin(2*np.pi*giri*1.7*np.arange(n)/SR)); return y+c*.16
+def boato(d,seme):   # esplosione: colpi di fucile a pompa e di grosso calibro molto rallentati, pressione, detriti che ricadono
+    r=np.random.default_rng(seme); n=int(d*SR); t=np.arange(n)/SR; k=seme%2+1; y=np.zeros(n)
+    for nome,v,g,t1 in(('nova',.46,1.,.09),('m1917',.38,.9,.13),('m_tikka',.5,.7,.2)): y+=brillante(lungo(modella(vel(reg(f'{nome}_{k}'),v),t1,d*.24,.3,.01),n),1500,8)*g
+    y+=pb(r.standard_normal(n),150)*np.exp(-t/(d*.2))*3+grave(40,d,.9); y=np.tanh(y*1.3)
+    for _ in range(46): i=int((.18+r.exponential(.32))*SR); m=int(.02*SR); y[i:i+m]+=(bp(r.standard_normal(m),900,5200)*np.exp(-np.arange(m)/SR/.004)*r.uniform(.03,.16))[:max(0,n-i)] if i<n else 0
+    return y*np.minimum(1,(d-t)/(d*.3))
+
+def silenziato(k,v,dur,sub,luce):
+    n=int(dur*SR); x=lungo(vel(reg(f'ppq_sil_{k}'),v),n); a=modella(x,.013,dur*.2,.09); return np.tanh((pa(a,130)*luce+pb(a,700)*1.1+grave(sub[0],dur,sub[1]))*1.2)
+
 def tutti(c):
-    S=lambda n,x,v=.89:salva(n,x,c,v)
-    S('sparo_pistola',sparo(.55,1.6,.028,3200,.35,.11,1500)); S('sparo_pistola_pesante',sparo(.7,1.5,.04,2400,.45,.14,1200,sub=48)); S('sparo_magnum',sparo(1.0,1.8,.055,2600,.6,.22,1100,2.8,44))
-    S('sparo_silenziata',sparo(.3,.35,.02,900,.12,.05,500,1.2,90)+np.concatenate([np.zeros(1500),clic(.3,[2100,3300])[:-1500]])*.18,.55)
-    S('sparo_smg',sparo(.42,1.5,.022,3000,.28,.09,1500,2.2,62)); S('sparo_fucile',sparo(.8,2.0,.034,3800,.5,.19,1400,2.8,50)); S('sparo_battaglia',sparo(.95,2.0,.046,3000,.6,.23,1200,3,44))
-    S('sparo_cecchino',sparo(1.9,2.4,.06,3400,.8,.5,1000,3.4,40)); S('sparo_antimateriale',sparo(2.2,2.4,.09,2400,1.0,.6,800,4,32)); S('sparo_pompa',sparo(1.1,1.5,.075,2000,.6,.25,900,3.2,40))
-    S('sparo_mitragliatrice',sparo(.7,1.9,.036,3000,.4,.16,1300,2.8,46)); S('sparo_minigun',sparo(.34,1.7,.02,3400,.25,.08,1500,2.4,56))
-    S('sparo_lanciagranate',np.tanh(2.2*(np.sin(2*np.pi*(70*t_(.7)+5*(1-np.exp(-t_(.7)/.03))))*np.exp(-t_(.7)/.09)*1.4+pb(rum(.7),1100)*np.exp(-t_(.7)/.04)))+pb(rum(.7),500)*np.exp(-t_(.7)/.16)*.35); t=t_(1.5); S('sparo_razzo',sparo(1.5,1.6,.06,2200,.5,.3,900,3.2,38)+bp(rum(1.5),300,3200)*(1-np.exp(-t/.05))*np.exp(-t/.5)*1.3)
-    S('vuoto',clic(.12,[1900,3100,4700]),.5); S('caricatore_via',mett([(0,clic(.1,[900,1500])),(.05,bp(rum(.12),700,2600)*np.exp(-t_(.12)/.05)*.4)],.22),.6)
-    S('caricatore_dentro',mett([(0,bp(rum(.09),600,2400)*.35),(.08,clic(.12,[700,1200,2300],.018,1.2))],.25),.7); S('carrello',mett([(0,clic(.1,[1300,2400,3900])),(.03,bp(rum(.07),1500,5000)*.35),(.11,clic(.12,[950,1900,3200],.016,1.3))],.28),.7)
-    S('otturatore',mett([(0,clic(.1,[1100,2100])),(.07,bp(rum(.1),900,3500)*.35),(.18,clic(.1,[1300,2600])),(.26,bp(rum(.09),900,3500)*.35),(.36,clic(.12,[800,1700,3000],.018,1.3))],.55),.7)
-    S('pompa_azione',mett([(0,bp(rum(.1),400,2200)*.5),(.08,clic(.1,[620,1300],.02,1.2)),(.2,bp(rum(.09),400,2200)*.5),(.28,clic(.12,[540,1150,2300],.024,1.4))],.46),.8)
-    S('cartuccia',mett([(0,bp(rum(.05),800,3000)*.4),(.04,clic(.1,[1500,2700],.01))],.16),.5); S('bossolo',mett([(0,clic(.2,[4200,6100,7900],.03,.8)),(.11,clic(.15,[4500,6400],.022,.5)),(.18,clic(.12,[4700,6900],.015,.3))],.35),.35)
-    S('fendente',sibilo(.32,500,2600),.6); S('fendente_pesante',sibilo(.45,220,1100),.7); S('scatto_lama',sibilo(.38,900,5200)+np.concatenate([np.zeros(3000),clic(.38,[3600,5400,7300],.09,.5)[:-3000]]),.65)
-    t=t_(.4); S('impatto_lama',pb(rum(.4),2200)*np.exp(-t/.03)*1.2+clic(.4,[2800,4300],.03,.4),.7); t=t_(.9); S('impatto_pesante',np.tanh(3*(np.sin(2*np.pi*(46*t+2.2*(1-np.exp(-t/.05))))*np.exp(-t/.16)+pb(rum(.9),900)*np.exp(-t/.09)))+pb(rum(.9),500)*np.exp(-t/.3)*.3)
-    t=t_(1.0); f=np.cumsum(np.full(len(t),92.))/SR; saw=2*(f%1)-1; mo=np.tanh(2*(saw+.5*(2*((f*2)%1)-1)))*(.8+.2*np.sin(2*np.pi*23*t))+pb(rum(1.0),3000)*.35; S('motosega_taglio',pb(mo,3800),.6)
+    """writes every ogg and returns {event: [files]}; files that share an event are picked at random by the game"""
+    E={}
+    def S(ev,x,liv=-16,i=None,**k): n=ev+(f'_{i}' if i else ''); salva(n,x,c,liv,**k); E.setdefault(ev,[]).append(n)
+    for id,(nome,v,dur,corpo,sub,luce,strato,liv) in VOCI.items():
+        q=quante(nome); 
+        for i in range(3): k=i%q+1; S('sparo_'+id,sparo(nome,k,v*(1+(i-1)*.012),dur,corpo,sub,luce,strato),liv,i+1)
+    for cl,(v,dur,sub,luce,liv) in SIL.items():
+        for i in range(3): S('sparo_sil_'+cl,silenziato(i+1,v,dur,sub,luce)+lungo(mecc('sm_scarrella',2,1.25),int(dur*SR))*.10,liv,i+1)
+    for i in(1,2):   # lanciagranate e razzo: tonfo della carica, piu' il soffio del motore
+        x=lungo(modella(pb(vel(reg(f'nova_{i}'),.62),1700),.05,.16,.16),int(.8*SR)); S('sparo_gl6',np.tanh((x*1.3+grave(62,.8,1.3)+lungo(mecc('po_pompa',1,.8),int(.8*SR))*.12)*1.2),-12.5,i)
+        t=t_(1.7); r=rum(1.7); soffio=(bp(r,250,3800)*.9+pb(rum(1.7),260)*2.2)*(1-np.exp(-t/.03))*(np.exp(-t/.28)+.25*np.exp(-t/.8))*(1+.25*pb(rum(1.7),30)*8); x=lungo(comprimi(vel(reg(f'model12_{i}'),.7),.5),len(t)); S('sparo_rl7',np.tanh(x*1.1+grave(44,1.7,1.0)+soffio*.55),-11,i)
+        S('esplosione',boato(1.9,i),-10,i); S('esplosione_lontana',pb(boato(2.4,i+4),260),-13,i)
+    for cl,(m,v,dur,tau,f,liv,(near,nv)) in CODE.items():
+        for i in(1,2):
+            S('coda_aperto_'+cl,coda(m,i,v,dur,tau,f),liv,i,q=4); S('coda_stanza_'+cl,riverbero(near,i,nv,STANZA,.55,7500),liv+1.5,i,q=4)
+            S('coda_grotta_'+cl,riverbero(near,i,nv*.96,GROTTA,1.5 if cl=='silenziata' else 2.3,3400),liv,i,q=4)
+            if cl!='silenziata': S('lontano_'+cl,lontano(m,i,v*.9,{'pistola':1500,'fucile':1250,'pesante':900,'pompa':1000}[cl],1.7),-15,i,q=4)
+    M=lambda ev,L,liv=-20:[S(ev,x,liv,i) for i,x in enumerate(L,1)]
+    fam={'pi':'pistola','ar':'fucile','ak':'ak','sm':'mitra','bo':'bolt','gr':'grande'}
+    for a,b in fam.items():
+        M('via_'+b,[mecc(f'{a}_via',k) for k in range(1,quante(a+'_via')+1)],-21); M('dentro_'+b,[mecc(f'{a}_dentro',k,basso=.3) for k in range(1,quante(a+'_dentro')+1)],-19)
+    M('arma_pistola',[mecc('pi_carrello',1),mecc('pi_carrello',2)],-19); M('arma_fucile',[mecc('ar_carrello',1),mecc('ar_carrello',2)],-19); M('arma_ak',[mecc('ak_scarrella',1),mecc('ak_scarrella',2)],-18.5); M('arma_mitra',[mecc('sm_scarrella',1),mecc('sm_scarrella',2)],-19)
+    M('arma_grande',[mecc('ak_scarrella',1,.74),mecc('ak_scarrella',2,.74)],-17.5)
+    M('pompa_azione',[mecc('po_pompa',1,basso=.5),mecc('po_pompa',2,basso=.5)],-16.5); M('leva_azione',[mecc('le_leva',1,1.05,basso=.3)],-17.5); M('otturatore',[mecc('bo_otturatore',1),mecc('bo_otturatore',2)],-17.5)
+    M('cartuccia',[mecc('po_cartuccia',k)[:int(.5*SR)] for k in(1,2,3)],-20.5); M('cartuccia_leva',[mecc('le_cartuccia',k)[:int(.5*SR)] for k in(1,2)],-20.5)
+    M('tamburo_apri',[mecc('tm_apri')],-21); M('tamburo_espelli',[mett([(0,mecc('tm_espelli')),(.12,bossolo(11)*.28),(.19,bossolo(12)*.22)])],-22); M('tamburo_colpi',[mecc('tm_colpi',1),mecc('tm_colpi',2)],-22); M('tamburo_chiudi',[mett([(0,mecc('tm_gira')[:int(.35*SR)]*.4),(.3,mecc('tm_chiudi'))])],-20)
+    M('canne_apri',[mett([(0,mecc('po_apri',1,.8,basso=.5)),(.16,bossolo(21,1)*.16)])],-19); M('canne_chiudi',[mecc('po_chiudi',1,.72,basso=.7)],-17); M('nastro_dentro',[mett([(0,mecc('gr_dentro',1,.8,basso=.4)),(.2,mecc('ak_dentro',1,.75,basso=.5))])],-17.5); M('razzo_dentro',[mett([(0,mecc('po_pompa',1,.6,basso=.6)),(.55,mecc('ak_dentro',1,.62,basso=.6))])],-17)
+    M('vuoto',[mecc('pi_vuoto'),mecc('ar_vuoto')],-23); M('selettore',[mecc('selettore',1),mecc('selettore',2)],-24)
+    M('bossolo',[bossolo(s) for s in(1,2,3,4)],-28); M('bossolo_cal12',[pb(bossolo(s,1),5200) for s in(5,6,7)],-28)
+    M('fendente',[pa(mecc('fend_leggero',k,.82+.05*k,.8),170) for k in range(1,5)],-21); M('fendente_pesante',[pa(mecc('fend_pesante',k,.72,.8),150,4) for k in range(1,5)],-19); M('estrai_lama',[mecc('estrai_lama',1),mecc('estrai_lama',2)],-21); M('estrai_pugnale',[mecc('estrai_pugnale',1),mecc('estrai_pugnale',2)],-23)
+    M('scatto_lama',[mett([(0,mecc('fend_leggero',1,.62)),(.06,mecc('estrai_lama',1,1.1)*.5)])],-18)
+    imp=[]
+    for i in range(1,4):   # lama nel bersaglio: taglio della stoffa e della carne, con un filo di metallo
+        t=t_(.34); r=rum(.34); imp.append(np.tanh((pb(r,380)*np.exp(-t/.028)*3+bp(rum(.34),600,3400)*(np.exp(-t/.02)+.35*np.exp(-((t-.055)/.022)**2)))*1.4)+lungo(mecc('cozzo',i,1.1),len(t))*.14)
+    M('impatto_lama',imp,-17); M('impatto_pesante',[np.tanh(grave(52,.8,1.5)+pb(rum(.8),700)*np.exp(-t_(.8)/.05)*1.6+pb(rum(.8),260)*np.exp(-t_(.8)/.2)*.8+lungo(mecc('cozzo',i,.55),int(.8*SR))*.2) for i in(1,2)],-13.5)
+    M('motosega_taglio',[ronzio(1.0,118,1),ronzio(1.0,124,2)],-15); M('canne_giro',[np.tanh((ronzio(.55,96,4)*.4+bp(rum(.55),700,2600)*.8)*np.linspace(.3,1,int(.55*SR)))],-21); M('spruzzo',[pa(rum(1.1),2600)*(1-np.exp(-t_(1.1)/.03))*np.minimum(1,(1.1-t_(1.1))/.2)*(.8+.2*np.sin(2*np.pi*5*t_(1.1)))],-24)
+    return E
+def anticipi(E,c):
+    """ticks before the loudest click of the mechanical sounds"""
+    o={}
+    for ev,F in E.items():
+        if ev.startswith(('via_','dentro_','arma_','cartuccia','tamburo','canne_a','canne_c','nastro','razzo_d','otturatore','pompa_','leva_')):
+            P=[]
+            for f in F: x=np.abs(np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',f'{c}/{f}.ogg','-f','f64le','-'],capture_output=True,check=True).stdout,'<f8')); P.append(int(np.flatnonzero(x>x.max()*.7)[0])/SR)
+            k=round(np.mean(P)*20); o.update({ev:k} if k else {})
+    return o
+if __name__=='__main__':
+    import sys,time; t=time.time(); E=tutti(sys.argv[1]); print(len(E),'events',sum(map(len,E.values())),'files',sum(os.path.getsize(f'{sys.argv[1]}/{f}') for f in os.listdir(sys.argv[1]))//1024,'KB',round(time.time()-t),'s')

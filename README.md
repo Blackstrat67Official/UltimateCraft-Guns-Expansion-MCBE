@@ -1,6 +1,6 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 48 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, seven hand grenades, wearable body gear, three workbenches and an in-game manual. No experiments required.
+Minecraft Bedrock add-on (26.0 or newer): 56 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, seven hand grenades, wearable body gear, three workbenches and an in-game manual. No experiments required.
 
 **Status: beta.** Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
@@ -23,7 +23,7 @@ Preview computed from the window file, not an in-game screenshot:
 Three workbenches, made on the normal crafting table, each with its own window built from Minecraft's own interface pieces, so it follows your texture pack:
 
 - **Gunsmith Parts Bench**: turns materials into barrels, frames, mechanisms, stocks, sights, gear parts, ammunition and grenades. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
-- **Weapon Assembly Bench**: puts the parts together into the 35 firearms and the body gear. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
+- **Weapon Assembly Bench**: puts the parts together into the 43 firearms and the body gear. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
 - **Weapon Mod Bench**: makes the attachments and the coatings and puts them on your weapons. Recipe: 4 iron ingots, 1 redstone dust, 2 planks, 1 crafting table, 1 chest.
 
 Melee weapons and ammunition can still be made on the normal crafting table.
@@ -51,11 +51,14 @@ Some guns lack a slot: revolvers take no suppressor, guns with a built-in suppre
 
 ## Coatings
 
-A coating repaints a whole weapon, attachments included, whether they are mounted before or after. Make it in the Coatings tab of the Weapon Mod Bench, then tap it in the first tab: it goes in the Skin slot, and tapping the slot takes it off and gives it back. It works on all 48 weapons; melee weapons keep wear, enchantments and name.
+A coating repaints a whole weapon, attachments included, whether they are mounted before or after. Make it in the Coatings tab of the Weapon Mod Bench, then tap it in the first tab: it goes in the Skin slot, and tapping the slot takes it off and gives it back. It works on all 56 weapons; melee weapons keep wear, enchantments and name.
 
 | Coating | Look | Cost |
 |---|---|---|
 | All Black | Blued steel, matte polymer and ebony | 2 black dye, 1 coal, 2 iron nuggets |
+| Crimson Tiger | Deep red with black stripes | 2 red dye, 1 black dye, 2 iron nuggets |
+| Ender | Dark purple with bright teal cracks | 1 ender pearl, 1 black dye, 2 iron nuggets |
+| Woodland | Classic forest camouflage | 2 green dye, 1 coal, 2 iron nuggets |
 
 ![Coatings](docs/coatings.png)
 
@@ -113,6 +116,17 @@ Single bulletproof vests, to wear on their own:
 | Ceramic Vest IV | 50% |
 
 The Kessler Plate Carrier stops 30%, the Bulwark Armor 45%. This comes on top of the normal armor points.
+
+## Special weapons
+
+![New weapons](docs/new-weapons.png)
+
+| Weapon | How it works |
+|---|---|
+| Ravelin FT-2 Salamander | Hold to spray fire up to 10 blocks. Leaves flames on the ground. Useless under water |
+| Norden XB-4 Crossbow | Silent. Bolts drop with distance and can often be picked up again |
+| Norden RG-1 Railgun | Charges for almost a second, then pierces up to six enemies |
+| Kessler P9 Burst | Three shots per pull |
 
 ## Explosives
 

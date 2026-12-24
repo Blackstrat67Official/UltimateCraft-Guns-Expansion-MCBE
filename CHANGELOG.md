@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0-beta
+- Eight new firearms:
+  - Ravelin FT-2 Salamander, a flamethrower that leaves fire on the ground and goes out under water.
+  - Norden XB-4 Crossbow, silent and scoped; its bolts drop with distance and can often be picked up again.
+  - Norden RG-1 Railgun, which charges for a moment and goes through six enemies in a line.
+  - Kessler P9 Burst (three shots per pull), Cordell Stub 12 (sawed-off double barrel), Varga C-9 Carbine, Arden HR-50 Grizzly (.50 assault rifle) and Harlan LMG-7 (light machine gun with a drum).
+- New ammo: Flamethrower Fuel, Crossbow Bolts, Energy Cell.
+- Three new coatings, for all 56 weapons and their attachments: Crimson Tiger, Ender and Woodland. The pattern runs across the parts of the weapon.
+- New sounds for flamethrower, crossbow and railgun, and new pages in the Field Manual.
+
 ## 1.8.0-beta
 - Seven hand grenades with 3D models: frag, impact, sticky, smoke, flashbang, incendiary and toxic gas. The left hand pulls the ring, the right one throws; crouch for a short toss. Grenades bounce on walls and floors, and the counter at the top right shows how many you have left.
 - Four new armor sets (16 pieces), each with its own bonus: Norden Wraith ghillie suit (tighter crouched shots), Ravelin Mastiff bomb suit (80% less explosion damage, no blinding), Varga Biosafe hazmat suit (no gas, poison or fire) and Falk Airborne (crouch while falling to open a parachute, seen by the other players).

@@ -1,0 +1,43 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:combat_boots",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_combat_boots"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.combat_boots.name"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:wearable": {
+    "slot": "slot.armor.feet",
+    "protection": 2
+   },
+   "minecraft:durability": {
+    "max_durability": 400
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_feet",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "arsenale:kevlar_fabric"
+      ],
+      "repair_amount": "q.max_durability * 0.3"
+     }
+    ]
+   }
+  }
+ }
+}

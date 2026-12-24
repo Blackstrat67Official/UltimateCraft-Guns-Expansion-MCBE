@@ -1,0 +1,22 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:ballistic_plate",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_ballistic_plate"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.ballistic_plate.name"
+   },
+   "minecraft:max_stack_size": 64
+  }
+ }
+}

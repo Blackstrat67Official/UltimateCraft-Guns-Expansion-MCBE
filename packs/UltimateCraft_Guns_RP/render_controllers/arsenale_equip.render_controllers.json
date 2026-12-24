@@ -1,0 +1,22 @@
+{
+ "format_version": "1.8.0",
+ "render_controllers": {
+  "controller.render.arsenale.equip": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "(variable.is_enchanted ?? 0.0) ? Material.enchanted : Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.default",
+    "Texture.enchanted"
+   ],
+   "part_visibility": [
+    {
+     "*": "!(c.is_first_person ?? 0.0)"
+    }
+   ]
+  }
+ }
+}

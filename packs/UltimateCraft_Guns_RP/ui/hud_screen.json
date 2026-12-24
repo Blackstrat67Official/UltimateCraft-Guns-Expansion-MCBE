@@ -316,6 +316,54 @@
      "$id": "ars:40",
      "$tex": "textures/ui/arsenale/40"
     }
+   },
+   {
+    "a41@hud.ars_arma": {
+     "$id": "ars:41",
+     "$tex": "textures/ui/arsenale/41"
+    }
+   },
+   {
+    "a42@hud.ars_arma": {
+     "$id": "ars:42",
+     "$tex": "textures/ui/arsenale/42"
+    }
+   },
+   {
+    "a43@hud.ars_arma": {
+     "$id": "ars:43",
+     "$tex": "textures/ui/arsenale/43"
+    }
+   },
+   {
+    "a44@hud.ars_arma": {
+     "$id": "ars:44",
+     "$tex": "textures/ui/arsenale/44"
+    }
+   },
+   {
+    "a45@hud.ars_arma": {
+     "$id": "ars:45",
+     "$tex": "textures/ui/arsenale/45"
+    }
+   },
+   {
+    "a46@hud.ars_arma": {
+     "$id": "ars:46",
+     "$tex": "textures/ui/arsenale/46"
+    }
+   },
+   {
+    "a47@hud.ars_arma": {
+     "$id": "ars:47",
+     "$tex": "textures/ui/arsenale/47"
+    }
+   },
+   {
+    "a48@hud.ars_arma": {
+     "$id": "ars:48",
+     "$tex": "textures/ui/arsenale/48"
+    }
    }
   ]
  },

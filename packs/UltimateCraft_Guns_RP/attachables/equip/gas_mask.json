@@ -1,0 +1,25 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "arsenale:gas_mask",
+   "materials": {
+    "default": "armor",
+    "enchanted": "armor_enchanted"
+   },
+   "textures": {
+    "default": "textures/entity/arsenale/equip_gas_mask",
+    "enchanted": "textures/misc/enchanted_actor_glint"
+   },
+   "geometry": {
+    "default": "geometry.arsenale.equip.gas_mask"
+   },
+   "scripts": {
+    "parent_setup": "variable.helmet_layer_visible = 0.0;"
+   },
+   "render_controllers": [
+    "controller.render.arsenale.equip"
+   ]
+  }
+ }
+}

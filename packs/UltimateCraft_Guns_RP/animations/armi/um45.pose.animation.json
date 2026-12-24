@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.um45.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      70.478,
+      56.8041,
+      -63.6142
+     ],
+     "position": [
+      -6.2446,
+      3.9555,
+      -8.7314
+     ],
+     "scale": [
+      0.7,
+      0.7,
+      0.7
+     ]
+    }
+   }
+  },
+  "animation.arsenale.um45.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.6,
+      -2.42
+     ],
+     "scale": [
+      0.76,
+      0.76,
+      0.76
+     ]
+    }
+   }
+  }
+ }
+}

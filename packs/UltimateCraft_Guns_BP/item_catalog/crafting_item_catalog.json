@@ -18,7 +18,8 @@
        "arsenale:ombra",
        "arsenale:titano",
        "arsenale:sceriffo",
-       "arsenale:mastino"
+       "arsenale:mastino",
+       "arsenale:tk30"
       ]
      },
      {
@@ -30,7 +31,8 @@
        "arsenale:vespa",
        "arsenale:cobra",
        "arsenale:gangster",
-       "arsenale:mantide"
+       "arsenale:mantide",
+       "arsenale:um45"
       ]
      },
      {
@@ -44,7 +46,9 @@
        "arsenale:grifone",
        "arsenale:drago",
        "arsenale:spettro",
-       "arsenale:veterano"
+       "arsenale:veterano",
+       "arsenale:gx36",
+       "arsenale:av9"
       ]
      },
      {
@@ -56,7 +60,8 @@
        "arsenale:aquila",
        "arsenale:artico",
        "arsenale:tuono",
-       "arsenale:cacciatore"
+       "arsenale:cacciatore",
+       "arsenale:svk63"
       ]
      },
      {
@@ -67,7 +72,8 @@
       "items": [
        "arsenale:rinoceronte",
        "arsenale:doppietta",
-       "arsenale:bufalo"
+       "arsenale:bufalo",
+       "arsenale:ks12"
       ]
      },
      {
@@ -77,7 +83,9 @@
       },
       "items": [
        "arsenale:martello_mg",
-       "arsenale:tempesta"
+       "arsenale:tempesta",
+       "arsenale:gl6",
+       "arsenale:rl7"
       ]
      },
      {
@@ -100,6 +108,24 @@
        "arsenale:falce",
        "arsenale:motosega"
       ]
+     },
+     {
+      "group_identifier": {
+       "icon": "arsenale:plate_carrier",
+       "name": "arsenale:itemGroup.name.equip"
+      },
+      "items": [
+       "arsenale:combat_helmet",
+       "arsenale:plate_carrier",
+       "arsenale:combat_pants",
+       "arsenale:combat_boots",
+       "arsenale:bulwark_helmet",
+       "arsenale:bulwark_armor",
+       "arsenale:bulwark_legs",
+       "arsenale:bulwark_boots",
+       "arsenale:nv_helmet",
+       "arsenale:gas_mask"
+      ]
      }
     ]
    },
@@ -118,6 +144,8 @@
        "arsenale:muni_762",
        "arsenale:muni_cal12",
        "arsenale:muni_50",
+       "arsenale:muni_40mm",
+       "arsenale:muni_rocket",
        "arsenale:short_barrel",
        "arsenale:canna",
        "arsenale:heavy_barrel",
@@ -134,7 +162,10 @@
        "arsenale:tactical_stock",
        "arsenale:reflex_sight",
        "arsenale:rifle_scope",
-       "arsenale:suppressor"
+       "arsenale:suppressor",
+       "arsenale:kevlar_fabric",
+       "arsenale:ballistic_plate",
+       "arsenale:optic_tube"
       ]
      },
      {

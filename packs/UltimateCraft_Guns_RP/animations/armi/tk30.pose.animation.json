@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.tk30.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      70.405,
+      58.0474,
+      -62.38
+     ],
+     "position": [
+      -6.203,
+      3.3624,
+      -9.2639
+     ],
+     "scale": [
+      0.82,
+      0.82,
+      0.82
+     ]
+    }
+   }
+  },
+  "animation.arsenale.tk30.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.6,
+      -2.38
+     ],
+     "scale": [
+      0.78,
+      0.78,
+      0.78
+     ]
+    }
+   }
+  }
+ }
+}

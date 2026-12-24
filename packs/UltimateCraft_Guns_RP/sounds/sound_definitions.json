@@ -205,6 +205,18 @@
     }
    ]
   },
+  "arsenale.sparo_lanciagranate": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_lanciagranate",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
   "arsenale.sparo_magnum": {
    "category": "player",
    "min_distance": 8.0,
@@ -272,6 +284,18 @@
    "sounds": [
     {
      "name": "sounds/arsenale/sparo_pompa",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_razzo": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_razzo",
      "volume": 1.0,
      "load_on_low_memory": true
     }

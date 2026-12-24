@@ -1,0 +1,43 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:combat_helmet",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_combat_helmet"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.combat_helmet.name"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:wearable": {
+    "slot": "slot.armor.head",
+    "protection": 2
+   },
+   "minecraft:durability": {
+    "max_durability": 340
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_head",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "arsenale:kevlar_fabric"
+      ],
+      "repair_amount": "q.max_durability * 0.3"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -122,6 +122,30 @@
   "arsenale_motosega": {
    "textures": "textures/items/arsenale/motosega"
   },
+  "arsenale_tk30": {
+   "textures": "textures/items/arsenale/tk30"
+  },
+  "arsenale_um45": {
+   "textures": "textures/items/arsenale/um45"
+  },
+  "arsenale_gx36": {
+   "textures": "textures/items/arsenale/gx36"
+  },
+  "arsenale_av9": {
+   "textures": "textures/items/arsenale/av9"
+  },
+  "arsenale_svk63": {
+   "textures": "textures/items/arsenale/svk63"
+  },
+  "arsenale_ks12": {
+   "textures": "textures/items/arsenale/ks12"
+  },
+  "arsenale_gl6": {
+   "textures": "textures/items/arsenale/gl6"
+  },
+  "arsenale_rl7": {
+   "textures": "textures/items/arsenale/rl7"
+  },
   "arsenale_muni_9mm": {
    "textures": "textures/items/arsenale/muni_9mm"
   },
@@ -139,6 +163,12 @@
   },
   "arsenale_muni_50": {
    "textures": "textures/items/arsenale/muni_50"
+  },
+  "arsenale_muni_40mm": {
+   "textures": "textures/items/arsenale/muni_40mm"
+  },
+  "arsenale_muni_rocket": {
+   "textures": "textures/items/arsenale/muni_rocket"
   },
   "arsenale_short_barrel": {
    "textures": "textures/items/arsenale/short_barrel"
@@ -190,6 +220,45 @@
   },
   "arsenale_suppressor": {
    "textures": "textures/items/arsenale/suppressor"
+  },
+  "arsenale_kevlar_fabric": {
+   "textures": "textures/items/arsenale/kevlar_fabric"
+  },
+  "arsenale_ballistic_plate": {
+   "textures": "textures/items/arsenale/ballistic_plate"
+  },
+  "arsenale_optic_tube": {
+   "textures": "textures/items/arsenale/optic_tube"
+  },
+  "arsenale_combat_helmet": {
+   "textures": "textures/items/arsenale/combat_helmet"
+  },
+  "arsenale_plate_carrier": {
+   "textures": "textures/items/arsenale/plate_carrier"
+  },
+  "arsenale_combat_pants": {
+   "textures": "textures/items/arsenale/combat_pants"
+  },
+  "arsenale_combat_boots": {
+   "textures": "textures/items/arsenale/combat_boots"
+  },
+  "arsenale_bulwark_helmet": {
+   "textures": "textures/items/arsenale/bulwark_helmet"
+  },
+  "arsenale_bulwark_armor": {
+   "textures": "textures/items/arsenale/bulwark_armor"
+  },
+  "arsenale_bulwark_legs": {
+   "textures": "textures/items/arsenale/bulwark_legs"
+  },
+  "arsenale_bulwark_boots": {
+   "textures": "textures/items/arsenale/bulwark_boots"
+  },
+  "arsenale_nv_helmet": {
+   "textures": "textures/items/arsenale/nv_helmet"
+  },
+  "arsenale_gas_mask": {
+   "textures": "textures/items/arsenale/gas_mask"
   }
  }
 }

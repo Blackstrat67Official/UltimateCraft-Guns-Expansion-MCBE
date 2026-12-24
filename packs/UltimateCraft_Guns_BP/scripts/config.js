@@ -29,6 +29,14 @@ export const GUNS = {
   bufalo: {"name": "Varga XS-12", "group": "shotguns", "damage": 2.5, "fireDelay": 7, "auto": false, "magazine": 12, "reload": 2.8, "ammo": "cal12", "range": 24, "spread": 6.5, "pellets": 7, "fov": 56, "sound": "pompa", "recoil": 2.2, "pierce": 1, "scope": false, "hud": "25"},
   martello_mg: {"name": "Falk LMG-88", "group": "heavy", "damage": 7, "fireDelay": 2, "auto": true, "magazine": 100, "reload": 4.2, "ammo": "762", "range": 100, "spread": 3.4, "pellets": 1, "fov": 50, "sound": "mitragliatrice", "recoil": 1.0, "pierce": 1, "scope": false, "hud": "26"},
   tempesta: {"name": "Ravelin Cyclone XM-9", "group": "heavy", "damage": 5, "fireDelay": 1, "auto": true, "magazine": 200, "reload": 5.0, "ammo": "556", "range": 90, "spread": 4.0, "pellets": 1, "fov": 58, "sound": "minigun", "recoil": 0.6, "pierce": 1, "scope": false, "hud": "27", "spinUp": 12},
+  tk30: {"name": "Volkov TK-30", "group": "handguns", "damage": 7, "fireDelay": 4, "auto": false, "magazine": 8, "reload": 1.5, "ammo": "9mm", "range": 54, "spread": 2.0, "pellets": 1, "fov": 56, "sound": "pistola", "recoil": 1.2, "pierce": 1, "scope": false, "hud": "41"},
+  um45: {"name": "Norden UM-45", "group": "smgs", "damage": 7, "fireDelay": 3, "auto": true, "magazine": 25, "reload": 2.1, "ammo": "magnum", "range": 54, "spread": 2.4, "pellets": 1, "fov": 52, "sound": "smg", "recoil": 0.9, "pierce": 1, "scope": false, "hud": "42"},
+  gx36: {"name": "Norden GX-36", "group": "rifles", "damage": 6.5, "fireDelay": 2, "auto": true, "magazine": 30, "reload": 2.2, "ammo": "556", "range": 95, "spread": 1.9, "pellets": 1, "fov": 46, "sound": "fucile", "recoil": 0.85, "pierce": 1, "scope": false, "hud": "43"},
+  av9: {"name": "Volkov AV-9 Silent", "group": "rifles", "damage": 10, "fireDelay": 3, "auto": true, "magazine": 20, "reload": 2.3, "ammo": "762", "range": 75, "spread": 1.8, "pellets": 1, "fov": 46, "sound": "silenziata", "recoil": 0.8, "pierce": 1, "scope": false, "hud": "44"},
+  svk63: {"name": "Volkov SVK-63", "group": "snipers", "damage": 21, "fireDelay": 10, "auto": false, "magazine": 10, "reload": 2.8, "ammo": "762", "range": 170, "spread": 4.0, "pellets": 1, "fov": 30, "sound": "battaglia", "recoil": 2.2, "pierce": 3, "scope": true, "hud": "45"},
+  ks12: {"name": "Volkov KS-12", "group": "shotguns", "damage": 2.8, "fireDelay": 7, "auto": false, "magazine": 8, "reload": 2.5, "ammo": "cal12", "range": 26, "spread": 6.0, "pellets": 8, "fov": 54, "sound": "pompa", "recoil": 2.4, "pierce": 1, "scope": false, "hud": "46"},
+  gl6: {"name": "Ravelin GL-6", "group": "heavy", "damage": 14, "fireDelay": 14, "auto": false, "magazine": 6, "reload": 4.0, "ammo": "40mm", "range": 90, "spread": 1.2, "pellets": 1, "fov": 50, "sound": "lanciagranate", "recoil": 2.0, "pierce": 1, "scope": false, "hud": "47", "reloadType": "cylinder", "blast": {"radius": 3.2, "speed": 1.7, "gravity": 0.045}},
+  rl7: {"name": "Volkov RL-7", "group": "heavy", "damage": 30, "fireDelay": 8, "auto": false, "magazine": 1, "reload": 3.4, "ammo": "rocket", "range": 140, "spread": 0.8, "pellets": 1, "fov": 46, "sound": "razzo", "recoil": 2.8, "pierce": 1, "scope": false, "hud": "48", "blast": {"radius": 4.6, "speed": 3.0, "gravity": 0.004}},
 };
 
 // cooldown = seconds between two special moves
@@ -48,4 +56,9 @@ export const MELEE = {
   motosega: {"damage": 5, "special": "chainsaw", "cooldown": 0, "heavy": false, "hud": "40", "name": "Timberline CS-50 Chainsaw", "twoHanded": true},
 };
 
-export const AMMO = {"9mm": "9mm Ammo", "magnum": ".357 Magnum / .45 Ammo", "556": "5.56mm Ammo", "762": "7.62mm Ammo", "cal12": "12 Gauge Shells", "50": ".50 Cal Ammo"};
+export const AMMO = {"9mm": "9mm Ammo", "magnum": ".357 Magnum / .45 Ammo", "556": "5.56mm Ammo", "762": "7.62mm Ammo", "cal12": "12 Gauge Shells", "50": ".50 Cal Ammo", "40mm": "40mm Grenade", "rocket": "HE Rocket"};
+
+// Grenades and rockets: set breakBlocks to true to let them destroy the terrain
+export const EXPLOSIONS = { breakBlocks: false, causeFire: false };
+
+export const GEAR = ["combat_helmet", "plate_carrier", "combat_pants", "combat_boots", "bulwark_helmet", "bulwark_armor", "bulwark_legs", "bulwark_boots", "nv_helmet", "gas_mask"];

@@ -1,9 +1,9 @@
 """Finestra dei due banchi (ui/server_form.json), fatta con i pezzi dell'interfaccia di Minecraft: pannelli, linguette, caselle e pulsanti vanilla.
 Cosi' segue anche i pacchetti di texture dell'utente. Le posizioni (SLOT) devono coincidere con quelle di banchi.js"""
-from componenti import *; from equipaggiamento import EQUIP, PROIETTILI; from hud import hud_id, figura; import modificatori as MO
+from componenti import *; from equipaggiamento import EQUIP, PROIETTILI; from hud import hud_id, figura; import modificatori as MO; from rivestimenti import RIVESTIMENTI, vestito
 L_,A_=318,188; SEGNO='§u§c§g§e'; SCELTO='§0§1'; PRONTO='§0§2'; CHIUSO='§0§3'
 TEMI={'parts':dict(segno=SEGNO+'§1',titolo='Gunsmith Parts Bench'),'assembly':dict(segno=SEGNO+'§2',titolo='Weapon Assembly Bench'),'mods':dict(segno=SEGNO+'§4',titolo='Weapon Mod Bench')}; MONTA=SEGNO+'§3'
-S=dict(tab=0,cell=7,craft=27,craftMany=28,result=29,name=30,statNames=31,statValues=32,about=33,category=34,cost=35,message=43,total=44)
+S=dict(tab=0,cell=8,craft=28,craftMany=29,result=30,name=31,statNames=32,statValues=33,about=34,category=35,cost=36,message=44,total=45)
 CN="form_buttons"; TX={"binding_name":"#form_button_text","binding_type":"collection","binding_collection_name":CN}; DET={"binding_type":"collection_details","binding_collection_name":CN}
 vista=lambda e,t="#visible":{"binding_type":"view","source_property_name":e,"target_property_name":t}
 ha=lambda s:f"(not ((#form_button_text - '{s}') = #form_button_text))"; manca=lambda s:f"((#form_button_text - '{s}') = #form_button_text)"
@@ -22,18 +22,19 @@ def tasto(w,h,off,sopra,press,l=3):
 def fila(nome,w,h,x,y,figli,l=2): return {nome:{"type":"stack_panel","orientation":"horizontal","size":[w,h],"layer":l,**AN(x,y),"collection_name":CN,"controls":figli}}
 def posto(n,i,w,h,controlli): return {f"{n}{i}":{"type":"panel","size":[w,h],"collection_index":i,"controls":controlli}}
 V="textures/ui/"
-def linguette(): return fila('linguette',140,25,4,0,[posto('l',S['tab']+i,20,25,[{"tasto@common.button":tasto(20,25,V+"TabTopBack",V+"TabTopBackHover",V+"TabTopBackHover",1)},{"scelta":img(V+"TabTopFront",20,26,0,0,4,[TX,vista(ha(SCELTO))])},{"icona":icona_ui(14,14,3,5,6)}]) for i in range(7)],1)
+def linguette(n=7):   # il banco dei modificatori ne ha otto, un po' piu' strette
+    w=20 if n<8 else 17; return fila('linguette',w*n,25,4,0,[posto('l',S['tab']+i,w,25,[{"tasto@common.button":tasto(w,25,V+"TabTopBack",V+"TabTopBackHover",V+"TabTopBackHover",1)},{"scelta":img(V+"TabTopFront",w,26,0,0,4,[TX,vista(ha(SCELTO))])},{"icona":icona_ui(14 if n<8 else 13,14 if n<8 else 13,3 if n<8 else 2,5 if n<8 else 6,6)}]) for i in range(n)],1)
 def casella(i,n='c'): return posto(n,i,26,26,[{"tasto@common.button":tasto(26,26,V+"cell_image",V+"cell_image_normal",V+"recipe_book_touch_cell_selected",1)},{"scelta":img(V+"recipe_book_touch_cell_selected",26,26,0,0,4,[TX,vista(ha(SCELTO))])},{"icona":icona_ui(22,22,2,2,6)}])
 def officina():
-    """scheda di montaggio: a sinistra le armi e i pezzi che si hanno, a destra l'arma con i suoi quattro attacchi"""
+    """scheda di montaggio: a sinistra le armi e i pezzi che si hanno, a destra l'arma con i suoi quattro attacchi e il rivestimento"""
     c=[{"libro":img(V+"dialog_background_opaque",148,166,0,22,4)},{"banco":img(V+"dialog_background_opaque",168,166,150,22,4)},
-     {"titolo":{"type":"label","text":"Weapon Mod Bench","localize":False,"shadow":False,"color":"$title_text_color","layer":6,"size":["default","default"],**AN(158,29)}},{"chiudi@common.close_button":{"$close_button_offset":[-1,23],"layer":20}},linguette()]
+     {"titolo":{"type":"label","text":"Weapon Mod Bench","localize":False,"shadow":False,"color":"$title_text_color","layer":6,"size":["default","default"],**AN(158,29)}},{"chiudi@common.close_button":{"$close_button_offset":[-1,23],"layer":20}},linguette(8)]
     uno=lambda n,i,w,h,x,y,k: c.append(fila('f_'+n,w,h,x,y,[posto(n,i,w,h,k)],6))
     uno('armi',S['category'],132,9,8,29,[{"t":testo(132,0,0,2)}]); uno('pezzi',S['about'],132,9,8,95,[{"t":testo(132,0,0,2)}])
     for r in range(4): c.append(fila(f'riga{r}',130,26,9,(40,66,106,132)[r],[casella(S['cell']+r*5+k) for k in range(5)],6))
     uno('messaggio',S['message'],132,22,8,161,[{"t":testo(132,0,0,2,.8)}])
     uno('arma',S['result'],152,56,158,40,[{"cella":img(V+"cell_image",152,56,0,0,1,[TX,vista(pieno)])},{"icona":icona_ui(108,54,22,1,3)}]); uno('nome',S['name'],152,9,158,99,[{"t":testo(152,0,0,2)}])
-    c.append(fila('attacchi',152,32,158,110,[posto('a',S['cost']+k,38,32,[{"tasto@common.button":tasto(22,22,V+"cell_image",V+"cell_image_normal",V+"recipe_book_touch_cell_selected",1)|{"offset":[8,0]}},{"no":img(V+"cell_image_red",22,22,8,0,3,[TX,vista(ha(CHIUSO))])},{"icona":icona_ui(18,18,10,2,5)},{"t":testo(38,0,23,4,.7,'center')}]) for k in range(4)],6))
+    c.append(fila('attacchi',152,32,158,110,[posto('a',S['cost']+k,30,32,[{"tasto@common.button":tasto(22,22,V+"cell_image",V+"cell_image_normal",V+"recipe_book_touch_cell_selected",1)|{"offset":[4,0]}},{"no":img(V+"cell_image_red",22,22,4,0,3,[TX,vista(ha(CHIUSO))])},{"icona":icona_ui(18,18,6,2,5)},{"t":testo(30,0,23,4,.7,'center')}]) for k in range(5)],6))
     uno('voci',S['statNames'],48,30,158,146,[{"t":testo(48,0,0,2,.8)}]); uno('barre',S['statValues'],100,30,208,146,[{"t":testo(100,0,0,2,.8)}])
     return {"type":"panel","size":[L_,A_],"layer":40,"bindings":[{"binding_name":"#title_text"},vista(f"(not ((#title_text - '{MONTA}') = #title_text))")],"controls":c}
 def finestra(t):
@@ -41,7 +42,7 @@ def finestra(t):
      {"titolo":{"type":"label","text":TEMI[t]['titolo'],"localize":False,"shadow":False,"color":"$title_text_color","layer":6,"size":["default","default"],**AN(158,29)}},
      {"freccia":img(V+"arrow_large",22,15,244,61,6)},{"chiudi@common.close_button":{"$close_button_offset":[-1,23],"layer":20}}]
     # linguette: quelle dietro stanno sotto il pannello, quella scelta sopra
-    c.append(linguette())
+    c.append(linguette(8 if t=='mods' else 7))
     uno=lambda n,i,w,h,x,y,k: c.append(fila('f_'+n,w,h,x,y,[posto(n,i,w,h,k)],6))
     uno('categoria',S['category'],132,9,8,29,[{"t":testo(132,0,0,2)}])
     for r in range(4):
@@ -68,8 +69,11 @@ def scrivi_finestra(BP,RP,J,PNG,nomi_armi,gruppi,mod):
       "ucge_benches":{"type":"panel","size":[L_,A_],"controls":[{f"{t}@server_form.ucge_{t}":{}} for t in [*TEMI,"install"]]},
       "long_form":{"modifications":[{"array_name":"bindings","operation":"insert_back","value":[{"binding_name":"#title_text"},vista(f"((#title_text - '{SEGNO}') = #title_text)")]}]},
       "main_screen_content":{"modifications":[{"array_name":"controls","operation":"insert_back","value":[{"ucge_form_factory":{"type":"panel","factory":{"name":"server_form_factory","control_ids":{"long_form":"@server_form.ucge_benches"}}}}]}]}})
-    for i in ARMI_FUOCO:   # arma al centro del riquadro, piu' definita di quella del contatore
-        f=figura(mod[i],256,128); xs=np.where(f[...,3].any(0))[0]; ys=np.where(f[...,3].any(1))[0]; PNG(f"{RP}/textures/ui/ucge/{i}.png",np.roll(f,((128-ys[0]-ys[-1]-1)//2,(256-xs[0]-xs[-1]-1)//2),(0,1)))
+    def centrale(m,**k): f=figura(m,256,128,**k); xs=np.where(f[...,3].any(0))[0]; ys=np.where(f[...,3].any(1))[0]; return np.roll(f,((128-ys[0]-ys[-1]-1)//2,(256-xs[0]-xs[-1]-1)//2),(0,1))
+    for i in mod.keys() & {*ARMI_FUOCO,*ARMI_MISCHIA}:   # arma al centro del riquadro, piu' definita di quella del contatore
+        PNG(f"{RP}/textures/ui/ucge/{i}.png",centrale(mod[i]))
+        for r in RIVESTIMENTI:
+            with vestito(mod[i],r) as m: PNG(f"{RP}/textures/ui/ucge/{i}_s{r}.png",centrale(m))
     # ricette per lo script
     ic=lambda i:f"textures/items/arsenale/{i}"; mat={k:{"name":n,"icon":"textures/"+t,**({"suffix":v[1:]} if v[0]=='*' else {"items":["minecraft:"+x for x in v.split('|')]})} for k,(n,t,v) in MATERIALI.items()}
     mat.update({k:{"name":v[0],"icon":ic(k),"items":["arsenale:"+k]} for k,v in COMPONENTI.items()})
@@ -77,10 +81,10 @@ def scrivi_finestra(BP,RP,J,PNG,nomi_armi,gruppi,mod):
     arma=lambda i:{"id":i,"name":nomi_armi[i],"icon":ic(i),"count":1,"about":f"{ARMI_FUOCO[i][5]} rounds, {MUNI[ARMI_FUOCO[i][7]][0]}","stats":statistiche(i),"cost":[[k,n] for k,n in ASSEMBLAGGIO[i].items()]}
     veste=lambda i:{"id":i,"name":EQUIP[i][0],"icon":ic(i),"count":1,"about":EQUIP[i][5],"stats":[["Armor",round(EQUIP[i][3]/8,2)],["Durability",round(EQUIP[i][4]/740,2)]],"cost":[[k,n] for k,n in EQUIP[i][6].items()]}
     pezzo=lambda k:{"id":k,"name":MO.MODS[k][0],"icon":ic(k),"count":1,"about":MO.MODS[k][6],"cost":[[a,n] for a,n in MO.MODS[k][7].items()]}
-    B={'parts_bench':{"name":"Gunsmith Parts Bench","theme":TEMI['parts']['segno'][len(SEGNO):],"hint":"Red means that some materials are missing. Tap an ingredient to see its name.","sounds":["arsenale.motosega_taglio","arsenale.cartuccia"],"tabs":[{"name":n,"icon":ic(i),"recipes":[parti(x) for x in L]} for n,i,L in SCHEDE_PARTI]},
-       'assembly_bench':{"name":"Weapon Assembly Bench","theme":TEMI['assembly']['segno'][len(SEGNO):],"hint":"Make the parts at the Gunsmith Parts Bench, then put them together here.","sounds":["arsenale.caricatore_dentro","arsenale.carrello"],"tabs":[{"name":n,"icon":ic(i),"recipes":[arma(x) for x in ARMI_FUOCO if ARMI_FUOCO[x][1]==g]} for g,n,i in gruppi if g not in('mischia','munizioni')]+[{"name":"Body Gear","icon":ic('plate_carrier'),"recipes":[veste(x) for x in EQUIP]}]},
-       'mod_bench':{"name":"Weapon Mod Bench","theme":TEMI['mods']['segno'][len(SEGNO):],"install":MONTA[len(SEGNO):],"hint":"Attachments fit only their own kind of weapon.","sounds":["arsenale.caricatore_via","arsenale.caricatore_dentro"],"tabs":[{"name":"Your weapons","icon":"textures/ui/anvil_icon","install":True,"recipes":[]}]+[{"name":n,"icon":ic(i),"recipes":[pezzo(k) for k in MO.MODS if MO.MODS[k][1]==g]} for g,n,i in (('pistole',"Handgun Attachments",'h_sup'),('mitragliette',"SMG Attachments",'s_holo'),('assalto',"Rifle Attachments",'a_scope'),('precisione',"Sniper Attachments",'n_thermal'),('pompa',"Shotgun Attachments",'g_choke'),('pesanti',"Heavy Attachments",'v_barrel'))]}}
-    for b in B.values(): assert len(b['tabs'])<=7 and all(len(t['recipes'])<=20 and all(len(r['cost'])<=8 for r in t['recipes']) for t in b['tabs'])
+    B={'parts_bench':{"name":"Gunsmith Parts Bench","theme":TEMI['parts']['segno'][len(SEGNO):],"hint":"Red means that some materials are missing. Tap an ingredient to see its name.","sounds":["arsenale.otturatore","arsenale.selettore"],"tabs":[{"name":n,"icon":ic(i),"recipes":[parti(x) for x in L]} for n,i,L in SCHEDE_PARTI]},
+       'assembly_bench':{"name":"Weapon Assembly Bench","theme":TEMI['assembly']['segno'][len(SEGNO):],"hint":"Make the parts at the Gunsmith Parts Bench, then put them together here.","sounds":["arsenale.dentro_fucile","arsenale.arma_fucile"],"tabs":[{"name":n,"icon":ic(i),"recipes":[arma(x) for x in ARMI_FUOCO if ARMI_FUOCO[x][1]==g]} for g,n,i in gruppi if g not in('mischia','munizioni')]+[{"name":"Body Gear","icon":ic('plate_carrier'),"recipes":[veste(x) for x in EQUIP]}]},
+       'mod_bench':{"name":"Weapon Mod Bench","theme":TEMI['mods']['segno'][len(SEGNO):],"install":MONTA[len(SEGNO):],"hint":"Attachments fit only their own kind of weapon.","sounds":["arsenale.via_bolt","arsenale.dentro_bolt"],"tabs":[{"name":"Your weapons","icon":"textures/ui/anvil_icon","install":True,"recipes":[]}]+[{"name":n,"icon":ic(i),"recipes":[pezzo(k) for k in MO.MODS if MO.MODS[k][1]==g]} for g,n,i in (('pistole',"Handgun Attachments",'h_sup'),('mitragliette',"SMG Attachments",'s_holo'),('assalto',"Rifle Attachments",'a_scope'),('precisione',"Sniper Attachments",'n_thermal'),('pompa',"Shotgun Attachments",'g_choke'),('pesanti',"Heavy Attachments",'v_barrel'))]+[{"name":"Coatings","icon":ic(RIVESTIMENTI[1]['oggetto']),"recipes":[{"id":r['oggetto'],"name":r['oggetto_nome'],"icon":ic(r['oggetto']),"count":1,"about":r['testo'],"cost":[[a,n] for a,n in r['costo'].items()]} for r in RIVESTIMENTI.values()]}]}}
+    for b in B.values(): assert len(b['tabs'])<=(8 if b.get('install') else 7) and all(len(t['recipes'])<=20 and all(len(r['cost'])<=8 for r in t['recipes']) for t in b['tabs'])
     righe=lambda o:json.dumps(o,ensure_ascii=False)
     s="// Workbench recipes. cost = [material or part, amount]\nexport const MATERIALS = {\n"+"".join(f"  {k}: {righe(v)},\n" for k,v in mat.items())+"};\n\nexport const BENCHES = {\n"
     for k,b in B.items():

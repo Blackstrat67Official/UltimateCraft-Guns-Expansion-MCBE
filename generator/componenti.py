@@ -1,0 +1,81 @@
+"""Parti dei fucili: modelli delle icone, costi e ricette dei due banchi."""
+from pezzi import *; from dati import *
+RGx=lambda y=112,x=12,z=-32: euler(0,0,z)@euler(x,0,0)@euler(0,y,0)
+def d_canna(m): canna(m,0,-7,7,1.6); m.cil((0,0,5.5),2.3,2.4,'acciaio',n=12); m.cil((0,0,-6),2.0,.8,'acciaio_medio',n=12)
+def d_corta(m): canna(m,0,-3.4,3.2,1.5); m.cil((0,0,2.3),2.4,1.8,'acciaio',n=12); m.b((0,-1.3,1.6),(.9,1.0,1.4),'acciaio'); m.cil((0,0,-2.9),1.9,.6,'acciaio_medio',n=12)
+def d_pesante(m):
+    canna(m,0,-8,8,2.3); m.cil((0,0,6.3),3.1,3.2,'acciaio',n=12)
+    for z in(-3.6,-2.4,-1.2,0,1.2,2.4): m.cil((0,0,z),2.75,.34,'acciaio_medio',n=12)
+    freno(m,0,-8.4,3.0,3.2)
+def d_castello(m):
+    m.bb((-1.1,-1.2,-5),(1.1,1.5,5),'acciaio'); m.bb((-1.2,-3.0,-4.4),(1.2,-1.2,-1.4),'acciaio'); m.bb((-1.0,-1.9,-1.4),(1.0,-1.2,4.6),'acciaio_medio')
+    m.slitta(0,1.5,-5,5,1.5,'acciaio_nero'); m.bb((1.1,.1,-3.4),(1.14,1.0,.4),'nero',facce=['east']); m.bb((-1.14,.1,-3.4),(-1.1,1.0,.4),'nero',facce=['west']); guardia(m,-1.2,2.2,-1.7,2.0,.8,'acciaio_medio')
+    for z in(-4.3,1.4,4.1): m.vite(1.1,-.4,z,.7)
+def d_telaio(m):
+    m.bb((-1.0,-.2,-5),(1.0,1.3,3.6),'polimero'); m.bb((-.7,1.3,-4.7),(.7,1.6,3.2),'acciaio_medio'); guardia(m,-2.8,.8,-.1,2.1,.8,'polimero'); impugnatura(m,4.6,1.6,2.5,-16,'polimero','zigrino',o=(0,.1,1.5))
+    m.slitta(0,-.65,-4.8,-2.8,1.3,'polimero'); m.vite(1.0,.5,.8,.6); m.vite(1.0,.5,-3.6,.5)
+def d_mec(m): m.bb((-1,-.3,-3.6),(1,2,3.2),'acciaio_medio'); m.vite(1,.9,2.2,.7); m.vite(1,.9,-2.6,.7); guardia(m,-2.4,1.4,-.2,2.4,.8,'acciaio'); m.b((0,-1.1,-.4),(.5,1.8,.5),'ottone',(-14,0,0)); [m.cil((0,2.5,-2+i*.5),1.0,.25,'cromo',n=8) for i in range(8)]
+def d_otturatore(m):
+    m.cil((0,0,.6),2.4,8.2,'acciaio_medio',n=12); m.cil((0,0,-4.3),1.7,1.8,'cromo',n=12); m.bb((-.5,1.0,-2.2),(.5,1.75,2.2),'acciaio'); m.bb((-1.24,-.4,-1.6),(1.24,.5,2.2),'nero',facce=['east','west'])
+    for a in range(0,360,60): r=euler(0,0,a)@np.array([0,.9,0]); m.b((r[0],r[1],-5.0),(.42,.5,.7),'cromo',(0,0,a))
+    m.b((2.0,.2,2.6),(1.9,.5,.5),'acciaio_nero'); m.cil((3.1,.2,2.6),1.0,1.0,'acciaio_nero',n=12); m.cil((0,0,5.1),1.5,1.0,'acciaio_nero',n=12)
+def d_cilindro(m):
+    m.cil((0,0,0),4.8,4.6,'acciaio_chiaro',n=12); m.cil((0,0,-2.6),1.3,.7,'acciaio_medio',n=12)
+    for i in range(6): r=euler(0,0,60*i)@np.array([0,1.45,0]); m.cil((r[0],r[1],-2.33),1.15,.06,'nero',n=12); m.cil((r[0],r[1],2.4),1.25,.3,'ottone',n=12); q=euler(0,0,60*i+30)@np.array([0,2.36,0]); m.b((q[0],q[1],-.7),(.7,.14,2.6),'nero',(0,0,60*i+30))
+def d_caricatore(m):
+    caricatore_polimero(m,0,3.4,n=6,l=1.15,w=1.6,p=2.9)
+    for i,y in enumerate((3.75,)): m.cil((0,y,.05),.72,2.5,'ottone',n=12); m.cil((0,y,-1.35),.5,.7,'rame',n=8)
+def d_tamburo(m):
+    m.cil((0,-1.2,0),6.6,2.6,'acciaio_nero','x',12); m.cil((0,-1.2,0),5.2,2.9,'acciaio_medio','x',12); m.cil((0,-1.2,0),1.5,3.2,'acciaio','x',12); m.bb((-.8,1.6,-1.6),(.8,4.0,1.6),'acciaio_nero')
+    for i in range(8): r=euler(45*i,0,0)@np.array([0,2.05,0]); m.cil((0,r[1]-1.2,r[2]),.7,3.0,'ottone','x',8)
+    m.cil((0,4.25,0),.66,2.6,'ottone',n=12)
+def d_motore(m):
+    m.cil((0,0,1.0),5.4,6.4,'acciaio_nero',n=12); m.cil((0,0,-2.6),4.4,1.0,'acciaio_medio',n=12); m.cil((0,0,-4.0),1.5,2.2,'cromo',n=12); m.cil((0,0,4.5),4.2,.8,'acciaio_medio',n=12)
+    for i in range(10): r=euler(0,0,36*i)@np.array([0,2.72,0]); m.b((r[0],r[1],1.0),(.42,.3,4.6),'rame',(0,0,36*i))
+    for i in range(8): r=euler(0,0,45*i)@np.array([0,1.5,0]); m.b((r[0],r[1],-4.5),(.55,.8,.8),'ottone',(0,0,45*i))
+    m.cil((0,0,-4.5),2.6,.7,'ottone',n=12); m.bb((-1.2,2.5,1.6),(1.2,3.7,3.8),'arancio'); m.bb((-1.6,-3.4,-.8),(1.6,-2.4,3.2),'acciaio')
+def d_imp(m): impugnatura(m,5.2,1.7,2.8,-16,'legno','legno_zigrino'); m.vite(.9,-1.2,.3,.5,'ottone')
+def d_calcio_l(m): calcio_legno(m,1,0,11,'legno')
+def d_calcio_t(m): calcio_telescopico(m,1,0,8,'polimero'); m.cil((0,1,-1.4),1.35,3.0,'acciaio_medio',n=12)
+def d_reflex(m): m.slitta(0,-1.0,-2.4,2.4,1.3,'acciaio_nero'); punto_rosso(m,-.55,0)
+def d_scope(m): cannocchiale(m,0,0,11,1.5,'acciaio_nero',2.4); m.cubi=[q for q in m.cubi if q.bone!='ottica']
+def d_silenz(m): silenziatore(m,0,4.5,2.4,9.5); m.cil((0,0,5.1),1.5,1.4,'acciaio_medio',n=12)
+# id: nome, disegno, vista, descrizione, costo
+I,CU,AU,NU,RE,CO,PL,GL,QZ,LE,WO,IB,RB,DI='iron','copper','gold','nugget','redstone','coal','planks','glass','quartz','leather','wool','iron_block','redstone_block','diamond'
+COMPONENTI={
+ 'short_barrel':("Short Barrel",d_corta,RGx(),"Machined tube for handguns and compact weapons.",{I:1,CU:1}),
+ 'canna':("Steel Barrel",d_canna,RGx(),"Rifled barrel, the heart of most weapons.",{I:2,CU:1}),
+ 'heavy_barrel':("Heavy Barrel",d_pesante,RGx(),"Thick barrel with a muzzle brake for powerful rounds.",{I:4,CU:2,QZ:1}),
+ 'polymer_frame':("Polymer Frame",d_telaio,RGx(z=-8),"Light frame for modern handguns and PDWs.",{I:1,CO:2,NU:2}),
+ 'steel_receiver':("Steel Receiver",d_castello,RGx(z=-14),"Solid body that holds every other part together.",{I:3,RE:1}),
+ 'meccanismo':("Trigger Assembly",d_mec,RGx(z=-8),"Trigger, spring and hammer.",{I:1,RE:1,NU:1}),
+ 'bolt_carrier':("Bolt Carrier Group",d_otturatore,RGx(),"Loads and locks each round.",{I:2,NU:3}),
+ 'revolver_cylinder':("Revolver Cylinder",d_cilindro,RGx(140,14,-10),"Six chambers, perfectly aligned.",{I:2,CU:1}),
+ 'box_magazine':("Box Magazine",d_caricatore,RGx(z=-10),"Spring-fed magazine.",{I:1,NU:2}),
+ 'drum_magazine':("Drum Magazine",d_tamburo,RGx(128,14,-6),"High capacity for heavy fire.",{I:3,CU:2,RE:1}),
+ 'rotary_motor':("Rotary Motor",d_motore,RGx(130,14,-10),"Spins the barrels of a minigun.",{IB:1,RB:1,CU:4,AU:2}),
+ 'impugnatura':("Weapon Grip",d_imp,RGx(z=-8),"Checkered grip for a firm hold.",{PL:2,CO:1,NU:1}),
+ 'wood_stock':("Wooden Stock",d_calcio_l,RGx(),"Classic walnut stock.",{PL:4,NU:2}),
+ 'tactical_stock':("Tactical Stock",d_calcio_t,RGx(),"Adjustable polymer stock.",{I:1,CO:2,LE:1}),
+ 'reflex_sight':("Reflex Sight",d_reflex,RGx(140,14,-6),"Red dot for quick aiming.",{GL:1,RE:2,AU:1,I:1}),
+ 'rifle_scope':("Rifle Scope",d_scope,RGx(),"Magnified optic for long range.",{GL:3,I:2,CU:1,QZ:1}),
+ 'suppressor':("Suppressor",d_silenz,RGx(),"Quiets the shot.",{I:2,WO:1,NU:2}),
+}
+# materiali: nome, icona nel gioco, oggetti accettati (o finale del nome per le famiglie)
+MATERIALI={I:("Iron Ingot","items/iron_ingot","iron_ingot"),CU:("Copper Ingot","items/copper_ingot","copper_ingot"),AU:("Gold Ingot","items/gold_ingot","gold_ingot"),NU:("Iron Nugget","items/iron_nugget","iron_nugget"),RE:("Redstone Dust","items/redstone_dust","redstone"),
+ CO:("Coal","items/coal","coal|charcoal"),PL:("Planks","blocks/planks_oak","*_planks"),GL:("Glass","blocks/glass","glass"),QZ:("Nether Quartz","items/quartz","quartz"),LE:("Leather","items/leather","leather"),WO:("Wool","blocks/wool_colored_white","*_wool"),
+ IB:("Block of Iron","blocks/iron_block","iron_block"),RB:("Block of Redstone","blocks/redstone_block","redstone_block"),DI:("Diamond","items/diamond","diamond"),'gunpowder':("Gunpowder","items/gunpowder","gunpowder"),'paper':("Paper","items/paper","paper"),'red_dye':("Red Dye","items/dye_powder_red","red_dye")}
+SCHEDE_PARTI=[("Barrels & Frames",'canna',['short_barrel','canna','heavy_barrel','polymer_frame','steel_receiver']),("Mechanisms",'bolt_carrier',['meccanismo','bolt_carrier','revolver_cylinder','box_magazine','drum_magazine','rotary_motor']),
+ ("Grips & Stocks",'wood_stock',['impugnatura','wood_stock','tactical_stock']),("Attachments",'rifle_scope',['reflex_sight','rifle_scope','suppressor']),("Ammunition",'muni_556',['muni_'+k for k in MUNI])]
+C_,S_,H_,P_,R_,T_,B_,Y_,X_,D_,O_,G_,W_,K_,F_,Z_,Q_='canna','short_barrel','heavy_barrel','polymer_frame','steel_receiver','meccanismo','bolt_carrier','revolver_cylinder','box_magazine','drum_magazine','rotary_motor','impugnatura','wood_stock','tactical_stock','reflex_sight','rifle_scope','suppressor'
+def _(*a): o={}; [o.__setitem__(x,o.get(x,0)+1) if isinstance(x,str) else o.update({x[0]:x[1]}) for x in a]; return o
+ASSEMBLAGGIO={
+ 'vipera':_(S_,P_,T_,G_,X_),'centurione':_(S_,R_,T_,G_,X_),'falco':_(C_,P_,T_,G_,X_,(AU,2)),'scorpione':_(S_,P_,T_,B_,G_,(X_,2)),'ombra':_(S_,P_,T_,G_,X_,Q_),'titano':_(H_,R_,T_,G_,X_,(DI,1)),'sceriffo':_(C_,R_,Y_,T_,G_),'mastino':_(S_,R_,Y_,T_,G_),
+ 'vespa':_(S_,P_,B_,T_,X_,F_),'cobra':_(C_,R_,B_,T_,G_,K_,X_),'gangster':_(C_,R_,B_,T_,G_,W_,D_),'mantide':_(S_,(P_,2),B_,T_,(X_,2),F_),
+ 'lupo':_(C_,R_,B_,T_,G_,K_,X_,F_),'orso':_(C_,R_,B_,T_,G_,W_,X_),'grifone':_(C_,(P_,2),B_,T_,G_,X_,F_),'drago':_(H_,R_,B_,T_,G_,K_,X_,Z_),'spettro':_(S_,R_,B_,T_,G_,K_,X_,Q_),'veterano':_(C_,R_,B_,T_,W_,X_),
+ 'aquila':_(H_,R_,B_,T_,W_,Z_),'artico':_(H_,R_,B_,T_,G_,K_,X_,Z_),'tuono':_((H_,2),(R_,2),(B_,2),T_,G_,K_,X_,Z_),'cacciatore':_(C_,R_,B_,T_,W_),
+ 'rinoceronte':_(C_,R_,B_,T_,G_,W_),'doppietta':_((C_,2),R_,T_,W_),'bufalo':_(C_,R_,B_,T_,G_,K_,D_,F_),
+ 'martello_mg':_((H_,2),(R_,2),B_,T_,G_,K_,D_),'tempesta':_((C_,6),(R_,2),O_,T_,(G_,2),(D_,2),(DI,2))}
+assert set(ASSEMBLAGGIO)==set(ARMI_FUOCO) and all(len(v)<=8 for v in ASSEMBLAGGIO.values())
+_M={'n':NU,'Q':CU,'P':'gunpowder','I':I,'H':'paper','r':'red_dye'}
+COSTO_MUNI={k:_(*[_M[c] for c in ing]) for k,(_n,_q,ing) in MUNI.items()}

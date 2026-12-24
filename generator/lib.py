@@ -240,7 +240,7 @@ MAT={
 LUCE=np.array([.35,.86,-.36]); LUCE/=np.linalg.norm(LUCE)
 ASSE=['z']
 def dipingi(q,f,w,h,ao,P,N,nas):
-    Pm=P; P=P[:,[0,2,1]] if ASSE[0]=='y' else P
+    Pm=P; P=P[:,[0,2,1]] if ASSE[0]=='y' else P[:,{0:[1,2,0],1:[0,2,1],2:[0,1,2]}[int(np.argmax(q.s))]]*(np.array([.45,.45,.8]) if q.mat.startswith('legno') else 1) if ASSE[0]=='lungo' else P
     base,gr,bd,luc,tipo=MAT[q.mat]; c=np.array(base,float); n=w*h
     a=np.full(n,255.); col=np.tile(c,(n,1))
     U,V=np.meshgrid((np.arange(w)+.5)/w,(np.arange(h)+.5)/h); u=U.ravel();v=V.ravel()
@@ -357,7 +357,7 @@ def impacchetta(rett,W):
         pos[i]=(x,y);x+=w;hr=max(hr,h)
     return pos,y+hr
 def cuoci(m,dens=10,maxW=512):
-    ASSE[0]='y' if m.info.get('classe')=='mischia' else 'z'
+    ASSE[0]={'mischia':'y','banco':'lungo'}.get(m.info.get('classe'),'z')
     C=np.array([q.c for q in m.cubi]);S=np.array([q.s/2 for q in m.cubi]);R=np.array([q.R for q in m.cubi])
     ossi=sorted({q.bone for q in m.cubi}); 
     # mani, fiamma, ottica non proiettano ombra sull'arma

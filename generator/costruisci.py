@@ -1,8 +1,8 @@
 import os, shutil, uuid, zipfile, sys
-from fendenti import *; import suoni; from hud import scrivi_hud, hud_id
+from fendenti import *; import suoni; from hud import scrivi_hud, hud_id; from componenti import *; from banchi import scrivi_banchi; from finestra import scrivi_finestra
 TAGM="q.equipped_item_any_tag('slot.weapon.mainhand', '%s')"; ATT="q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"; USO="query.main_hand_item_use_duration > 0.0"
 QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(QUI),'packs'); shutil.rmtree(OUT,ignore_errors=True)
-BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[1,3,0]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='1.3.0-beta'
+BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[1,4,0]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='1.4.0-beta'
 def J(p,o): os.makedirs(os.path.dirname(p),exist_ok=True); json.dump(o,open(p,'w'),ensure_ascii=False,indent=1 if 'models' not in p else None,separators=None if 'models' not in p else (',',':'))
 def PNG(p,a): os.makedirs(os.path.dirname(p),exist_ok=True); cv2.imwrite(p,a[...,[2,1,0,3]])
 def icona(m,rot,N=64,salta=('mano_d','mano_s','fiamma','ottica'),marg=2):
@@ -93,7 +93,7 @@ for id in ARMI:
         elif 'tamburo' in ossi or id=='doppietta': cfgA[id]['tipoRicarica']='tamburo'
         if id in('aquila','artico'): cfgA[id]['azione']='otturatore'
         if id=='tempesta': cfgA[id]['avvio']=12
-        cat_items[d[1]].append(id); unica(id,d[15]); ricetta(id,d[15]); nome=d[0]
+        cat_items[d[1]].append(id); nome=d[0]
     else:
         nome,dan,dur,mossa,att,ric=ARMI_MISCHIA[id]
         if id=='motosega':
@@ -117,8 +117,9 @@ def proiettile(m,x,z,d,h,punta,boss='ottone'):
     m.cil((x,h*.32,z),d,h*.62,boss,'y',12); m.cil((x,.05*h,z),d*1.12,h*.05,boss,'y',12); m.cil((x,h*.66,z),d*.82,h*.1,boss,'y',12)
     for i in range(6): m.cil((x,h*(.72+.047*i),z),d*.78*(1-(i/6.3)**2.1),h*.05,punta,'y',12)
 def cartuccia(m,x,z,d,h): m.cil((x,h*.12,z),d,h*.24,'ottone','y',12); m.cil((x,.02*h,z),d*1.12,h*.05,'ottone','y',12); m.cil((x,h*.6,z),d*.94,h*.74,'rosso','y',12); m.cil((x,h*.975,z),d*.5,h*.02,'nero','y',8)
-def fai(id,nome,dis,rot,cat,ing,n,tab,stack=64):
-    m=Modello(id); m.info['classe']='mischia'; dis(m); cuoci(m,10,512); PNG(f"{RP}/textures/items/arsenale/{id}.png",icona(m,rot)); oggetto(id,{"minecraft:max_stack_size":stack},cat); lang.append((f"item.arsenale.{id}.name",nome)); cat_items['munizioni'].append(id); unica(id,ing,tab); ricetta(id,ing,n,tab); modelli[id]=m
+def fai(id,nome,dis,rot,cat,ing=None,n=1,tab=None,stack=64):
+    m=Modello(id); m.info['classe']='mischia' if ing else 'parte'; dis(m); ing or smussa(m); cuoci(m,10,512); PNG(f"{RP}/textures/items/arsenale/{id}.png",icona(m,rot)); oggetto(id,{"minecraft:max_stack_size":stack},cat); lang.append((f"item.arsenale.{id}.name",nome)); cat_items['munizioni'].append(id); modelli[id]=m
+    if ing: unica(id,ing,tab); ricetta(id,ing,n,tab)
 RI=euler(20,0,0)@euler(0,-35,0); par={'9mm':(1.5,3.6,'rame'),'magnum':(1.7,4.4,'acciaio_medio'),'556':(1.0,6.2,'rame'),'762':(1.3,7.4,'rame'),'50':(1.9,10.5,'acciaio')}
 for k,(nome,n,ing) in MUNI.items():
     def dis(m,k=k):
@@ -126,15 +127,13 @@ for k,(nome,n,ing) in MUNI.items():
             if k=='cal12': cartuccia(m,x*1.55,z*1.4,2.1,6.2)
             else: d,h,p=par[k]; proiettile(m,x*d,z*d,d,h,p)
     fai('muni_'+k,nome,dis,RI,'items',ing,n,ING_MUNI)
-def d_canna(m): canna(m,0,-7,7,1.6); m.cil((0,0,5.5),2.3,2.4,'acciaio',n=12); m.cil((0,0,-6),2.0,.8,'acciaio_medio',n=12)
-def d_mec(m): m.bb((-1,-.3,-3.6),(1,2,3.2),'acciaio_medio'); m.vite(1,.9,2.2,.7); m.vite(1,.9,-2.6,.7); guardia(m,-2.4,1.4,-.2,2.4,.8,'acciaio'); m.b((0,-1.1,-.4),(.5,1.8,.5),'ottone',(-14,0,0)); [m.cil((0,2.5,-2+i*.5),1.0,.25,'cromo',n=8) for i in range(8)]
-def d_imp(m): impugnatura(m,5.2,1.7,2.8,-16,'legno','legno_zigrino'); m.vite(.9,-1.2,.3,.5,'ottone')
-for k,f in(('canna',d_canna),('meccanismo',d_mec),('impugnatura',d_imp)): fai(k,PARTI[k][0],f,RG if k=='canna' else RGp,'items',PARTI[k][2],1,ING)
+for k,(n_,f,R_,_d,_c) in COMPONENTI.items(): fai(k,n_,f,R_,'items')
+os.makedirs(BP+'/scripts',exist_ok=True); scrivi_banchi(BP,RP,J,PNG,lang); scrivi_finestra(BP,RP,J,PNG,{k:v[0] for k,v in ARMI_FUOCO.items()},GRUPPI,modelli); cat_items['banchi']=['parts_bench','assembly_bench']
 # ------- catalogo, lingue, texture
 J(f"{BP}/item_catalog/crafting_item_catalog.json",{"format_version":"1.21.60","minecraft:crafting_items_catalog":{"categories":[
  {"category_name":"equipment","groups":[{"group_identifier":{"icon":NS+i,"name":f"arsenale:itemGroup.name.{g}"},"items":[NS+x for x in cat_items[g]]} for g,_,i in GRUPPI[:-1]]},
- {"category_name":"items","groups":[{"group_identifier":{"icon":NS+GRUPPI[-1][2],"name":"arsenale:itemGroup.name.munizioni"},"items":[NS+x for x in cat_items['munizioni']]}]}]}})
-lang+= [(f"arsenale:itemGroup.name.{g}",n) for g,n,_ in GRUPPI]+[("action.arsenale.spara","Fire"),("action.arsenale.mossa","Special"),("action.arsenale.taglia","Cut")]
+ {"category_name":"items","groups":[{"group_identifier":{"icon":NS+GRUPPI[-1][2],"name":"arsenale:itemGroup.name.munizioni"},"items":[NS+x for x in cat_items['munizioni']]},{"group_identifier":{"icon":NS+"assembly_bench","name":"arsenale:itemGroup.name.banchi"},"items":[NS+x for x in cat_items['banchi']]}]}]}})
+lang+= [("arsenale:itemGroup.name.banchi","Workbenches")]+[(f"arsenale:itemGroup.name.{g}",n) for g,n,_ in GRUPPI]+[("action.arsenale.spara","Fire"),("action.arsenale.mossa","Special"),("action.arsenale.taglia","Cut")]
 for p,descr in((BP,"Behavior pack: items, recipes and scripts. Requires the resource pack."),(RP,"Resource pack: 3D models, textures, animations and sounds.")):
     os.makedirs(p+'/texts',exist_ok=True); J(p+'/texts/languages.json',["en_US","it_IT"])
     for l in("en_US","it_IT"): open(f"{p}/texts/{l}.lang",'w').write(f"pack.name={NOME}\npack.description={descr} v{ETICHETTA}\n"+"".join(f"{a}={b}\n" for a,b in(lang if p==RP else [])))
@@ -185,7 +184,7 @@ for f in sorted(os.listdir(RP+'/sounds/arsenale')):
     n=f[:-4]; g=n.startswith('sparo') and 'silenz' not in n; snd['arsenale.'+n]={"category":"player","min_distance":8.0 if g else 2.0,"max_distance":80.0 if g else 20.0,"sounds":[{"name":"sounds/arsenale/"+n,"volume":1.0 if g else .8,"load_on_low_memory":True}]}
 J(RP+'/sounds/sound_definitions.json',{"format_version":"1.20.20","sound_definitions":snd})
 # ------- script e manifest
-os.makedirs(BP+'/scripts',exist_ok=True); shutil.copy(QUI+'/script.js',BP+'/scripts/main.js')
+os.makedirs(BP+'/scripts',exist_ok=True); shutil.copy(QUI+'/script.js',BP+'/scripts/main.js'); shutil.copy(QUI+'/banchi.js',BP+'/scripts/benches.js')
 jl=lambda o:"{\n"+"".join(f"  {k}: {json.dumps(v,ensure_ascii=False)},\n" for k,v in o.items())+"}"
 EK={'nome':'name','gruppo':'group','danno':'damage','cadenza':'fireDelay','auto':'auto','caricatore':'magazine','ricarica':'reload','munizione':'ammo','gittata':'range','dispersione':'spread','pallini':'pellets','fov':'fov','suono':'sound','rinculo':'recoil','perfora':'pierce','ottica':'scope','hud':'hud','azione':'action','tipoRicarica':'reloadType','avvio':'spinUp','mossa':'special','attesa':'cooldown','pesante':'heavy','due':'twoHanded'}
 EV={'pistole':'handguns','mitragliette':'smgs','assalto':'rifles','precisione':'snipers','pompa':'shotguns','pesanti':'heavy','colpi':'shells','tamburo':'cylinder','sanguina':'bleed','giro':'spin','scatto':'dash','onda':'slam','affondo':'thrust','fuoricampo':'homerun','mietitura':'reap','motosega':'chainsaw'}
@@ -193,7 +192,7 @@ ing=lambda o:{k:{EK[a]:(EV.get(v,v) if a in('gruppo','tipoRicarica','mossa') els
 for k in cfgM: cfgM[k]['nome']=ARMI_MISCHIA[k][0]; cfgM[k]['due']=k in DUE_MANI or k=='motosega'
 open(BP+'/scripts/config.js','w').write("// Weapon ids are kept from the first release so existing worlds do not lose items; 'name' is what players see (see also texts/*.lang).\n// fireDelay = ticks between shots (20 ticks = 1 second); reload in seconds (the animation keeps its original length);\n// spread in degrees; fov = zoom while aiming (30 minimum, 110 maximum)\nexport const GUNS = "+jl(ing(cfgA))+";\n\n// cooldown = seconds between two special moves\nexport const MELEE = "+jl(ing(cfgM))+";\n\nexport const AMMO = "+json.dumps({k:v[0] for k,v in MUNI.items()},ensure_ascii=False)+";\n")
 u=lambda n:str(uuid.uuid5(uuid.NAMESPACE_URL,'arsenale-realistico/'+n)); ME=[1,26,0]
-J(BP+'/manifest.json',{"format_version":2,"header":{"name":"pack.name","description":"pack.description","uuid":u('bp'),"version":VER,"min_engine_version":ME},"modules":[{"type":"data","uuid":u('bpd'),"version":VER},{"type":"script","language":"javascript","entry":"scripts/main.js","uuid":u('bps'),"version":VER}],"dependencies":[{"uuid":u('rp'),"version":VER},{"module_name":"@minecraft/server","version":"2.5.0"}],"metadata":{"product_type":"addon"}})
+J(BP+'/manifest.json',{"format_version":2,"header":{"name":"pack.name","description":"pack.description","uuid":u('bp'),"version":VER,"min_engine_version":ME},"modules":[{"type":"data","uuid":u('bpd'),"version":VER},{"type":"script","language":"javascript","entry":"scripts/main.js","uuid":u('bps'),"version":VER}],"dependencies":[{"uuid":u('rp'),"version":VER},{"module_name":"@minecraft/server","version":"2.5.0"},{"module_name":"@minecraft/server-ui","version":"2.0.0"}],"metadata":{"product_type":"addon"}})
 J(RP+'/manifest.json',{"format_version":2,"header":{"name":"pack.name","description":"pack.description","uuid":u('rp'),"version":VER,"min_engine_version":ME},"modules":[{"type":"resources","uuid":u('rpr'),"version":VER}],"dependencies":[{"uuid":u('bp'),"version":VER}],"metadata":{"product_type":"addon"}})
 # ------- icona del pacchetto
 ic=[icona(modelli['orso'],euler(0,0,-38)@euler(10,0,0)@euler(0,118,0),232),icona(modelli['katana'],euler(0,0,-52)@euler(0,75,0),232)]

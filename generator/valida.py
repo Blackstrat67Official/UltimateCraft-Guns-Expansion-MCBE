@@ -18,14 +18,16 @@ for p in glob.glob(RP+'/particles/*.json'): val(S+'/client/particles/1.21.10/par
 # riferimenti
 ids={J(p)['minecraft:item']['description']['identifier'] for p in glob.glob(BP+'/items/*.json')}
 cat=[i for c in J(BP+'/item_catalog/crafting_item_catalog.json')['minecraft:crafting_items_catalog']['categories'] for g in c['groups'] for i in g['items']]
-if set(cat)!=ids or len(cat)!=len(ids): err.append(('catalogo',set(cat)^ids))
+blocchi={J(p)['minecraft:block']['description']['identifier'] for p in glob.glob(BP+'/blocks/*.json')}
+if set(cat)!=ids|blocchi or len(cat)!=len(set(cat)): err.append(('catalogo',set(cat)^ids^blocchi))
 van=set()
 for p in glob.glob(os.environ.get('SAMPLES','/home/claude/ref/bs')+'/behavior_pack/recipes/*.json'):
     van|=set(re.findall(r'"(minecraft:[a-z_0-9]+)"',open(p).read()))
 for p in glob.glob(BP+'/recipes/*.json'):
-    r=J(p)['minecraft:recipe_shapeless']
-    for i in r['ingredients']:
-        if i['item'] not in ids and i['item'] not in van: err.append((p,i))
+    r=J(p); r=r.get('minecraft:recipe_shapeless') or r['minecraft:recipe_shaped']
+    for i in r.get('ingredients') or r['key'].values():
+        if 'item' in i and i['item'] not in ids and i['item'] not in van: err.append((p,i))
+    if r['result']['item'] not in ids|blocchi: err.append((p,'risultato'))
 tx=J(RP+'/textures/item_texture.json')['texture_data']; lang=open(RP+'/texts/it_IT.lang').read()
 for i in ids:
     n=i.split(':')[1]
@@ -88,3 +90,34 @@ for f in glob.glob(O+'/**/*.lang',recursive=True)+[BP+'/scripts/config.js']:
         t_=r_.split('=',1)[-1] if f.endswith('.lang') else r_
         t_=re.sub(r"^\s*\w+: |//.*|arsenale\S*|\"(sound|action)\": \"[^\"]*\"","",t_)
         if IT.search(t_): print('testo italiano',os.path.basename(f),r_.strip()[:90])
+
+# banchi: blocchi, finestra e ricette
+from finestra import S as POSTI, SEGNO
+js=open(BP+'/scripts/benches.js').read(); slot=dict((a,int(b)) for a,b in re.findall(r'(\w+): (\d+)',re.search(r'SLOT = \{([^}]*)\}',js)[1]))
+if slot!=POSTI: print('POSTI DIVERSI fra script e finestra',slot,POSTI)
+ui=J(RP+'/ui/server_form.json'); usati=set()
+def giro(o):
+    if isinstance(o,dict):
+        for k,x in o.items():
+            if isinstance(x,str) and x.startswith('textures/ui/ucge/') and not os.path.exists(f'{RP}/{x}.png'): print('texture finestra mancante',x)
+            if k=='collection_index': usati.add(x)
+            giro(x)
+    elif isinstance(o,list): [giro(x) for x in o]
+giro(ui); print('posti della finestra',len(usati),'di',slot['total'], 'mancano',set(range(slot['total']))-usati)
+ric=open(BP+'/scripts/recipes.js').read(); van_tex=set()
+for t in set(re.findall(r'"(textures/[^"]+)"',ric)):
+    if 'arsenale' in t or 'ucge' in t:
+        if not os.path.exists(f'{RP}/{t}.png'): print('texture ricetta mancante',t)
+for i in set(re.findall(r'"(arsenale:\w+)"',ric)):
+    if i not in ids: print('oggetto ricetta inesistente',i)
+for i in set(re.findall(r'"(minecraft:\w+)"',ric)):
+    if i not in van: print('materiale non trovato nelle ricette vanilla',i)
+ter=J(RP+'/textures/terrain_texture.json')['texture_data']
+for p in glob.glob(BP+'/blocks/*.json'):
+    b=J(p)['minecraft:block']; c=b['components']; k=b['description']['identifier'].split(':')[1]; g=geo[c['minecraft:geometry']]; t=ter[c['minecraft:material_instances']['*']['texture']]['textures']
+    im=cv2.imread(f'{RP}/{t}.png'); P=[]
+    for q in g['bones'][0]['cubes']:
+        r=q.get('rotation',(0,0,0)); R=euler(-r[0],-r[1],r[2]); o=np.array(q['origin']); s_=np.array(q['size']); pv=np.array(q.get('pivot',(0,0,0)))
+        for a in range(8): v=o+s_*[(a>>j)&1 for j in range(3)]; v=(v-pv)*[-1,1,1]; P.append(R@v*[-1,1,1]+pv)
+    P=np.array(P); d=np.ptp(P,axis=0); print(k,'cubi',len(g['bones'][0]['cubes']),'ingombro',d.round(2),'minimi',P.min(0).round(2),'texture',im.shape[:2]); assert (d<=30).all() and im.shape[0]==g['description']['texture_width']
+    if f'tile.arsenale:{k}.name=' not in lang: print('nome blocco mancante',k)

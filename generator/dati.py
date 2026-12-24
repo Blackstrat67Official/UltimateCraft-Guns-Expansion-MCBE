@@ -28,6 +28,15 @@ ARMI_FUOCO={
 'bufalo':("Varga XS-12",'pompa',2.5,7,0,12,2.8,'cal12',24,6.5,7,56,'pompa',2.2,.82,'CMGIIDR'),
 'martello_mg':("Falk LMG-88",'pesanti',7,2,1,100,4.2,'762',100,3.4,1,50,'mitragliatrice',1.0,.6,'CCMMGII'),
 'tempesta':("Ravelin Cyclone XM-9",'pesanti',5,1,1,200,5.0,'556',90,4.0,1,58,'minigun',.6,.4,'CCCMMGNDR'),
+# 1.5.0 (le ricette stanno in componenti.py)
+'tk30':("Volkov TK-30",'pistole',7,4,0,8,1.5,'9mm',54,2.0,1,56,'pistola',1.2,1.0,''),
+'um45':("Norden UM-45",'mitragliette',7,3,1,25,2.1,'magnum',54,2.4,1,52,'smg',.9,.94,''),
+'gx36':("Norden GX-36",'assalto',6.5,2,1,30,2.2,'556',95,1.9,1,46,'fucile',.85,.9,''),
+'av9':("Volkov AV-9 Silent",'assalto',10,3,1,20,2.3,'762',75,1.8,1,46,'silenziata',.8,.92,''),
+'svk63':("Volkov SVK-63",'precisione',21,10,0,10,2.8,'762',170,4.0,1,30,'battaglia',2.2,.82,''),
+'ks12':("Volkov KS-12",'pompa',2.8,7,0,8,2.5,'cal12',26,6.0,8,54,'pompa',2.4,.86,''),
+'gl6':("Ravelin GL-6",'pesanti',14,14,0,6,4.0,'40mm',90,1.2,1,50,'lanciagranate',2.0,.7,''),
+'rl7':("Volkov RL-7",'pesanti',30,8,0,1,3.4,'rocket',140,.8,1,46,'razzo',2.8,.62,''),
 }
 # id: nome, danno, durabilita', mossa, cooldown, ricetta
 ARMI_MISCHIA={
@@ -46,15 +55,17 @@ ARMI_MISCHIA={
 'motosega':("Timberline CS-50 Chainsaw",5,0,'motosega',0,'CMGIIO'),
 }
 ING={'C':'arsenale:canna','M':'arsenale:meccanismo','G':'arsenale:impugnatura','I':'minecraft:iron_ingot','W':'minecraft:oak_planks','Q':'minecraft:gold_ingot','R':'minecraft:redstone','L':'minecraft:glass','D':'minecraft:diamond','d':'minecraft:quartz','K':'minecraft:coal','V':'minecraft:green_dye','B':'minecraft:iron_block','N':'minecraft:netherite_scrap','S':'minecraft:stick','F':'minecraft:flint','l':'minecraft:leather','U':'minecraft:string','n':'minecraft:iron_nugget','r':'minecraft:red_dye','O':'minecraft:orange_dye'}
-MUNI={'9mm':("9mm Ammo",24,'nQP'),'magnum':(".357 Magnum / .45 Ammo",16,'nnQP'),'556':("5.56mm Ammo",24,'IQP'),'762':("7.62mm Ammo",20,'IQPP'),'cal12':("12 Gauge Shells",12,'nHPr'),'50':(".50 Cal Ammo",8,'IIQPP')}
+MUNI={'9mm':("9mm Ammo",24,'nQP'),'magnum':(".357 Magnum / .45 Ammo",16,'nnQP'),'556':("5.56mm Ammo",24,'IQP'),'762':("7.62mm Ammo",20,'IQPP'),'cal12':("12 Gauge Shells",12,'nHPr'),'50':(".50 Cal Ammo",8,'IIQPP'),'40mm':("40mm Grenade",4,'IIPPP'),'rocket':("HE Rocket",1,'IIPPPR')}
+# armi esplosive: raggio, velocita' (blocchi al tick), gravita'
+ESPLOSIVI={'gl6':(3.2,1.7,.045),'rl7':(4.6,3.0,.004)}
 ING.update({'P':'minecraft:gunpowder','H':'minecraft:paper'}); ING_MUNI=dict(ING,Q='minecraft:copper_ingot')
 PARTI={'canna':("Steel Barrel",1,'IIc'),'meccanismo':("Trigger Assembly",1,'IRn'),'impugnatura':("Weapon Grip",1,'WWKn')}; ING['c']='minecraft:copper_ingot'
 GRUPPI=[('pistole','Handguns','vipera'),('mitragliette','Submachine Guns','cobra'),('assalto','Assault Rifles','lupo'),('precisione','Sniper & Marksman Rifles','artico'),('pompa','Shotguns','rinoceronte'),('pesanti','Heavy Weapons','tempesta'),('mischia','Melee Weapons','katana'),('munizioni','Ammo & Components','muni_556')]
 
 # incisioni sui fianchi: a sinistra marca e modello, a destra calibro e matricola
-CAL={'9mm':'CAL 9x19mm','magnum':'CAL .357 MAG','556':'CAL 5.56x45mm','762':'CAL 7.62x51mm','cal12':'12 GA 2-3/4 IN','50':'CAL .50'}
-CORTI={'9mm':'9x19','magnum':'.357','556':'5.56','762':'7.62','cal12':'12GA','50':'.50'}
-def corti_di(id): return {'west':ARMI_FUOCO[id][0].split(' ')[1].upper()[:8],'east':'.45' if id in('centurione','gangster') else CORTI[ARMI_FUOCO[id][7]]}
+CAL={'9mm':'CAL 9x19mm','magnum':'CAL .357 MAG','556':'CAL 5.56x45mm','762':'CAL 7.62x51mm','cal12':'12 GA 2-3/4 IN','40mm':'CAL 40x46mm','rocket':'HE 85mm','50':'CAL .50'}
+CORTI={'9mm':'9x19','magnum':'.357','556':'5.56','762':'7.62','cal12':'12GA','40mm':'40MM','rocket':'85MM','50':'.50'}
+def corti_di(id): return {'west':ARMI_FUOCO[id][0].split(' ')[1].upper()[:8],'east':'.45' if id in('centurione','gangster','um45') else CORTI[ARMI_FUOCO[id][7]]}
 def marchi_di(id):
-    n=ARMI_FUOCO[id][0].split(' ',1); num=sum(ord(c)*(i+7)*131 for i,c in enumerate(id))%90000+10000; cal='CAL .45 ACP' if id in('centurione','gangster') else CAL[ARMI_FUOCO[id][7]]
+    n=ARMI_FUOCO[id][0].split(' ',1); num=sum(ord(c)*(i+7)*131 for i,c in enumerate(id))%90000+10000; cal='CAL .45 ACP' if id in('centurione','gangster','um45') else CAL[ARMI_FUOCO[id][7]]
     return {'west':[n[0].upper()+' ARMS',n[1].upper()],'east':[cal,f'SN {num}']}

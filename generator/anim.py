@@ -1,10 +1,11 @@
 from mischia import *
+from armi_nuove import *
 from foglio_util import *
 # scala in prima persona / terza persona, per arma (le armi pesanti devono riempire la scena)
 GRUPPO_SC={'pistola':(.82,.78),'mitraglietta':(.70,.76),'assalto':(.74,.84),'precisione':(.78,.90),'pompa':(.76,.86)}
-SCALE={'titano':(.92,.92),'sceriffo':(.88,.88),'scorpione':(.80,.80),'tuono':(.90,1.06),'martello_mg':(.92,1.04),'tempesta':(1.30,1.12),'bufalo':(.84,.94),'motosega':(.86,1.0),
+SCALE={'gl6':(.80,.92),'rl7':(.74,.96),'titano':(.92,.92),'sceriffo':(.88,.88),'scorpione':(.80,.80),'tuono':(.90,1.06),'martello_mg':(.92,1.04),'tempesta':(1.30,1.12),'bufalo':(.84,.94),'motosega':(.86,1.0),
  'coltello':(.80,.85),'artiglio':(.86,.9),'machete':(.72,.92),'katana':(.64,.86),'templare':(.68,.92),'ascia':(.78,1.05),'mazza_ferrata':(.80,1.0),'maglio':(.86,1.15),'alabarda':(.64,.90),'mazza_chiodata':(.72,.92),'piede_di_porco':(.68,.88),'falce':(.72,1.0)}
-GR={'vespa':'mitraglietta','cobra':'mitraglietta','gangster':'mitraglietta','mantide':'mitraglietta','aquila':'precisione','artico':'precisione','cacciatore':'precisione','rinoceronte':'pompa','doppietta':'pompa'}
+GR={'vespa':'mitraglietta','cobra':'mitraglietta','gangster':'mitraglietta','mantide':'mitraglietta','aquila':'precisione','artico':'precisione','cacciatore':'precisione','rinoceronte':'pompa','doppietta':'pompa','um45':'mitraglietta','svk63':'precisione','ks12':'pompa'}
 def scale(id,c): return SCALE.get(id) or GRUPPO_SC[GR.get(id,'pistola' if c=='pistola' else 'assalto')]
 def pose(m):
     """fp/mira: posa dell'arma nello spazio della camera, convertita sul bone della mano; tp: posa nella mano in terza persona"""
@@ -19,6 +20,7 @@ def pose(m):
             P['fp']=cam2arma((2,7,3),(3.9+g*3.2,-4.5-g*3.4,-9.0-g*7),s)
             P['mira']=cam2arma((0,0,0),(0,0,-7.3),1.0) if I.get('zoom') else cam2arma((0,0,0),(0,-I['mira']*s,-7.4),s)
             P['tp']=tp((0,-3.6,-2.2-(t-.66)*2.2),s=t)
+            if id=='rl7': P['fp']=cam2arma((2,8,3),(5.0,-5.6,-10.4),s); P['mira']=cam2arma((0,3,0),(2.6,-4.6,-9.6),s)
     else:
         P['fp']=cam2arma((-24,14,16),(5.8,-5.6,-12.4),s,42); P['tp']=tp((0,-2.6,-1.2),s=t)
         if id in('coltello','artiglio'): P['fp']=cam2arma((-38,16,14),(4.8,-4.4,-10.5),s,35)

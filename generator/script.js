@@ -1,7 +1,8 @@
 // UltimateCraft: Guns Expansion - game logic. Tweak damage, fire rate and ammo in scripts/config.js
 import { world, system, EquipmentSlot, EntityDamageCause, GameMode, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, EntitySwingSource } from "@minecraft/server";
-import { GUNS, MELEE, AMMO } from "./config.js";
+import { GUNS, MELEE, AMMO, EXPLOSIONS, GEAR } from "./config.js";
 import { registerBenches, pointsAtBench } from "./benches.js";
+import "./gear.js";
 
 const NS = "arsenale:"; // item namespace, kept from the first release so worlds keep their weapons
 const states = new Map();
@@ -151,7 +152,8 @@ function fire(p, id) {
   if (g.pellets > 1) spread = g.spread * (p.isSneaking ? 0.7 : 1);
   const right = normalize(cross(view, { x: 0, y: 1, z: 0 })), muzzle = add(add(add(head, view, 1.1), right, p.isSneaking ? 0 : .28), { x: 0, y: p.isSneaking ? -.12 : -.22, z: 0 });
   const hits = new Map();
-  for (let i = 0; i < g.pellets; i++) {
+  if (g.blast) launch(p, g, add(head, view, .6), scatter(view, spread));
+  else for (let i = 0; i < g.pellets; i++) {
     const d = scatter(view, spread); let end = g.range, impact;
     const b = attempt(() => dim.getBlockFromRay(head, d, { maxDistance: g.range, includeLiquidBlocks: false, includePassableBlocks: false }));
     if (b) { impact = add(b.block.location, b.faceLocation); end = Math.hypot(impact.x - head.x, impact.y - head.y, impact.z - head.z); }
@@ -172,13 +174,43 @@ function fire(p, id) {
   if (landed) attempt(() => p.playSound("random.orb", { volume: .25, pitch: headshot ? 2 : 1.5 }));
   if (!g.auto || now - s.lastKick >= 4) { s.lastKick = now; playOnce(p, `${id}.sparo`, "azione"); }
   playSound(p, `arsenale.sparo_${g.sound}`, g.sound === "silenziata" ? 1 : 4, .96 + Math.random() * .08);
-  particle(dim, "fumo", muzzle, view); particle(dim, "bossolo", add(muzzle, view, -.6), add(right, { x: 0, y: .9, z: 0 }), { cal: g.pellets > 1 ? 1 : 0 });
+  particle(dim, "fumo", muzzle, view); if (!g.blast) particle(dim, "bossolo", add(muzzle, view, -.6), add(right, { x: 0, y: .9, z: 0 }), { cal: g.pellets > 1 ? 1 : 0 });
   const f = (g.recoil * (p.isSneaking ? .05 : .09)).toFixed(3); attempt(() => p.runCommand(`camerashake add @s ${f} 0.12 rotational`));
   if (g.action) system.runTimeout(() => { if (p.isValid) playSound(p, `arsenale.${g.action}`, .6); }, 7);
   if (g.recoil >= 3) attempt(() => p.applyKnockback({ x: -view.x * .25 * (g.recoil - 2), z: -view.z * .25 * (g.recoil - 2) }, 0));
   showHud(p, id);
   if (rounds(p, id) === 0) { s.held = false; s.burst = -999; system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id) startReload(p, id); }, Math.max(6, g.fireDelay)); }
 }
+
+// ---------------------------------------------------------------- grenades and rockets
+// flown by the script one tick at a time: position, speed and gravity in blocks per tick
+const flying = [];
+function launch(p, g, from, dir) {
+  if (g.blast.speed > 2.5) for (const k of [1.2, 1.8, 2.4]) particle(p.dimension, "scia", add(p.getHeadLocation(), dir, -k), { x: -dir.x, y: -dir.y, z: -dir.z }); // back blast
+  flying.push({ p, g, dim: p.dimension, at: from, v: { x: dir.x * g.blast.speed, y: dir.y * g.blast.speed, z: dir.z * g.blast.speed }, age: 0 });
+}
+function explode(o, at, target) {
+  if (target) hurt(target, o.g.damage, o.p);
+  const back = normalize(o.v), centre = add(at, back, -.3), options = { breaksBlocks: EXPLOSIONS.breakBlocks, causesFire: EXPLOSIONS.causeFire, allowUnderwater: true };
+  attempt(() => o.dim.createExplosion(centre, o.g.blast.radius, o.p.isValid ? { ...options, source: o.p } : options));
+  attempt(() => o.dim.spawnParticle("minecraft:huge_explosion_emitter", centre));
+  for (const p of o.dim.getPlayers({ location: centre, maxDistance: 18 })) attempt(() => p.runCommand("camerashake add @s 0.4 0.4 positional"));
+}
+/** @returns {boolean} true while it is still flying */
+function fly(o) {
+  const step = Math.hypot(o.v.x, o.v.y, o.v.z), d = normalize(o.v); if (++o.age > 120) { explode(o, o.at); return false; }
+  const b = o.dim.getBlockFromRay(o.at, d, { maxDistance: step, includeLiquidBlocks: false, includePassableBlocks: false });
+  let reach = step; if (b) { const q = add(b.block.location, b.faceLocation); reach = Math.hypot(q.x - o.at.x, q.y - o.at.y, q.z - o.at.z); }
+  const hit = o.dim.getEntitiesFromRay(o.at, d, { maxDistance: Math.max(.3, reach) }).filter((h) => isTarget(h.entity, o.p) && h.distance <= reach + .1).sort((x, y) => x.distance - y.distance)[0];
+  if (hit) { explode(o, add(o.at, d, hit.distance), hit.entity); return false; }
+  if (b) { explode(o, add(o.at, d, reach)); return false; }
+  const rocket = o.g.blast.speed > 2.5;
+  particle(o.dim, "proiettile", o.at, d, { vel: step * 20, largo: rocket ? .42 : .16, alto: rocket ? .16 : .1 });
+  if (rocket) { particle(o.dim, "vampa", o.at, { x: -d.x, y: -d.y, z: -d.z }); particle(o.dim, "scia", add(o.at, d, step * .5), d); }
+  if (rocket || o.age % 2) particle(o.dim, "scia", o.at, d);
+  o.at = add(o.at, d, step); o.v.y -= o.g.blast.gravity; return true;
+}
+system.runInterval(() => { for (let i = flying.length - 1; i >= 0; i--) if (!attempt(() => fly(flying[i]))) flying.splice(i, 1); });
 
 // ---------------------------------------------------------------- melee
 function nearby(p, radius, angle) {
@@ -311,13 +343,14 @@ world.beforeEvents.playerLeave.subscribe(({ player }) => { const s = states.get(
 // ---------------------------------------------------------------- /ucge:kit <category>
 registerBenches({ playSound, isCreative, beforeOpen(p) { const s = stateOf(p); s.held = false; s.tapped = s.burst = -999; } });
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
-  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee", "benches"];
+  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee", "benches", "gear"];
   r.registerEnum("ucge:category", categories);
   r.registerCommand({ name: "ucge:kit", description: "Gives every weapon of a category, with ammo", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true, mandatoryParameters: [{ name: "ucge:category", type: CustomCommandParamType.Enum }] }, (origin, category) => {
     const p = /** @type {import("@minecraft/server").Player} */ (origin.sourceEntity); if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "This command must be run by a player" };
     system.run(() => {
       const give = (t, n = 1) => { const left = p.getComponent("minecraft:inventory").container.addItem(new ItemStack(NS + t, n)); if (left) p.dimension.spawnItem(left, p.location); };
       if (category === "benches") return ["parts_bench", "assembly_bench"].forEach((k) => give(k));
+      if (category === "gear") return GEAR.forEach((k) => give(k));
       if (category === "melee") return Object.keys(MELEE).forEach((k) => give(k));
       const list = Object.entries(GUNS).filter(([, g]) => g.group === category); list.forEach(([k]) => give(k)); new Set(list.map(([, g]) => g.ammo)).forEach((a) => { give(`muni_${a}`, 64); give(`muni_${a}`, 64); });
     });

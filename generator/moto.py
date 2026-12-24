@@ -20,10 +20,15 @@ def sparo(m,d):
     elif I['corsa'] and 'carrello' in ossi:
         A['carrello']={'pos':[(0,(0,0,0)),(q,(0,0,I['corsa'])),(min(dur,.12) if not auto else dur*.9,(0,0,0))]}
     if 'tamburo' in ossi: A['tamburo']={'rot':[(0,(0,0,0)),(.12,(0,0,60))]}; A['cane']={'rot':[(0,(-30,0,0)),(.05,(30,0,0)),(.2,(0,0,0))]}; 
+    if I['id']=='rl7': A['caricatore']={'pos':[(0,(0,-60,0)),(dur,(0,-60,0))]}; A['rinculo']['rot']=[(0,(0,0,0)),(.05,(5,0,0)),(dur,(0,0,0))]; A['rinculo']['pos']=[(0,(0,0,0)),(.05,(0,.3,1.6)),(dur,(0,0,0))]
     if 'canne_rot' in ossi: A={k_:v for k_,v in A.items()}; A['canne_rot']={'rot':[(0,(0,0,0)),(.05,(0,0,60))]}; dur=.05
     return A,round(dur,3)
 def ricarica(m,d):
     T=d[6]; I=m.info; ossi={x.bone for x in m.cubi}; k=lambda *L:[(round(t*T,3),v) for t,v in L]; z=(0,0,0); A={}
+    if I['id']=='rl7':   # il razzo si infila dalla bocca
+        A['rinculo']={'rot':k((0,z),(.14,(16,14,-10)),(.8,(16,14,-10)),(1,z)),'pos':k((0,z),(.14,(-1.5,1.6,1.5)),(.8,(-1.5,1.6,1.5)),(1,z))}
+        A['caricatore']={'pos':k((0,(0,-60,0)),(.34,(0,-60,0)),(.341,(-3,-7,-9)),(.52,(0,0,-9)),(.60,(0,0,-8.4)),(.74,z),(1,z))}
+        A['mano_s']={'pos':k((0,z),(.16,(0,-2,-2)),(.32,(-3,-8,-9)),(.342,(-3,-6,-11)),(.52,(0,1.4,-12)),(.60,(0,1.4,-11.4)),(.74,(0,1.4,-5)),(.9,z),(1,z))}; return A,T
     if 'canne' in ossi:
         A['rinculo']={'rot':k((0,z),(.12,(-10,8,0)),(.8,(-10,8,0)),(1,z))}; A['canne']={'rot':k((0,z),(.12,z),(.25,(-34,0,0)),(.72,(-34,0,0)),(.84,z))}
         A['mano_d']={'pos':k((0,z),(.28,z),(.4,(1.5,-4,2)),(.5,(1,2.5,-1.6)),(.6,(1.5,-4,2)),(.68,(1,2.5,-1.6)),(.82,z))}; return A,T

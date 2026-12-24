@@ -1,6 +1,6 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 48 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, wearable body gear and three workbenches. No experiments required.
+Minecraft Bedrock add-on (26.0 or newer): 48 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, wearable body gear and three workbenches. No experiments required.
 
 **Status: beta.** Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
@@ -16,7 +16,7 @@ Three workbenches, made on the normal crafting table, each with its own window b
 
 - **Gunsmith Parts Bench**: turns materials into barrels, frames, mechanisms, stocks, sights, gear parts and ammunition. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
 - **Weapon Assembly Bench**: puts the parts together into the 35 firearms and the body gear. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
-- **Weapon Mod Bench**: makes the attachments and mounts them on your guns. Recipe: 4 iron ingots, 1 redstone dust, 2 planks, 1 crafting table, 1 chest.
+- **Weapon Mod Bench**: makes the attachments and the coatings and puts them on your weapons. Recipe: 4 iron ingots, 1 redstone dust, 2 planks, 1 crafting table, 1 chest.
 
 Melee weapons and ammunition can still be made on the normal crafting table.
 
@@ -40,6 +40,20 @@ Every gun has up to four slots: optic, muzzle, rail and magazine. Attachments fi
 Some guns lack a slot: revolvers take no suppressor, guns with a built-in suppressor keep it.
 
 ![Attachments](docs/attachments.png)
+
+## Coatings
+
+A coating repaints a whole weapon, attachments included, whether they are mounted before or after. Make it in the Coatings tab of the Weapon Mod Bench, then tap it in the first tab: it goes in the Skin slot, and tapping the slot takes it off and gives it back. It works on all 48 weapons; melee weapons keep wear, enchantments and name.
+
+| Coating | Look | Cost |
+|---|---|---|
+| All Black | Blued steel, matte polymer and ebony | 2 black dye, 1 coal, 2 iron nuggets |
+
+![Coatings](docs/coatings.png)
+
+## Sounds
+
+Shots, reloads and blades come from real public domain recordings, layered and mastered for the game: each firearm has its own voice. The echo changes in the open, in a room or in a cave, and far players hear the shot later and muffled. Credits in [SOUND_CREDITS.md](SOUND_CREDITS.md).
 
 ## Body gear
 
@@ -78,14 +92,14 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 | Reload | Swing at the air, or run out of rounds |
 | Melee combo | Attack repeatedly: three different swings in a row |
 | Melee special move | Use |
-| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments` |
+| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments`, `coatings` |
 
 All brands and model names are fictional.
 
 ## Folders
 
 - `packs/` the two packs. They are generated: don't edit them by hand, except `scripts/config.js` (weapon values) and `scripts/recipes.js` (workbench recipes) to try out different values.
-- `generator/` the Python code that creates models, textures, animations, sounds and packs. `python3 generator/costruisci.py` rebuilds `packs/` and the `.mcaddon` in `dist/` (needs numpy, numba, opencv-python, cairocffi and ffmpeg).
+- `generator/` the Python code that creates models, textures, animations, sounds and packs. `python3 generator/costruisci.py` rebuilds `packs/` and the `.mcaddon` in `dist/` (needs numpy, scipy, numba, opencv-python, cairocffi, pillow and ffmpeg).
 - `generator/verifica_pose.py` checks that the exported animations put weapon and arms where they should be.
 
 ## Compatibility

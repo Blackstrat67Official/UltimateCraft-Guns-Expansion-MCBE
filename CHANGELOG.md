@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0-beta
+- Coatings, a new kind of customization. The first one is All Black: blued steel, matte polymer and ebony instead of the factory colors, with grain, wear and engravings still visible. Every one of the 48 weapons has its own version, melee included, and the coating also covers the attachments mounted on a gun, now or later.
+- All Black Coating: made in the new Coatings tab of the Weapon Mod Bench and applied in the first tab, in the new Skin slot. Taking it off gives it back. A painted melee weapon keeps its wear, enchantments and name.
+- Painted weapons have their own icon, name, bench picture and counter icon.
+- New sounds from real recordings (public domain, see `SOUND_CREDITS.md`). Each firearm has its own voice with three takes picked at random.
+- Shots answer to the place: open-air echo, tight room or long cave reverb. Players far away hear a muffled boom that arrives late, as sound does.
+- Reloads play the recorded magazine, slide, bolt, pump, lever or cylinder of that kind of gun, in time with the animation. Cases hit the ground, explosions, swings and draws are new too.
+- `/ucge:kit coatings` gives the coatings.
+
 ## 1.6.0-beta
 - Weapon attachments: 31 parts, different for handguns, SMGs, assault rifles, sniper rifles, shotguns and heavy weapons. Up to four per gun, visible on the model.
 - Working effects: suppressors silence the shot and hide the flash, sights change the aiming view, lasers show the point of impact, the thermal scope marks living targets, the bipod steadies crouched shots, guided rockets follow the crosshair.

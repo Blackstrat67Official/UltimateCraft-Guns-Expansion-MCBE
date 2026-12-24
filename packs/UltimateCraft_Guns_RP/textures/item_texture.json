@@ -428,6 +428,258 @@
   "arsenale_v_belt": {
    "textures": "textures/items/arsenale/v_belt"
   },
+  "arsenale_vipera_s1": {
+   "textures": "textures/items/arsenale/vipera_s1"
+  },
+  "arsenale_vipera_mod_s1": {
+   "textures": "textures/items/arsenale/vipera_mod_s1"
+  },
+  "arsenale_centurione_s1": {
+   "textures": "textures/items/arsenale/centurione_s1"
+  },
+  "arsenale_centurione_mod_s1": {
+   "textures": "textures/items/arsenale/centurione_mod_s1"
+  },
+  "arsenale_falco_s1": {
+   "textures": "textures/items/arsenale/falco_s1"
+  },
+  "arsenale_falco_mod_s1": {
+   "textures": "textures/items/arsenale/falco_mod_s1"
+  },
+  "arsenale_scorpione_s1": {
+   "textures": "textures/items/arsenale/scorpione_s1"
+  },
+  "arsenale_scorpione_mod_s1": {
+   "textures": "textures/items/arsenale/scorpione_mod_s1"
+  },
+  "arsenale_ombra_s1": {
+   "textures": "textures/items/arsenale/ombra_s1"
+  },
+  "arsenale_ombra_mod_s1": {
+   "textures": "textures/items/arsenale/ombra_mod_s1"
+  },
+  "arsenale_titano_s1": {
+   "textures": "textures/items/arsenale/titano_s1"
+  },
+  "arsenale_titano_mod_s1": {
+   "textures": "textures/items/arsenale/titano_mod_s1"
+  },
+  "arsenale_sceriffo_s1": {
+   "textures": "textures/items/arsenale/sceriffo_s1"
+  },
+  "arsenale_sceriffo_mod_s1": {
+   "textures": "textures/items/arsenale/sceriffo_mod_s1"
+  },
+  "arsenale_mastino_s1": {
+   "textures": "textures/items/arsenale/mastino_s1"
+  },
+  "arsenale_mastino_mod_s1": {
+   "textures": "textures/items/arsenale/mastino_mod_s1"
+  },
+  "arsenale_vespa_s1": {
+   "textures": "textures/items/arsenale/vespa_s1"
+  },
+  "arsenale_vespa_mod_s1": {
+   "textures": "textures/items/arsenale/vespa_mod_s1"
+  },
+  "arsenale_cobra_s1": {
+   "textures": "textures/items/arsenale/cobra_s1"
+  },
+  "arsenale_cobra_mod_s1": {
+   "textures": "textures/items/arsenale/cobra_mod_s1"
+  },
+  "arsenale_gangster_s1": {
+   "textures": "textures/items/arsenale/gangster_s1"
+  },
+  "arsenale_gangster_mod_s1": {
+   "textures": "textures/items/arsenale/gangster_mod_s1"
+  },
+  "arsenale_mantide_s1": {
+   "textures": "textures/items/arsenale/mantide_s1"
+  },
+  "arsenale_mantide_mod_s1": {
+   "textures": "textures/items/arsenale/mantide_mod_s1"
+  },
+  "arsenale_lupo_s1": {
+   "textures": "textures/items/arsenale/lupo_s1"
+  },
+  "arsenale_lupo_mod_s1": {
+   "textures": "textures/items/arsenale/lupo_mod_s1"
+  },
+  "arsenale_orso_s1": {
+   "textures": "textures/items/arsenale/orso_s1"
+  },
+  "arsenale_orso_mod_s1": {
+   "textures": "textures/items/arsenale/orso_mod_s1"
+  },
+  "arsenale_grifone_s1": {
+   "textures": "textures/items/arsenale/grifone_s1"
+  },
+  "arsenale_grifone_mod_s1": {
+   "textures": "textures/items/arsenale/grifone_mod_s1"
+  },
+  "arsenale_drago_s1": {
+   "textures": "textures/items/arsenale/drago_s1"
+  },
+  "arsenale_drago_mod_s1": {
+   "textures": "textures/items/arsenale/drago_mod_s1"
+  },
+  "arsenale_spettro_s1": {
+   "textures": "textures/items/arsenale/spettro_s1"
+  },
+  "arsenale_spettro_mod_s1": {
+   "textures": "textures/items/arsenale/spettro_mod_s1"
+  },
+  "arsenale_veterano_s1": {
+   "textures": "textures/items/arsenale/veterano_s1"
+  },
+  "arsenale_veterano_mod_s1": {
+   "textures": "textures/items/arsenale/veterano_mod_s1"
+  },
+  "arsenale_aquila_s1": {
+   "textures": "textures/items/arsenale/aquila_s1"
+  },
+  "arsenale_aquila_mod_s1": {
+   "textures": "textures/items/arsenale/aquila_mod_s1"
+  },
+  "arsenale_artico_s1": {
+   "textures": "textures/items/arsenale/artico_s1"
+  },
+  "arsenale_artico_mod_s1": {
+   "textures": "textures/items/arsenale/artico_mod_s1"
+  },
+  "arsenale_tuono_s1": {
+   "textures": "textures/items/arsenale/tuono_s1"
+  },
+  "arsenale_tuono_mod_s1": {
+   "textures": "textures/items/arsenale/tuono_mod_s1"
+  },
+  "arsenale_cacciatore_s1": {
+   "textures": "textures/items/arsenale/cacciatore_s1"
+  },
+  "arsenale_cacciatore_mod_s1": {
+   "textures": "textures/items/arsenale/cacciatore_mod_s1"
+  },
+  "arsenale_rinoceronte_s1": {
+   "textures": "textures/items/arsenale/rinoceronte_s1"
+  },
+  "arsenale_rinoceronte_mod_s1": {
+   "textures": "textures/items/arsenale/rinoceronte_mod_s1"
+  },
+  "arsenale_doppietta_s1": {
+   "textures": "textures/items/arsenale/doppietta_s1"
+  },
+  "arsenale_doppietta_mod_s1": {
+   "textures": "textures/items/arsenale/doppietta_mod_s1"
+  },
+  "arsenale_bufalo_s1": {
+   "textures": "textures/items/arsenale/bufalo_s1"
+  },
+  "arsenale_bufalo_mod_s1": {
+   "textures": "textures/items/arsenale/bufalo_mod_s1"
+  },
+  "arsenale_martello_mg_s1": {
+   "textures": "textures/items/arsenale/martello_mg_s1"
+  },
+  "arsenale_martello_mg_mod_s1": {
+   "textures": "textures/items/arsenale/martello_mg_mod_s1"
+  },
+  "arsenale_tempesta_s1": {
+   "textures": "textures/items/arsenale/tempesta_s1"
+  },
+  "arsenale_tempesta_mod_s1": {
+   "textures": "textures/items/arsenale/tempesta_mod_s1"
+  },
+  "arsenale_coltello_s1": {
+   "textures": "textures/items/arsenale/coltello_s1"
+  },
+  "arsenale_artiglio_s1": {
+   "textures": "textures/items/arsenale/artiglio_s1"
+  },
+  "arsenale_machete_s1": {
+   "textures": "textures/items/arsenale/machete_s1"
+  },
+  "arsenale_katana_s1": {
+   "textures": "textures/items/arsenale/katana_s1"
+  },
+  "arsenale_templare_s1": {
+   "textures": "textures/items/arsenale/templare_s1"
+  },
+  "arsenale_ascia_s1": {
+   "textures": "textures/items/arsenale/ascia_s1"
+  },
+  "arsenale_mazza_ferrata_s1": {
+   "textures": "textures/items/arsenale/mazza_ferrata_s1"
+  },
+  "arsenale_maglio_s1": {
+   "textures": "textures/items/arsenale/maglio_s1"
+  },
+  "arsenale_alabarda_s1": {
+   "textures": "textures/items/arsenale/alabarda_s1"
+  },
+  "arsenale_mazza_chiodata_s1": {
+   "textures": "textures/items/arsenale/mazza_chiodata_s1"
+  },
+  "arsenale_piede_di_porco_s1": {
+   "textures": "textures/items/arsenale/piede_di_porco_s1"
+  },
+  "arsenale_falce_s1": {
+   "textures": "textures/items/arsenale/falce_s1"
+  },
+  "arsenale_motosega_s1": {
+   "textures": "textures/items/arsenale/motosega_s1"
+  },
+  "arsenale_tk30_s1": {
+   "textures": "textures/items/arsenale/tk30_s1"
+  },
+  "arsenale_tk30_mod_s1": {
+   "textures": "textures/items/arsenale/tk30_mod_s1"
+  },
+  "arsenale_um45_s1": {
+   "textures": "textures/items/arsenale/um45_s1"
+  },
+  "arsenale_um45_mod_s1": {
+   "textures": "textures/items/arsenale/um45_mod_s1"
+  },
+  "arsenale_gx36_s1": {
+   "textures": "textures/items/arsenale/gx36_s1"
+  },
+  "arsenale_gx36_mod_s1": {
+   "textures": "textures/items/arsenale/gx36_mod_s1"
+  },
+  "arsenale_av9_s1": {
+   "textures": "textures/items/arsenale/av9_s1"
+  },
+  "arsenale_av9_mod_s1": {
+   "textures": "textures/items/arsenale/av9_mod_s1"
+  },
+  "arsenale_svk63_s1": {
+   "textures": "textures/items/arsenale/svk63_s1"
+  },
+  "arsenale_svk63_mod_s1": {
+   "textures": "textures/items/arsenale/svk63_mod_s1"
+  },
+  "arsenale_ks12_s1": {
+   "textures": "textures/items/arsenale/ks12_s1"
+  },
+  "arsenale_ks12_mod_s1": {
+   "textures": "textures/items/arsenale/ks12_mod_s1"
+  },
+  "arsenale_gl6_s1": {
+   "textures": "textures/items/arsenale/gl6_s1"
+  },
+  "arsenale_gl6_mod_s1": {
+   "textures": "textures/items/arsenale/gl6_mod_s1"
+  },
+  "arsenale_rl7_s1": {
+   "textures": "textures/items/arsenale/rl7_s1"
+  },
+  "arsenale_rl7_mod_s1": {
+   "textures": "textures/items/arsenale/rl7_mod_s1"
+  },
+  "arsenale_coat_black": {
+   "textures": "textures/items/arsenale/coat_black"
+  },
   "arsenale_combat_helmet": {
    "textures": "textures/items/arsenale/combat_helmet"
   },

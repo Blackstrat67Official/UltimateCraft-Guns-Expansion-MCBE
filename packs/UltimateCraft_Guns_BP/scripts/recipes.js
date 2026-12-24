@@ -18,6 +18,7 @@ export const MATERIALS = {
   gunpowder: {"name": "Gunpowder", "icon": "textures/items/gunpowder", "items": ["minecraft:gunpowder"]},
   paper: {"name": "Paper", "icon": "textures/items/paper", "items": ["minecraft:paper"]},
   red_dye: {"name": "Red Dye", "icon": "textures/items/dye_powder_red", "items": ["minecraft:red_dye"]},
+  black_dye: {"name": "Black Dye", "icon": "textures/items/dye_powder_black_new", "items": ["minecraft:black_dye", "minecraft:ink_sac"]},
   short_barrel: {"name": "Short Barrel", "icon": "textures/items/arsenale/short_barrel", "items": ["arsenale:short_barrel"]},
   canna: {"name": "Steel Barrel", "icon": "textures/items/arsenale/canna", "items": ["arsenale:canna"]},
   heavy_barrel: {"name": "Heavy Barrel", "icon": "textures/items/arsenale/heavy_barrel", "items": ["arsenale:heavy_barrel"]},
@@ -41,7 +42,7 @@ export const MATERIALS = {
 };
 
 export const BENCHES = {
-  parts_bench: { install: null, name: "Gunsmith Parts Bench", theme: "§1", hint: "Red means that some materials are missing. Tap an ingredient to see its name.", sounds: ["arsenale.motosega_taglio", "arsenale.cartuccia"], tabs: [
+  parts_bench: { install: null, name: "Gunsmith Parts Bench", theme: "§1", hint: "Red means that some materials are missing. Tap an ingredient to see its name.", sounds: ["arsenale.otturatore", "arsenale.selettore"], tabs: [
     { name: "Barrels & Frames", icon: "textures/items/arsenale/canna", install: false, recipes: [
       {"id": "short_barrel", "name": "Short Barrel", "icon": "textures/items/arsenale/short_barrel", "count": 1, "about": "Machined tube for handguns and compact weapons.", "cost": [["iron", 1], ["copper", 1]]},
       {"id": "canna", "name": "Steel Barrel", "icon": "textures/items/arsenale/canna", "count": 1, "about": "Rifled barrel, the heart of most weapons.", "cost": [["iron", 2], ["copper", 1]]},
@@ -83,7 +84,7 @@ export const BENCHES = {
       {"id": "muni_rocket", "name": "HE Rocket", "icon": "textures/items/arsenale/muni_rocket", "count": 1, "about": "Makes 1 rounds at a time.", "cost": [["iron", 2], ["gunpowder", 3], ["redstone", 1]]},
     ] },
   ] },
-  assembly_bench: { install: null, name: "Weapon Assembly Bench", theme: "§2", hint: "Make the parts at the Gunsmith Parts Bench, then put them together here.", sounds: ["arsenale.caricatore_dentro", "arsenale.carrello"], tabs: [
+  assembly_bench: { install: null, name: "Weapon Assembly Bench", theme: "§2", hint: "Make the parts at the Gunsmith Parts Bench, then put them together here.", sounds: ["arsenale.dentro_fucile", "arsenale.arma_fucile"], tabs: [
     { name: "Handguns", icon: "textures/items/arsenale/vipera", install: false, recipes: [
       {"id": "vipera", "name": "Kessler P9 Compact", "icon": "textures/items/arsenale/vipera", "count": 1, "about": "15 rounds, 9mm Ammo", "stats": [["Damage", 0.34], ["Fire rate", 0.5], ["Range", 0.22], ["Control", 0.8]], "cost": [["short_barrel", 1], ["polymer_frame", 1], ["meccanismo", 1], ["impugnatura", 1], ["box_magazine", 1]]},
       {"id": "centurione", "name": "Harlan M45 Classic", "icon": "textures/items/arsenale/centurione", "count": 1, "about": "8 rounds, .357 Magnum / .45 Ammo", "stats": [["Damage", 0.4], ["Fire rate", 0.45], ["Range", 0.23], ["Control", 0.74]], "cost": [["short_barrel", 1], ["steel_receiver", 1], ["meccanismo", 1], ["impugnatura", 1], ["box_magazine", 1]]},
@@ -148,7 +149,7 @@ export const BENCHES = {
       {"id": "gas_mask", "name": "Norden GM-12 Gas Mask", "icon": "textures/items/arsenale/gas_mask", "count": 1, "about": "Stops poison and nausea.", "stats": [["Armor", 0.12], ["Durability", 0.35]], "cost": [["kevlar_fabric", 1], ["glass", 2], ["coal", 4], ["iron", 1]]},
     ] },
   ] },
-  mod_bench: { install: "§3", name: "Weapon Mod Bench", theme: "§4", hint: "Attachments fit only their own kind of weapon.", sounds: ["arsenale.caricatore_via", "arsenale.caricatore_dentro"], tabs: [
+  mod_bench: { install: "§3", name: "Weapon Mod Bench", theme: "§4", hint: "Attachments fit only their own kind of weapon.", sounds: ["arsenale.via_bolt", "arsenale.dentro_bolt"], tabs: [
     { name: "Your weapons", icon: "textures/ui/anvil_icon", install: true, recipes: [
     ] },
     { name: "Handgun Attachments", icon: "textures/items/arsenale/h_sup", install: false, recipes: [
@@ -193,6 +194,9 @@ export const BENCHES = {
       {"id": "v_he", "name": "High-Explosive Loader", "icon": "textures/items/arsenale/v_he", "count": 1, "about": "40% wider explosions.", "cost": [["iron", 2], ["redstone", 3], ["gunpowder", 4]]},
       {"id": "v_guid", "name": "Rocket Guidance Unit", "icon": "textures/items/arsenale/v_guid", "count": 1, "about": "Rockets follow your crosshair in flight.", "cost": [["iron", 2], ["redstone", 4], ["quartz", 2], ["gold", 2]]},
       {"id": "v_belt", "name": "Heavy Ammo Box", "icon": "textures/items/arsenale/v_belt", "count": 1, "about": "50% more rounds.", "cost": [["iron", 4], ["leather", 1]]},
+    ] },
+    { name: "Coatings", icon: "textures/items/arsenale/coat_black", install: false, recipes: [
+      {"id": "coat_black", "name": "All Black Coating", "icon": "textures/items/arsenale/coat_black", "count": 1, "about": "Blued steel, matte polymer and ebony. Covers the attachments too.", "cost": [["black_dye", 2], ["coal", 1], ["nugget", 2]]},
     ] },
   ] },
 };

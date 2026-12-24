@@ -1,0 +1,22 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:coat_black",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_coat_black"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.coat_black.name"
+   },
+   "minecraft:max_stack_size": 16
+  }
+ }
+}

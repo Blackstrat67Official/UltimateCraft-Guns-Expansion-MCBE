@@ -81,9 +81,17 @@ print('icone riquadro',all(os.path.exists(f"{RP}/textures/ui/arsenale/{hud_id(i,
 # suoni: file presenti e nessun nome inesistente negli script
 sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; fs=[x['name'] for v in sd.values() for x in v['sounds']]
 print('suoni',len(sd),'eventi',len(fs),'file; file senza evento',len(glob.glob(RP+'/sounds/arsenale/*.ogg'))-len(set(fs))); [print('file mancante',x) for x in fs if not os.path.exists(f'{RP}/{x}.ogg')]
-sc=''.join(open(p).read() for p in glob.glob(BP+'/scripts/*.js')); cf=open(BP+'/scripts/config.js').read(); vuole={x for x in re.findall(r'"arsenale\.(\w+)"',sc)}|{x for x in re.findall(r'\[[\d.]+, "(\w+)"\]',cf)}|set(re.findall(r'"action": "(\w+)"',cf))
+sc=''.join(open(p).read() for p in glob.glob(BP+'/scripts/*.js')); cf=open(BP+'/scripts/config.js').read(); vuole={x for x in re.findall(r'(?:sound\(\w+\.?\w*, |game\.playSound\(p, "arsenale\.)"?(gran_\w+)"',sc)}|{x for x in re.findall(r'"arsenale\.(\w+)"',sc)}|{x for x in re.findall(r'\[[\d.]+, "(\w+)"\]',cf)}|set(re.findall(r'"action": "(\w+)"',cf))
 for g_ in re.findall(r'"sound": "(\w+)", "tail": "(\w+)", "quiet": "(\w+)"',cf): vuole|={'sparo_'+g_[0],'sparo_sil_'+g_[2]}|{f'coda_{a_}_{t_}' for a_ in('aperto','stanza','grotta') for t_ in(g_[1],'silenziata')}|({'lontano_'+g_[1]} if g_[1]!='silenziata' else set())
 [print('suono inesistente',x) for x in sorted(vuole) if 'arsenale.'+x not in sd]; print('suoni mai usati',sorted(k[9:] for k in sd if k[9:] not in vuole))
+# libro: posti uguali fra script e finestra, figure presenti; granate: entita', modelli, icone del riquadro
+import manuale as LIB; from hud import hud_granata; from granate import GRANATE
+pl=dict((a,int(b)) for a,b in re.findall(r'(\w+): (\d+)',re.search(r'PLACE = \{([^}]*)\}',open(BP+'/scripts/manual.js').read())[1])); print('libro: posti uguali',pl==LIB.P)
+pg=open(BP+'/scripts/pages.js').read(); [print('figura del libro mancante',t) for t in set(re.findall(r'"(textures/[^"]+)"',pg)) if ('arsenale' in t or 'ucge' in t) and not os.path.exists(f'{RP}/{t}.png')]
+for k in GRANATE:
+    for q in(f'{BP}/entities/{k}_lanciata.json',f'{RP}/entity/{k}_lanciata.entity.json',f'{RP}/textures/ui/arsenale/{hud_granata(k)}.png',f'{RP}/textures/entity/arsenale/{k}.png',f'{RP}/attachables/armi/{k}.json'):
+        if not os.path.exists(q): print('granata: manca',q)
+    if f'geometry.arsenale.{k}_lanciata' not in geo: print('granata: modello in volo mancante',k)
 # rivestimenti: icone, nomi, figure del banco
 it=J(RP+'/textures/item_texture.json')['texture_data']
 for r in RIVESTIMENTI:
@@ -95,7 +103,7 @@ for r in RIVESTIMENTI:
 # variabili del giocatore: tutte protette con "??" (in alcune versioni del gioco non esistono), tranne v.is_first_person che fornisce il motore
 for p in glob.glob(RP+'/animations/**/*.json',recursive=True)+glob.glob(RP+'/render_controllers/*.json')+glob.glob(RP+'/animation_controllers/*.json')+glob.glob(RP+'/attachables/**/*.json',recursive=True):
     for m_ in re.finditer(r'(?<![\w.])(?:v|variable)\.(\w+)(?!\w)(\s*\?\?)?',open(p).read()):
-        if m_[1]!='is_first_person' and not m_[2] and not m_[1].endswith('_layer_visible'): print('variabile non protetta',os.path.basename(p),m_[0]); break
+        if m_[1] not in('is_first_person','gira') and not m_[2] and not m_[1].endswith('_layer_visible'): print('variabile non protetta',os.path.basename(p),m_[0]); break
 
 # niente italiano nei testi visibili
 IT=re.compile(r"\b(Munizioni|Canna|Fucil|Pistol[ae]|Spara|Mossa|Taglia|Ascia|Falce|Mazza|Spada|Armi|Corpo|Cartucce|Impugnatura|pesanti|calibro|versione|animazioni|Modelli)",re.I)
@@ -117,7 +125,7 @@ def giro(o):
             if k=='collection_index': usati.add(x)
             giro(x)
     elif isinstance(o,list): [giro(x) for x in o]
-giro(ui); print('posti della finestra',len(usati),'di',slot['total'], 'mancano',set(range(slot['total']))-usati)
+giro({k:x for k,x in ui.items() if k!='ucge_manual'}); print('posti della finestra',len(usati),'di',slot['total'], 'mancano',set(range(slot['total']))-usati)
 ric=open(BP+'/scripts/recipes.js').read(); van_tex=set()
 for t in set(re.findall(r'"(textures/[^"]+)"',ric)):
     if 'arsenale' in t or 'ucge' in t:

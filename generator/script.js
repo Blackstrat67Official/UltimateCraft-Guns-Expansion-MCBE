@@ -1,6 +1,7 @@
 // UltimateCraft: Guns Expansion - game logic. Tweak damage, fire rate and ammo in scripts/config.js
 import { world, system, EquipmentSlot, EntityDamageCause, GameMode, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, EntitySwingSource } from "@minecraft/server";
 import { GUNS, MELEE, AMMO } from "./config.js";
+import { registerBenches, pointsAtBench } from "./benches.js";
 
 const NS = "arsenale:"; // item namespace, kept from the first release so worlds keep their weapons
 const states = new Map();
@@ -10,7 +11,7 @@ const specialCategory = (id) => `${NS}mossa_${id}`;
 
 function stateOf(p) {
   let s = states.get(p.id);
-  if (!s) { s = { weapon: "", held: false, tapped: -999, lastShot: -999, lastKick: -999, reload: undefined, aiming: false, spin: 0, posed: -999, specials: {}, rounds: {}, combo: 0, lastSwing: -999 }; states.set(p.id, s); }
+  if (!s) { s = { weapon: "", held: false, tapped: -999, lastShot: -999, lastKick: -999, reload: undefined, aiming: false, spin: 0, posed: -999, specials: {}, rounds: {}, combo: 0, lastSwing: -999, burst: -999, lastHit: -999 }; states.set(p.id, s); }
   return s;
 }
 function heldWeapon(p) {
@@ -125,6 +126,17 @@ function particle(dim, id, pos, dir, extra = {}) {
     dim.spawnParticle(NS + id, pos, m);
   });
 }
+// The ray starts a little behind the eyes: a target that touches the player would otherwise contain the origin and be missed
+const BACK = .9;
+function entitiesAhead(p, head, d, distance) {
+  const hits = attempt(() => p.dimension.getEntitiesFromRay(add(head, d, -BACK), d, { maxDistance: distance + BACK })) ?? [], out = [];
+  for (const h of hits) {
+    if (!isTarget(h.entity, p)) continue;
+    if (h.distance < BACK) { const e = h.entity.location; if ((e.x - p.location.x) * d.x + (e.z - p.location.z) * d.z < 0 && Math.abs(d.y) < .8) continue; } // behind the player
+    out.push({ entity: h.entity, distance: Math.max(0, h.distance - BACK) });
+  }
+  return out;
+}
 const NORMALS = { Up: { x: 0, y: 1, z: 0 }, Down: { x: 0, y: -1, z: 0 }, North: { x: 0, y: 0, z: -1 }, South: { x: 0, y: 0, z: 1 }, East: { x: 1, y: 0, z: 0 }, West: { x: -1, y: 0, z: 0 } };
 
 // ---------------------------------------------------------------- shooting
@@ -143,7 +155,7 @@ function fire(p, id) {
     const d = scatter(view, spread); let end = g.range, impact;
     const b = attempt(() => dim.getBlockFromRay(head, d, { maxDistance: g.range, includeLiquidBlocks: false, includePassableBlocks: false }));
     if (b) { impact = add(b.block.location, b.faceLocation); end = Math.hypot(impact.x - head.x, impact.y - head.y, impact.z - head.z); }
-    const targets = (attempt(() => dim.getEntitiesFromRay(head, d, { maxDistance: Math.max(.5, end) })) ?? []).filter((h) => isTarget(h.entity, p) && h.distance <= end + .1).sort((x, y) => x.distance - y.distance).slice(0, g.pierce);
+    const targets = entitiesAhead(p, head, d, Math.max(.5, end)).filter((h) => h.distance <= end + .1).sort((x, y) => x.distance - y.distance).slice(0, g.pierce);
     targets.forEach((h, n) => {
       const point = add(head, d, h.distance), t = attempt(() => h.entity.getHeadLocation());
       const headshot = !!t && point.y > t.y - .28 && h.entity.typeId !== "minecraft:ender_dragon";
@@ -165,7 +177,7 @@ function fire(p, id) {
   if (g.action) system.runTimeout(() => { if (p.isValid) playSound(p, `arsenale.${g.action}`, .6); }, 7);
   if (g.recoil >= 3) attempt(() => p.applyKnockback({ x: -view.x * .25 * (g.recoil - 2), z: -view.z * .25 * (g.recoil - 2) }, 0));
   showHud(p, id);
-  if (rounds(p, id) === 0) { s.held = false; system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id) startReload(p, id); }, Math.max(6, g.fireDelay)); }
+  if (rounds(p, id) === 0) { s.held = false; s.burst = -999; system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id) startReload(p, id); }, Math.max(6, g.fireDelay)); }
 }
 
 // ---------------------------------------------------------------- melee
@@ -231,6 +243,7 @@ function chainsaw(p, now) {
 // ---------------------------------------------------------------- player input
 function press(p, itemId, holding) {
   if (!itemId?.startsWith(NS)) return; const id = itemId.slice(NS.length), s = stateOf(p), g = GUNS[id];
+  if (pointsAtBench(p)) return; // the tap opens the bench
   if (g) { if (holding && (g.auto || g.spinUp)) s.held = true; if (!holding) s.tapped = system.currentTick; if (!g.spinUp) fire(p, id); }
   else if (id === "motosega") { if (holding) s.held = true; else s.tapped = system.currentTick; }
   else if (MELEE[id]) useSpecial(p, id);
@@ -241,13 +254,29 @@ const release = (ev) => { const s = stateOf(ev.source); s.held = false; s.tapped
 world.afterEvents.itemReleaseUse.subscribe(release);
 world.afterEvents.itemStopUse.subscribe(release);
 const NOT_ATTACKS = new Set([EntitySwingSource.Interact, EntitySwingSource.UseItem, EntitySwingSource.DropItem, EntitySwingSource.ThrowItem, EntitySwingSource.Build, EntitySwingSource.Event]);
+// Shot asked for with a punch or an interaction. There is no "released" event here, so automatic weapons fire a short burst
+// that lasts as long as the taps keep coming
+function shootClose(p, id) {
+  const s = stateOf(p), g = GUNS[id], now = system.currentTick; s.lastHit = now;
+  if (g.auto || g.spinUp) s.burst = now + (g.spinUp ? g.spinUp + 10 : 6);
+  if (!g.spinUp) fire(p, id);
+}
+world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+  const p = ev.player, id = ev.itemStack?.typeId.startsWith(NS) ? ev.itemStack.typeId.slice(NS.length) : ""; if (!GUNS[id] || !isTarget(ev.target, p)) return;
+  ev.cancel = true; system.run(() => { if (p.isValid && heldWeapon(p) === id) shootClose(p, id); }); // no trading or milking with a gun in hand
+});
 world.afterEvents.playerSwingStart.subscribe((ev) => {
   if (NOT_ATTACKS.has(ev.swingSource)) return; const p = ev.player, id = heldWeapon(p);
-  if (GUNS[id]) { if (system.currentTick - stateOf(p).lastShot > 4) startReload(p, id); }
-  else if (MELEE[id] && id !== "motosega") swing(p, id);
+  if (GUNS[id]) {
+    // Within reach of an entity the game turns the tap into a punch: that must shoot, only a swing at nothing reloads.
+    // The hit event arrives together with the swing or right after it, so the reload waits two ticks.
+    if (entitiesAhead(p, p.getHeadLocation(), p.getViewDirection(), 4).length) { shootClose(p, id); return; }
+    system.runTimeout(() => { if (!p.isValid || heldWeapon(p) !== id) return; const s = stateOf(p), now = system.currentTick; if (now - s.lastShot > 4 && now - s.lastHit > 4) startReload(p, id); }, 2);
+  } else if (MELEE[id] && id !== "motosega") swing(p, id);
 });
 world.afterEvents.entityHitEntity.subscribe((ev) => {
-  const p = ev.damagingEntity; if (p.typeId !== "minecraft:player") return; const w = MELEE[heldWeapon(p)];
+  const p = /** @type {import("@minecraft/server").Player} */ (ev.damagingEntity); if (p?.typeId !== "minecraft:player") return; const id = heldWeapon(p), w = MELEE[id];
+  if (GUNS[id]) { shootClose(p, id); return; }
   if (w) playSound(p, w.heavy ? "arsenale.impatto_pesante" : "arsenale.impatto_lama", w.heavy ? .5 : .6, 1.1);
 });
 
@@ -258,12 +287,12 @@ system.runInterval(() => {
     const s = stateOf(p), id = heldWeapon(p), g = GUNS[id], w = MELEE[id];
     if (id !== s.weapon) {
       if (GUNS[s.weapon]) { p.setDynamicProperty(`colpi_${s.weapon}`, rounds(p, s.weapon)); attempt(() => p.startItemCooldown(reloadCategory(s.weapon), 0)); }
-      s.weapon = id; s.held = false; s.tapped = -999; s.reload = undefined; s.spin = 0; s.combo = 0; if (s.aiming) stopAiming(p, s);
+      s.weapon = id; s.held = false; s.tapped = s.burst = -999; s.reload = undefined; s.spin = 0; s.combo = 0; if (s.aiming) stopAiming(p, s);
       if (g || w) { s.posed = now; playOnce(p, "vuota", "mira"); holdPose(p, id); playOnce(p, "estrai", "azione"); } else clearPose(p);
       if (g) { showHud(p, id); playSound(p, "arsenale.cartuccia", .4); } else p.onScreenDisplay.setActionBar(`ars:${w?.hud ?? "00"}`);
     }
     if (!g && !w) return;
-    const pressed = s.held || now - s.tapped < 5; // some devices repeat the tap instead of holding it
+    const pressed = s.held || now - s.tapped < 5 || now < s.burst; // some devices repeat the tap instead of holding it
     if (now - s.posed >= 100) { s.posed = now; holdPose(p, id); } // repeated for players who join later or change dimension
     if (w) { if (id === "motosega" && pressed) chainsaw(p, now); if (now % 40 === 0) p.onScreenDisplay.setActionBar(`ars:${w.hud}`); return; }
     if (s.reload && now >= s.reload.end) finishReload(p);
@@ -280,13 +309,15 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => { if (init
 world.beforeEvents.playerLeave.subscribe(({ player }) => { const s = states.get(player.id); if (s && GUNS[s.weapon]) attempt(() => player.setDynamicProperty(`colpi_${s.weapon}`, s.rounds[s.weapon])); states.delete(player.id); });
 
 // ---------------------------------------------------------------- /ucge:kit <category>
+registerBenches({ playSound, isCreative, beforeOpen(p) { const s = stateOf(p); s.held = false; s.tapped = s.burst = -999; } });
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
-  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee"];
+  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee", "benches"];
   r.registerEnum("ucge:category", categories);
   r.registerCommand({ name: "ucge:kit", description: "Gives every weapon of a category, with ammo", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true, mandatoryParameters: [{ name: "ucge:category", type: CustomCommandParamType.Enum }] }, (origin, category) => {
     const p = /** @type {import("@minecraft/server").Player} */ (origin.sourceEntity); if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "This command must be run by a player" };
     system.run(() => {
       const give = (t, n = 1) => { const left = p.getComponent("minecraft:inventory").container.addItem(new ItemStack(NS + t, n)); if (left) p.dimension.spawnItem(left, p.location); };
+      if (category === "benches") return ["parts_bench", "assembly_bench"].forEach((k) => give(k));
       if (category === "melee") return Object.keys(MELEE).forEach((k) => give(k));
       const list = Object.entries(GUNS).filter(([, g]) => g.group === category); list.forEach(([k]) => give(k)); new Set(list.map(([, g]) => g.ammo)).forEach((a) => { give(`muni_${a}`, 64); give(`muni_${a}`, 64); });
     });

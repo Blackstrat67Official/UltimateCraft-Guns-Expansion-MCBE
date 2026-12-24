@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0
+First official version.
+- Sprinting in first person: weapons drop across the chest and swing with your steps, hands on the grip, with a different pose for rifles, handguns, heavy weapons, blades, grenades and medical items. Shooting, aiming or reloading brings the weapon back up.
+- Six healing items, each with its own two-handed animation, sounds and counter: Field Bandage, First Aid Kit, Trauma Kit, Painkillers, Adrenaline Injector and Antitoxin Syringe.
+- New materials: Steel, Brass, Polymer Sheet, Carbon Fiber, Titanium and Circuit Board. Parts, attachments and the best weapons now need them. Raw Titanium drops at times from iron ore, so existing worlds have it too.
+- The Gunsmith Parts Bench has new Materials and Medical Supplies tabs; Attachments and Gear Parts are now one tab.
+- New Field Manual chapters: Medical and Materials.
+- `/ucge:kit medical` and `/ucge:kit materials`.
+- Vibrant Visuals can be turned on with the add-on active. Effects and textures are unchanged.
+
 ## 1.9.0-beta
 - Eight new firearms:
   - Ravelin FT-2 Salamander, a flamethrower that leaves fire on the ground and goes out under water.

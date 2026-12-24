@@ -1,14 +1,18 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 56 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, seven hand grenades, wearable body gear, three workbenches and an in-game manual. No experiments required.
+Minecraft Bedrock add-on (26.0 or newer): 56 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, seven hand grenades, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals.
 
-**Status: beta.** Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
+Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
 ![Catalog](docs/catalog.png)
 
 Preview computed from the models, not an in-game screenshot:
 
 ![First person](docs/first-person.png)
+
+While you sprint the weapon drops across your chest and swings with your steps:
+
+![Sprint](docs/sprint.png)
 
 ## Field Manual
 
@@ -22,11 +26,22 @@ Preview computed from the window file, not an in-game screenshot:
 
 Three workbenches, made on the normal crafting table, each with its own window built from Minecraft's own interface pieces, so it follows your texture pack:
 
-- **Gunsmith Parts Bench**: turns materials into barrels, frames, mechanisms, stocks, sights, gear parts, ammunition and grenades. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
+- **Gunsmith Parts Bench**: makes the materials and turns them into barrels, frames, mechanisms, stocks, sights, gear parts, ammunition, grenades and medical supplies. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
 - **Weapon Assembly Bench**: puts the parts together into the 43 firearms and the body gear. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
 - **Weapon Mod Bench**: makes the attachments and the coatings and puts them on your weapons. Recipe: 4 iron ingots, 1 redstone dust, 2 planks, 1 crafting table, 1 chest.
 
-Melee weapons and ammunition can still be made on the normal crafting table.
+Melee weapons, ammunition, Steel Blend and bandages can also be made on the normal crafting table.
+
+### Materials
+
+| Material | How to get it |
+|---|---|
+| Steel Ingot | Smelt Steel Blend (2 iron ingots and 2 coal make 2) in a furnace or blast furnace |
+| Titanium Ingot | Smelt Raw Titanium: 15% chance from iron ore, 30% from deepslate iron ore, not with Silk Touch |
+| Brass Ingot | 2 copper ingots and 1 iron nugget make 2 |
+| Polymer Sheet | 2 dried kelp and 1 coal make 2 |
+| Carbon Fiber | 3 coal, 2 string and 1 polymer sheet make 2 |
+| Circuit Board | 2 redstone, 1 gold ingot, 1 copper ingot and 1 polymer sheet make 2 |
 
 Preview computed from the models and the window file, not an in-game screenshot:
 
@@ -65,6 +80,21 @@ A coating repaints a whole weapon, attachments included, whether they are mounte
 ## Sounds
 
 Shots, reloads and blades come from real public domain recordings, layered and mastered for the game: each firearm has its own voice. The echo changes in the open, in a room or in a cave, and far players hear the shot later and muffled. Credits in [SOUND_CREDITS.md](SOUND_CREDITS.md).
+
+## Healing
+
+![Healing items](docs/medical.png)
+
+| Item | Time | Effect |
+|---|---|---|
+| Field Bandage | 3 s | 2 hearts |
+| First Aid Kit | 4 s | 5 hearts |
+| Trauma Kit | 6 s | Full health and 2 extra hearts for a minute |
+| Painkillers | 2.4 s | 4 extra hearts for a minute and a slow recovery |
+| Adrenaline Injector | 1.6 s | 2 hearts, then speed and higher jumps for 12 seconds |
+| Antitoxin Syringe | 2.8 s | 1 heart, cures poison, wither, blindness and nausea, no poison for 30 seconds |
+
+The treatment slows you down. Being hit does not stop it, changing item does, and nothing is used up until the end.
 
 ## Grenades
 
@@ -140,15 +170,16 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 | Aim | Sneak |
 | Reload | Swing at the air, or run out of rounds |
 | Throw a grenade | Use. Crouch for a short toss |
+| Heal | Use, with a healing item in hand |
 | Melee combo | Attack repeatedly: three different swings in a row |
 | Melee special move | Use |
-| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments`, `coatings`, `grenades`, `manual` |
+| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments`, `coatings`, `grenades`, `medical`, `materials`, `manual` |
 
 All brands and model names are fictional.
 
 ## Folders
 
-- `packs/` the two packs. They are generated: don't edit them by hand, except `scripts/config.js` (weapon values) and `scripts/recipes.js` (workbench recipes) to try out different values.
+- `packs/` the two packs. They are generated: don't edit them by hand, except `scripts/config.js` (weapon and healing values) and `scripts/recipes.js` (workbench recipes) to try out different values.
 - `generator/` the Python code that creates models, textures, animations, sounds and packs. `python3 generator/costruisci.py` rebuilds `packs/` and the `.mcaddon` in `dist/` (needs numpy, scipy, numba, opencv-python, cairocffi, pillow and ffmpeg).
 - `generator/verifica_pose.py` checks that the exported animations put weapon and arms where they should be.
 

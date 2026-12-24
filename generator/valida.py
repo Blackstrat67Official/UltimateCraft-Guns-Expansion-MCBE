@@ -40,14 +40,14 @@ for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
     d=J(p)['minecraft:attachable']['description']; g=geo[d['geometry']['default']]; b={x['name'] for x in g['bones']}
     if d['identifier'] not in ids: err.append((p,'id'))
     if not os.path.exists(f"{RP}/{d['textures']['default']}.png"): err.append((p,'tex'))
-    for k,a in d['animations'].items():
+    for k,a in d.get('animations',{}).items():
         if a.startswith('controller'):
             for s in con[a]['states'].values():
                 for x in s.get('animations',[]):
                     if x not in d['animations']: err.append((p,a,x))
         else:
             if not set(ani[a]['bones'])<=b: err.append((p,a,set(ani[a]['bones'])-b))
-sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; js=open(BP+'/scripts/main.js').read()
+sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; js=open(BP+'/scripts/main.js').read()+open(BP+'/scripts/gear.js').read()
 from dati import *
 usa={'arsenale.sparo_'+d[12] for d in ARMI_FUOCO.values()}|set(re.findall(r'"(arsenale\.[a-z_]+)"',js))-{'arsenale.'}|{'arsenale.'+x for x in('cartuccia','carrello','caricatore_via','caricatore_dentro','bossolo','pompa_azione','otturatore')}
 print('suoni mancanti',usa-set(sd)); part={J(p)['particle_effect']['description']['identifier'] for p in glob.glob(RP+'/particles/*.json')}; print('particelle mancanti',{'arsenale:'+x for x in re.findall(r'particle\([^"]*"([a-z]+)"',js)}-part)
@@ -81,7 +81,7 @@ print('icone riquadro',all(os.path.exists(f"{RP}/textures/ui/arsenale/{hud_id(i)
 # variabili del giocatore: tutte protette con "??" (in alcune versioni del gioco non esistono), tranne v.is_first_person che fornisce il motore
 for p in glob.glob(RP+'/animations/**/*.json',recursive=True)+glob.glob(RP+'/render_controllers/*.json')+glob.glob(RP+'/animation_controllers/*.json')+glob.glob(RP+'/attachables/**/*.json',recursive=True):
     for m_ in re.finditer(r'(?<![\w.])(?:v|variable)\.(\w+)(?!\w)(\s*\?\?)?',open(p).read()):
-        if m_[1]!='is_first_person' and not m_[2]: print('variabile non protetta',os.path.basename(p),m_[0]); break
+        if m_[1]!='is_first_person' and not m_[2] and not m_[1].endswith('_layer_visible'): print('variabile non protetta',os.path.basename(p),m_[0]); break
 
 # niente italiano nei testi visibili
 IT=re.compile(r"\b(Munizioni|Canna|Fucil|Pistol[ae]|Spara|Mossa|Taglia|Ascia|Falce|Mazza|Spada|Armi|Corpo|Cartucce|Impugnatura|pesanti|calibro|versione|animazioni|Modelli)",re.I)

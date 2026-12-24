@@ -6,7 +6,10 @@ BASE_POS=np.array([-13.5,-10,12.]); BASE_ROT=np.array([-95,45,115.])
 inv=np.linalg.inv
 def nrm(v): v=np.array(v,float); return v/np.linalg.norm(v)
 def arma_modello(id):
-    m=ARMI[id](); m.cubi=[q for q in m.cubi if not q.bone.startswith('mano')]; smussa(m)
+    m=ARMI[id](); m.cubi=[q for q in m.cubi if not q.bone.startswith('mano')]
+    for q in m.cubi:   # maniglia anteriore di serie: un'altra montata al suo posto la sostituisce
+        if m.info['classe']=='lunga' and id not in('gl6','rl7') and q.bone=='corpo' and 1.7<q.s[1]<3.7 and .8<=q.s[0]<=1.2 and .9<=q.s[2]<=1.4 and q.c[1]<0 and q.c[2]<-4.5 and q.mat in('polimero','legno'): q.bone='imp0'; m.info['imp0']=(q.c[1]+q.s[1]/2,q.c[2])
+    smussa(m)
     if id in ARMI_FUOCO: m.info['marchi']=marchi_di(id); m.info['marchi_corti']=corti_di(id)
     return m
 def sR(M): s=np.linalg.norm(M[:3,:3],axis=0); return M[:3,:3]/s,s,M[:3,3]

@@ -95,6 +95,13 @@ def mirino_post(m,y0,y,z,mat='acciaio_nero',w=1.0,aperto=True):
     else:
         m.tubo((0,y,z),1.0,.22,.17,mat,n=8)
         m.bb((-.2,y-.7,z-.15),(.2,y-.42,z+.15),mat)
+def di_serie(f):
+    def g(m,y0,z,*a,**k):
+        m.info['ott']=(y0,z); v=m.bone; m.bone='ott0' if v=='corpo' else v
+        try: return f(m,y0,z,*a,**k)
+        finally: m.bone=v
+    return g
+@di_serie
 def punto_rosso(m,y0,z,mat='polimero'):
     """ottica a punto rosso aperta; restituisce y di mira"""
     y=y0+1.15
@@ -104,6 +111,7 @@ def punto_rosso(m,y0,z,mat='polimero'):
     m.b((0,y0+.45,z+.95),(.5,.24,.4),'acciaio_nero')
     with m.osso('punto',(0,y,z-1)): m.b((0,y,z-1.0),(.07,.07,.02),'punto_rosso',bordo=False)
     return y
+@di_serie
 def olografico(m,y0,z,mat='polimero'):
     y=y0+1.2
     m.bb((-.8,y0,z-1.7),(.8,y0+.62,z+1.5),mat); m.bb((-.86,y0+.1,z-.3),(.86,y0+.5,z+1.2),'polimero_grigio')
@@ -113,6 +121,7 @@ def olografico(m,y0,z,mat='polimero'):
     m.vite(.86,y0+.3,z+.9,.4)
     with m.osso('punto',(0,y,z-1)): m.b((0,y,z-1.0),(.07,.07,.02),'punto_rosso',bordo=False); [m.b((.36*math.cos(a*D),y+.36*math.sin(a*D),z-1.0),(.05,.14,.02),'punto_rosso',(0,0,a),bordo=False) for a in range(0,360,45)]
     return y
+@di_serie
 def cannocchiale(m,y0,z,l=9.5,d=1.15,mat='acciaio_nero',campana=1.75):
     """ottica da precisione, y0=piano di montaggio; restituisce y asse"""
     y=y0+.55+campana/2; 

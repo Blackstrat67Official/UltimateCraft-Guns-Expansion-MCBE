@@ -76,7 +76,7 @@ def geo_lancio(m,k):
     G['bones']=[{"name":"gira","pivot":[0,2,0],"cubes":c}]; G['description'].update(visible_bounds_width=1.5,visible_bounds_height=1.5,visible_bounds_offset=[0,.25,0]); return g
 def scrivi_granate(BP,RP,J,PNG,oggetto,icona,lang,attaccabile,presa_anim,giocatore,A_,ZERO):
     C,an,_S=anim_giocatore(); m0=modello_granata('gr_frag'); mod={}
-    giocatore('granata',{'presa':presa_anim(m0,pose_g(),C),'lancio':an}); f=lambda *L:{str(t) if t else "0.0":v for t,v in L}
+    from corsa import corsa; giocatore('granata',{'presa':presa_anim(m0,pose_g(),C),'lancio':an,**corsa(m0,pose_g(),SIN)[0]}); f=lambda *L:{str(t) if t else "0.0":v for t,v in L}
     for k,(nome,_d,testo,_c,cfg,_v) in GRANATE.items():
         m=modello_granata(k); cuoci(m,26,256); mod[k]=m; P=pose_g()
         ps={'fp':{"loop":True,"bones":{"radice":A_(P['fp'])}},'tp':{"loop":True,"bones":{"radice":A_(P['tp'])}}}

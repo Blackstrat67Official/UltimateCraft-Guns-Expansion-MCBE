@@ -1,8 +1,8 @@
 import os, shutil, uuid, zipfile, sys
-from braccia import *; import suoni; from hud import scrivi_hud, hud_id
+from fendenti import *; import suoni; from hud import scrivi_hud, hud_id
 TAGM="q.equipped_item_any_tag('slot.weapon.mainhand', '%s')"; ATT="q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"; USO="query.main_hand_item_use_duration > 0.0"
 QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(QUI),'packs'); shutil.rmtree(OUT,ignore_errors=True)
-BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[1,2,1]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='1.2.1-beta'
+BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[1,3,0]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='1.3.0-beta'
 def J(p,o): os.makedirs(os.path.dirname(p),exist_ok=True); json.dump(o,open(p,'w'),ensure_ascii=False,indent=1 if 'models' not in p else None,separators=None if 'models' not in p else (',',':'))
 def PNG(p,a): os.makedirs(os.path.dirname(p),exist_ok=True); cv2.imwrite(p,a[...,[2,1,0,3]])
 def icona(m,rot,N=64,salta=('mano_d','mano_s','fiamma','ottica'),marg=2):
@@ -40,9 +40,9 @@ def attaccabile(id,m,pose_,parti,azione,ottica=None):
     J(f"{RP}/models/entity/arsenale/{id}.geo.json",esporta_geo(m,f"geometry.arsenale.{id}")); PNG(f"{RP}/textures/entity/arsenale/{id}.png",m.tex)
 # ---- animazioni del giocatore
 N2="q.is_swimming || q.is_sleeping || q.is_gliding"; MF=f"({FPV} && q.is_sneaking && (v.bob_animation ?? 0.0))"
-def presa_anim(m,P):
+def presa_anim(m,P,C=None):
     """solo numeri: braccia e compensazione dell'oggetto in prima persona"""
-    _,_,_,C=posa_base(m,P)
+    C=C or posa_base(m,P)[3]
     return {"loop":True,"bones":{b:{"position":canale('pos',c['pos']),"rotation":canale('rot',c['rot']),"scale":[f"{FPV} ? {x:.4f} : 1.0" for x in c['scala']]} for b,c in C.items()}}
 # comune a tutte le armi da fuoco: via il dondolio in mira e l'oscillazione vanilla del colpo a vuoto (in prima persona)
 AT_="(v.attack_time ?? 0.0)"; F_="(v.first_person_item_rotation_factor ?? 0.0)"; Q_=f"(1.0 - {AT_}) * (1.0 - {AT_})"; S1_=f"math.sin({F_} * {AT_} * 112.0)"; R1_=f"math.sin({F_} * {Q_} * 280.0)"
@@ -50,6 +50,9 @@ no=lambda e:f"(({FPV} && {AT_} > 0.0) ? ({e}) : 0.0)"
 BX=f"({MF} ? -math.sin(-q.walk_distance * 180.0) * (v.hand_bob ?? 0.0) * 9.75 : 0.0)"; BY=f"({MF} ? math.abs(math.cos(-q.walk_distance * 180.0)) * (v.hand_bob ?? 0.0) * 15.0 : 0.0)"
 CALMA={"loop":True,"bones":{"rightarm":{"position":[BX+" - "+no(f"math.clamp(-15.5 * {S1_}, -7.0, 999.0) * {S1_}"),BY+" - "+no(f"math.sin({F_} * {Q_} * 200.0) * 7.5 - {F_} * {AT_} * 15.0"),"-1.0 * "+no(f"math.sin({F_} * {AT_} * 120.0) * 1.75")],
   "rotation":["-1.0 * "+no(f"{R1_} * {k}") for k in("-60.0","40.0","20.0")]},"leftarm":{"position":[BX,BY,0.0]},"rightitem":{"position":[0.0,f"{MF} ? -math.sin(q.life_time * 45.0) * 0.5 : 0.0",0.0]}}}
+VT="(math.sin((1.0 - math.pow((1.0 - {AT_}), 4.0)) * 180.0))".replace("{AT_}",AT_); nt=lambda e:f"((!{FPV} && {AT_} > 0.0) ? ({e}) : 0.0)"; VX=f"({VT} * 1.2 + math.sin({AT_} * 180.0))"
+CALMA_M=json.loads(json.dumps(CALMA)); CALMA_M["bones"]["rightarm"]["rotation"]=[CALMA["bones"]["rightarm"]["rotation"][0]+" + "+nt(f"{VX} * 30.0"),CALMA["bones"]["rightarm"]["rotation"][1]+" + "+nt(f"{VT} != 0.0 ? (-90.0 * {VT} + 30.0) : 0.0"),CALMA["bones"]["rightarm"]["rotation"][2]]
+CALMA_M["bones"]["leftarm"]["rotation"]=[nt(f"{VX} * 10.0"),0.0,0.0]; CALMA_M["bones"]["body"]={"rotation":[0.0,"-1.0 * "+nt("(v.attack_body_rot_y ?? 0.0)"),0.0]}
 def terza(rx,ry,lx,ly):
     r=lambda x,y,a,b:[f"({FPV} || {N2}) ? 0.0 : ({e})" for e in(f"{x} + q.target_x_rotation - q.is_sneaking * 27.0 - this",f"{y} + math.clamp(q.target_y_rotation, {a}, {b}) - this","-this")]
     return {"loop":True,"bones":{"rightarm":{"rotation":r(rx,ry,-60.0,45.0)},"leftarm":{"rotation":r(lx,ly,-45.0,5.0)}}}
@@ -68,7 +71,7 @@ def rinculo_g(m,d):
     return A,L
 def giocatore(id,an): J(f"{RP}/animations/giocatore/{id}.animation.json",{"format_version":"1.8.0","animations":{f"animation.arsenale.g.{id}.{k}":v for k,v in an.items()}})
 for id in ARMI:
-    m=arma_modello(id); cuoci(m,8,512); ossi={q.bone for q in m.cubi}; P=pose(m); nas={"ottica":ZERO} if 'ottica' in ossi else {}
+    m=arma_modello(id); cuoci(m,20,512); ossi={q.bone for q in m.cubi}; P=pose(m); nas={"ottica":ZERO} if 'ottica' in ossi else {}
     ps={'fp':{"loop":True,"bones":{"radice":A_(P['fp'])}},'tp':{"loop":True,"bones":{"radice":A_(P['tp']),**nas}}}; modelli[id]=m; pz={}
     solo=lambda A:{k:v for k,v in A.items() if k in ossi}
     if id in ARMI_FUOCO:
@@ -97,15 +100,15 @@ for id in ARMI:
             A,L=MOTOSEGA; pz={'riposo':{"loop":True,"bones":{"catena":{"position":[0,0,0]}}},'taglio':in_file(solo(A),L,True)}; az='motosega'
             g={'presa':presa_anim(m,P),'taglio':anim_delta(seq(m,P,{'rinculo':{'pos':[(0,(0,0,0)),(.05,(.07,.06,0)),(.1,(-.06,-.05,.05)),(.15,(.05,-.05,0)),(.2,(0,0,0))]}},.2),.2,False)}
         else:
-            A,L=MOSSE[mossa]; pz={'riposo':{"loop":True,"bones":{"rinculo":{"position":[0,0,0]}}}}; az='mischia'
-            g={'presa':presa_anim(m,P),'mossa':anim_delta(seq(m,P,A,L,passo=.06),L,False,{'rightarm':[(0,(0,0,0)),(.2,(-120,0,20)),(.5,(-30,-35,0)),(1,(0,0,0))]})}
+            pz={'riposo':{"loop":True,"bones":{"rinculo":{"position":[0,0,0]}}}}; az='mischia'
+            g={'presa':presa_anim(m,P,base_mischia(m,P)[3]),'mossa':anim_colpo(m,P,mossa),**{f'colpo{k+1}':anim_colpo(m,P,n) for k,n in enumerate(combo(id))}}; giri=any(m.info.get('giri',{}).values())
         giocatore(id,g); attaccabile(id,m,ps,pz,az); pes=id in('ascia','mazza_ferrata','maglio','mazza_chiodata','piede_di_porco')
         c={"minecraft:max_stack_size":1,"minecraft:hand_equipped":True,"minecraft:damage":dan,"minecraft:can_destroy_in_creative":id in('ascia','motosega')}
         if id=='motosega':
             c.update({"minecraft:tags":{"tags":["arsenale:braccia"]},"minecraft:interact_button":"action.arsenale.taglia","minecraft:use_modifiers":{"use_duration":72000,"movement_modifier":.85,"emit_vibrations":False}})
         else:
             c.update({"minecraft:durability":{"max_durability":dur},"minecraft:enchantable":{"slot":"axe" if id=='ascia' else "sword","value":14},"minecraft:repairable":{"repair_items":[{"items":["minecraft:iron_ingot"],"repair_amount":"q.max_durability * 0.25"}]},"minecraft:interact_button":"action.arsenale.mossa","minecraft:cooldown":{"category":f"arsenale:mossa_{id}","duration":float(att),"type":"use"},
-              "minecraft:tags":{"tags":["minecraft:is_axe" if id=='ascia' else "minecraft:is_sword","arsenale:braccio"]}})
+              "minecraft:tags":{"tags":["minecraft:is_axe" if id=='ascia' else "minecraft:is_sword","arsenale:braccia" if id in DUE_MANI else "arsenale:braccio"]},"minecraft:swing_duration":{"value":round(min(COLPI[combo(id)[0]][0],.5),2)}})
         if id in('ascia','motosega'): c["minecraft:digger"]={"use_efficiency":True,"destroy_speeds":[{"block":{"tags":"q.any_tag('wood', 'log', 'minecraft:is_axe_item_destructible')"},"speed":8 if id=='ascia' else 14}]}
         oggetto(id,c); cfgM[id]={"danno":dan,"mossa":mossa,"attesa":att,"pesante":pes,"hud":hud_id(id)}; cat_items['mischia'].append(id); unica(id,ric); ricetta(id,ric)
     lang.append((f"item.arsenale.{id}.name",nome)); PNG(f"{RP}/textures/items/arsenale/{id}.png",icona(m,RM if m.info['classe']=='mischia' else RGp if m.info['classe']=='pistola' else RG)[...,[0,1,2,3]]); print(id,len(m.cubi),m.W,round(m.dens,1),flush=True)
@@ -131,8 +134,8 @@ for k,f in(('canna',d_canna),('meccanismo',d_mec),('impugnatura',d_imp)): fai(k,
 J(f"{BP}/item_catalog/crafting_item_catalog.json",{"format_version":"1.21.60","minecraft:crafting_items_catalog":{"categories":[
  {"category_name":"equipment","groups":[{"group_identifier":{"icon":NS+i,"name":f"arsenale:itemGroup.name.{g}"},"items":[NS+x for x in cat_items[g]]} for g,_,i in GRUPPI[:-1]]},
  {"category_name":"items","groups":[{"group_identifier":{"icon":NS+GRUPPI[-1][2],"name":"arsenale:itemGroup.name.munizioni"},"items":[NS+x for x in cat_items['munizioni']]}]}]}})
-lang+= [(f"arsenale:itemGroup.name.{g}",n) for g,n,_ in GRUPPI]+[("action.arsenale.spara","Spara"),("action.arsenale.mossa","Mossa speciale"),("action.arsenale.taglia","Taglia")]
-for p,descr in((BP,"Comportamenti, script e ricette. Attivalo nel mondo."),(RP,"Modelli 3D, texture, animazioni e suoni.")):
+lang+= [(f"arsenale:itemGroup.name.{g}",n) for g,n,_ in GRUPPI]+[("action.arsenale.spara","Fire"),("action.arsenale.mossa","Special"),("action.arsenale.taglia","Cut")]
+for p,descr in((BP,"Behavior pack: items, recipes and scripts. Requires the resource pack."),(RP,"Resource pack: 3D models, textures, animations and sounds.")):
     os.makedirs(p+'/texts',exist_ok=True); J(p+'/texts/languages.json',["en_US","it_IT"])
     for l in("en_US","it_IT"): open(f"{p}/texts/{l}.lang",'w').write(f"pack.name={NOME}\npack.description={descr} v{ETICHETTA}\n"+"".join(f"{a}={b}\n" for a,b in(lang if p==RP else [])))
 J(f"{RP}/textures/item_texture.json",{"resource_pack_name":"ultimatecraft_guns","texture_name":"atlas.items","texture_data":item_tex})
@@ -147,7 +150,7 @@ rc=lambda vis:{"geometry":"Geometry.default","materials":[{"*":"Material.default
 J(f"{RP}/render_controllers/arsenale.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.arsenale.fuoco":rc([]),"controller.render.arsenale.ottica":rc([{"ottica":f"q.is_sneaking && !({ATT})"}])}})
 # braccia della skin visibili in prima persona. Percorso proprio: con lo stesso nome del file vanilla ne nasconderebbe gli altri controller.
 nomi=lambda L:"q.is_item_name_any('slot.weapon.mainhand', "+", ".join(f"'{NS}{x}'" for x in L)+")"
-due=[x for x in ARMI if x in ARMI_FUOCO or x=='motosega']; una=[x for x in ARMI if x not in due]; ott=[x for x in ARMI_FUOCO if modelli[x].info.get('zoom')]
+due=[x for x in ARMI if x in ARMI_FUOCO or x=='motosega' or x in DUE_MANI]; una=[x for x in ARMI if x not in due]; ott=[x for x in ARMI_FUOCO if modelli[x].info.get('zoom')]
 MIRA=f"(q.is_sneaking && ({nomi(ott)} || {TAGM%'arsenale:ottica'}) && !({ATT}))"
 DUE=f"(((v.ucge_mani ?? 0.0) > 1.5 || {nomi(due)} || {TAGM%'arsenale:braccia'}) && !{MIRA})"; UNA=f"(((v.ucge_mani ?? 0.0) > 0.5 && (v.ucge_mani ?? 0.0) < 1.5) || {nomi(una)} || {TAGM%'arsenale:braccio'})"
 # Niente v.two_handed_map / v.mainhand_map_or_photo: esistono solo da Minecraft 1.26.70 e, dove mancano, l'errore annulla tutta l'espressione.
@@ -156,7 +159,7 @@ VD=f"{NM} == '' || {MP(NM)}"; VS=f"({MP(NM)} && {NO_} == '') || (!query.item_is_
 J(f"{RP}/render_controllers/ucge_braccia.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.player.first_person":{"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Texture.default"],
   "part_visibility":[{"*":False}]+[{k:f"{VD} || {DUE} || {UNA}"} for k in("rightArm","rightSleeve")]+[{k:f"({VS}) || {DUE}"} for k in("leftArm","leftSleeve")]}}})
 giu=lambda b:{"position":{"0.0":[0,f"-9.0 * {FPV}",0],"0.12":[0,f"-4.0 * {FPV}",0],"0.24":[0,f"0.6 * {FPV}",0],"0.34":[0,0,0]}}
-J(f"{RP}/animations/giocatore/comuni.animation.json",{"format_version":"1.8.0","animations":{"animation.arsenale.g.vuota":{"loop":False,"animation_length":.05,"bones":{"rightitem":{"position":[0,0,0]}}},"animation.arsenale.g.calma":CALMA,
+J(f"{RP}/animations/giocatore/comuni.animation.json",{"format_version":"1.8.0","animations":{"animation.arsenale.g.vuota":{"loop":False,"animation_length":.05,"bones":{"rightitem":{"position":[0,0,0]}}},"animation.arsenale.g.calma":CALMA,"animation.arsenale.g.calma_mischia":CALMA_M,"animation.arsenale.g.terza_due_mani":terza(-42.0,-14.0,-60.0,36.0),
  "animation.arsenale.g.terza_arma":terza(-93.0,0.0,-93.0,42.0),"animation.arsenale.g.terza_pesante":terza(-48.0,-8.0,-66.0,38.0),"animation.arsenale.g.terza_motosega":terza(-60.0,-6.0,-72.0,34.0),"animation.arsenale.g.estrai":{"loop":False,"animation_length":.34,"bones":{"rightarm":giu(0),"leftarm":giu(0)}}}})
 # ------- particelle
 a=np.zeros((64,64,4),np.uint8); yy,xx=np.mgrid[0:16,0:16]+.5; r=np.hypot(xx-8,yy-8)
@@ -184,7 +187,11 @@ J(RP+'/sounds/sound_definitions.json',{"format_version":"1.20.20","sound_definit
 # ------- script e manifest
 os.makedirs(BP+'/scripts',exist_ok=True); shutil.copy(QUI+'/script.js',BP+'/scripts/main.js')
 jl=lambda o:"{\n"+"".join(f"  {k}: {json.dumps(v,ensure_ascii=False)},\n" for k,v in o.items())+"}"
-open(BP+'/scripts/config.js','w').write("// cadenza = tick tra un colpo e l'altro (20 tick = 1 secondo), ricarica in secondi (la durata dell'animazione resta quella originale),\n// dispersione in gradi, fov = zoom in mira (minimo 30, massimo 110)\nexport const ARMI = "+jl(cfgA)+";\n\n// attesa = secondi tra due mosse speciali\nexport const MISCHIA = "+jl(cfgM)+";\n\nexport const MUNIZIONI = "+json.dumps({k:v[0] for k,v in MUNI.items()},ensure_ascii=False)+";\n")
+EK={'nome':'name','gruppo':'group','danno':'damage','cadenza':'fireDelay','auto':'auto','caricatore':'magazine','ricarica':'reload','munizione':'ammo','gittata':'range','dispersione':'spread','pallini':'pellets','fov':'fov','suono':'sound','rinculo':'recoil','perfora':'pierce','ottica':'scope','hud':'hud','azione':'action','tipoRicarica':'reloadType','avvio':'spinUp','mossa':'special','attesa':'cooldown','pesante':'heavy','due':'twoHanded'}
+EV={'pistole':'handguns','mitragliette':'smgs','assalto':'rifles','precisione':'snipers','pompa':'shotguns','pesanti':'heavy','colpi':'shells','tamburo':'cylinder','sanguina':'bleed','giro':'spin','scatto':'dash','onda':'slam','affondo':'thrust','fuoricampo':'homerun','mietitura':'reap','motosega':'chainsaw'}
+ing=lambda o:{k:{EK[a]:(EV.get(v,v) if a in('gruppo','tipoRicarica','mossa') else v) for a,v in d.items()} for k,d in o.items()}
+for k in cfgM: cfgM[k]['nome']=ARMI_MISCHIA[k][0]; cfgM[k]['due']=k in DUE_MANI or k=='motosega'
+open(BP+'/scripts/config.js','w').write("// Weapon ids are kept from the first release so existing worlds do not lose items; 'name' is what players see (see also texts/*.lang).\n// fireDelay = ticks between shots (20 ticks = 1 second); reload in seconds (the animation keeps its original length);\n// spread in degrees; fov = zoom while aiming (30 minimum, 110 maximum)\nexport const GUNS = "+jl(ing(cfgA))+";\n\n// cooldown = seconds between two special moves\nexport const MELEE = "+jl(ing(cfgM))+";\n\nexport const AMMO = "+json.dumps({k:v[0] for k,v in MUNI.items()},ensure_ascii=False)+";\n")
 u=lambda n:str(uuid.uuid5(uuid.NAMESPACE_URL,'arsenale-realistico/'+n)); ME=[1,26,0]
 J(BP+'/manifest.json',{"format_version":2,"header":{"name":"pack.name","description":"pack.description","uuid":u('bp'),"version":VER,"min_engine_version":ME},"modules":[{"type":"data","uuid":u('bpd'),"version":VER},{"type":"script","language":"javascript","entry":"scripts/main.js","uuid":u('bps'),"version":VER}],"dependencies":[{"uuid":u('rp'),"version":VER},{"module_name":"@minecraft/server","version":"2.5.0"}],"metadata":{"product_type":"addon"}})
 J(RP+'/manifest.json',{"format_version":2,"header":{"name":"pack.name","description":"pack.description","uuid":u('rp'),"version":VER,"min_engine_version":ME},"modules":[{"type":"resources","uuid":u('rpr'),"version":VER}],"dependencies":[{"uuid":u('bp'),"version":VER}],"metadata":{"product_type":"addon"}})

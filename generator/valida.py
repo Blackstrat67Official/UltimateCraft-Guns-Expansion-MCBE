@@ -48,11 +48,11 @@ for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
 sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; js=open(BP+'/scripts/main.js').read()
 from dati import *
 usa={'arsenale.sparo_'+d[12] for d in ARMI_FUOCO.values()}|set(re.findall(r'"(arsenale\.[a-z_]+)"',js))-{'arsenale.'}|{'arsenale.'+x for x in('cartuccia','carrello','caricatore_via','caricatore_dentro','bossolo','pompa_azione','otturatore')}
-print('suoni mancanti',usa-set(sd)); part={J(p)['particle_effect']['description']['identifier'] for p in glob.glob(RP+'/particles/*.json')}; print('particelle mancanti',{'arsenale:'+x for x in re.findall(r'particella\([^"]*"([a-z]+)"',js)}-part)
+print('suoni mancanti',usa-set(sd)); part={J(p)['particle_effect']['description']['identifier'] for p in glob.glob(RP+'/particles/*.json')}; print('particelle mancanti',{'arsenale:'+x for x in re.findall(r'particle\([^"]*"([a-z]+)"',js)}-part)
 # andata e ritorno della geometria: file -> mondo
 mx=0
 for id in ARMI:
-    m=arma_modello(id); cuoci(m,8,512); cubi=[c for b in geo[f'geometry.arsenale.{id}']['bones'] for c in b.get('cubes',[])]; bn=[b['name'] for b in geo[f'geometry.arsenale.{id}']['bones'] for c in b.get('cubes',[])]
+    m=arma_modello(id); cuoci(m,20,512); cubi=[c for b in geo[f'geometry.arsenale.{id}']['bones'] for c in b.get('cubes',[])]; bn=[b['name'] for b in geo[f'geometry.arsenale.{id}']['bones'] for c in b.get('cubes',[])]
     orig=[q for n in dict.fromkeys(bn) for q in m.cubi if q.bone==n]; assert len(orig)==len(cubi)
     for q,c in zip(orig,cubi):
         o,s=np.array(c['origin']),np.array(c['size']); ce=o+s/2; ce=np.array([-ce[0],ce[1]-24,ce[2]]); R=np.eye(3)
@@ -70,7 +70,7 @@ for k,a in ani.items():
             if isinstance(x,dict) and any(not isinstance(y,list) for y in x.values()): print('fotogramma non terna',k,b,c)
             if not isinstance(x,(dict,list)): print('canale singolo',k,b,c)
 for id in ARMI:
-    vuole=['presa']+(['sparo','ricarica'] if id in ARMI_FUOCO else ['taglio'] if id=='motosega' else ['mossa'])+(['mira','mira_via'] if id in ARMI_FUOCO and not ARMI[id]().info.get('zoom') else [])
+    vuole=['presa']+(['sparo','ricarica'] if id in ARMI_FUOCO else ['taglio'] if id=='motosega' else ['mossa','colpo1','colpo2','colpo3'])+(['mira','mira_via'] if id in ARMI_FUOCO and not ARMI[id]().info.get('zoom') else [])
     for x in vuole:
         if f'animation.arsenale.g.{id}.{x}' not in ani: print('manca',id,x)
 from hud import hud_id
@@ -80,3 +80,11 @@ print('icone riquadro',all(os.path.exists(f"{RP}/textures/ui/arsenale/{hud_id(i)
 for p in glob.glob(RP+'/animations/**/*.json',recursive=True)+glob.glob(RP+'/render_controllers/*.json')+glob.glob(RP+'/animation_controllers/*.json')+glob.glob(RP+'/attachables/**/*.json',recursive=True):
     for m_ in re.finditer(r'(?<![\w.])(?:v|variable)\.(\w+)(?!\w)(\s*\?\?)?',open(p).read()):
         if m_[1]!='is_first_person' and not m_[2]: print('variabile non protetta',os.path.basename(p),m_[0]); break
+
+# niente italiano nei testi visibili
+IT=re.compile(r"\b(Munizioni|Canna|Fucil|Pistol[ae]|Spara|Mossa|Taglia|Ascia|Falce|Mazza|Spada|Armi|Corpo|Cartucce|Impugnatura|pesanti|calibro|versione|animazioni|Modelli)",re.I)
+for f in glob.glob(O+'/**/*.lang',recursive=True)+[BP+'/scripts/config.js']:
+    for r_ in open(f):
+        t_=r_.split('=',1)[-1] if f.endswith('.lang') else r_
+        t_=re.sub(r"^\s*\w+: |//.*|arsenale\S*|\"(sound|action)\": \"[^\"]*\"","",t_)
+        if IT.search(t_): print('testo italiano',os.path.basename(f),r_.strip()[:90])

@@ -1,286 +1,294 @@
-// UltimateCraft: Guns Expansion - logica di gioco. Per ritoccare danni, cadenza e munizioni modifica scripts/config.js
+// UltimateCraft: Guns Expansion - game logic. Tweak damage, fire rate and ammo in scripts/config.js
 import { world, system, EquipmentSlot, EntityDamageCause, GameMode, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, EntitySwingSource } from "@minecraft/server";
-import { ARMI, MISCHIA, MUNIZIONI } from "./config.js";
+import { GUNS, MELEE, AMMO } from "./config.js";
 
-const NS = "arsenale:";
-const stati = new Map();
-const rapporti = new Map(); // quanto danno passa davvero su ogni bersaglio (armature)
-const cat = (id) => `${NS}ric_${id}`;
-const mossaCat = (id) => `${NS}mossa_${id}`;
+const NS = "arsenale:"; // item namespace, kept from the first release so worlds keep their weapons
+const states = new Map();
+const ratios = new Map(); // how much damage really gets through on each target (armor)
+const reloadCategory = (id) => `${NS}ric_${id}`;
+const specialCategory = (id) => `${NS}mossa_${id}`;
 
-function stato(p) {
-  let s = stati.get(p.id);
-  if (!s) { s = { arma: "", premuto: false, tocco: -999, ultimo: -999, scossa: -999, ricarica: undefined, zoom: false, giri: 0, posa: -999, mosse: {}, colpi: {} }; stati.set(p.id, s); }
+function stateOf(p) {
+  let s = states.get(p.id);
+  if (!s) { s = { weapon: "", held: false, tapped: -999, lastShot: -999, lastKick: -999, reload: undefined, aiming: false, spin: 0, posed: -999, specials: {}, rounds: {}, combo: 0, lastSwing: -999 }; states.set(p.id, s); }
   return s;
 }
-function inMano(p) {
+function heldWeapon(p) {
   const it = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
-  if (!it || !it.typeId.startsWith(NS)) return "";
-  return it.typeId.slice(NS.length);
+  return it?.typeId.startsWith(NS) ? it.typeId.slice(NS.length) : "";
 }
-const creativa = (p) => p.getGameMode() === GameMode.Creative;
-const suono = (p, id, volume = 1, pitch = 1) => { try { p.dimension.playSound(id, p.getHeadLocation(), { volume, pitch }); } catch { } };
-const prova = (f) => { try { return f(); } catch { return undefined; } };
+const isCreative = (p) => p.getGameMode() === GameMode.Creative;
+const attempt = (f) => { try { return f(); } catch { return undefined; } };
+const playSound = (p, id, volume = 1, pitch = 1) => attempt(() => p.dimension.playSound(id, p.getHeadLocation(), { volume, pitch }));
 
-// ---------------------------------------------------------------- munizioni
-function colpi(p, id) {
-  const s = stato(p);
-  if (s.colpi[id] === undefined) { const v = p.getDynamicProperty(`colpi_${id}`); s.colpi[id] = typeof v === "number" ? v : ARMI[id].caricatore; }
-  return s.colpi[id];
+// ---------------------------------------------------------------- ammo
+function rounds(p, id) {
+  const s = stateOf(p);
+  if (s.rounds[id] === undefined) { const v = p.getDynamicProperty(`colpi_${id}`); s.rounds[id] = typeof v === "number" ? v : GUNS[id].magazine; }
+  return s.rounds[id];
 }
-function setColpi(p, id, n, salva = false) { stato(p).colpi[id] = n; if (salva) p.setDynamicProperty(`colpi_${id}`, n); }
-function riserva(p, tipo) {
+function setRounds(p, id, n, save = false) { stateOf(p).rounds[id] = n; if (save) p.setDynamicProperty(`colpi_${id}`, n); }
+function reserve(p, type) {
   const c = p.getComponent("minecraft:inventory")?.container; let n = 0;
-  if (c) for (let i = 0; i < c.size; i++) { const it = c.getItem(i); if (it?.typeId === `${NS}muni_${tipo}`) n += it.amount; }
+  if (c) for (let i = 0; i < c.size; i++) { const it = c.getItem(i); if (it?.typeId === `${NS}muni_${type}`) n += it.amount; }
   return n;
 }
-function preleva(p, tipo, quanti) {
-  const c = p.getComponent("minecraft:inventory")?.container; let resto = quanti;
+function takeAmmo(p, type, amount) {
+  const c = p.getComponent("minecraft:inventory")?.container; let left = amount;
   if (!c) return 0;
-  for (let i = 0; i < c.size && resto > 0; i++) {
+  for (let i = 0; i < c.size && left > 0; i++) {
     const it = c.getItem(i);
-    if (it?.typeId !== `${NS}muni_${tipo}`) continue;
-    if (it.amount <= resto) { resto -= it.amount; c.setItem(i, undefined); } else { it.amount -= resto; resto = 0; c.setItem(i, it); }
+    if (it?.typeId !== `${NS}muni_${type}`) continue;
+    if (it.amount <= left) { left -= it.amount; c.setItem(i, undefined); } else { it.amount -= left; left = 0; c.setItem(i, it); }
   }
-  return quanti - resto;
+  return amount - left;
 }
-function mostra(p, id, stato_ = "") {
-  // il testo "ars:NN..." viene intercettato da ui/hud_screen.json e disegnato in alto a destra con l'icona dell'arma
-  const a = ARMI[id], n = colpi(p, id), infinite = creativa(p), r = infinite ? "∞" : riserva(p, a.munizione);
-  const col = stato_ === "ricarica" ? "§6" : n === 0 ? "§c" : n <= a.caricatore * 0.25 ? "§e" : "§f";
-  p.onScreenDisplay.setActionBar(`ars:${a.hud}${col}${n}§7 / ${r}${!infinite && r === 0 ? `\n§c${MUNIZIONI[a.munizione]}` : ""}`);
+function showHud(p, id, reloading = false) {
+  // the "ars:NN..." text is caught by ui/hud_screen.json, which draws the weapon icon and the counter in the top right corner
+  const g = GUNS[id], n = rounds(p, id), infinite = isCreative(p), r = infinite ? "∞" : reserve(p, g.ammo);
+  const color = reloading ? "§6" : n === 0 ? "§c" : n <= g.magazine * 0.25 ? "§e" : "§f";
+  p.onScreenDisplay.setActionBar(`ars:${g.hud}${color}${n}§7 / ${r}${!infinite && r === 0 ? `\n§c${AMMO[g.ammo]}` : ""}`);
 }
-// una tantum: finisce da sola. In ciclo: resta finche' lo script non la sostituisce; l'espressione segnala anche quante braccia mostrare (v.ucge_mani)
-const anima = (p, nome, controller) => prova(() => p.playAnimation(`animation.arsenale.g.${nome}`, { controller: `ucge_${controller}`, blendOutTime: 0.1 }));
-const cicla = (p, nome, controller, espr = "return 0.0;") => prova(() => p.playAnimation(`animation.arsenale.g.${nome}`, { controller: `ucge_${controller}`, blendOutTime: 0.1, stopExpression: espr }));
-function impugna(p, id) {
-  const due = !!ARMI[id] || id === "motosega";
-  cicla(p, `${id}.presa`, "presa", `v.ucge_mani = ${due ? "2.0" : "1.0"}; return 0.0;`);
-  if (due) { cicla(p, "calma", "calma"); cicla(p, id === "tempesta" ? "terza_pesante" : id === "motosega" ? "terza_motosega" : "terza_arma", "terza"); }
-  else { anima(p, "vuota", "calma"); anima(p, "vuota", "terza"); }
-}
-function lascia(p) { for (const c of ["presa", "calma", "terza", "mira", "azione"]) cicla(p, "vuota", c, "v.ucge_mani = 0.0; return q.any_animation_finished;"); }
 
-// ---------------------------------------------------------------- ricarica
-function avviaRicarica(p, id) {
-  const s = stato(p), a = ARMI[id], ora = system.currentTick;
-  if (s.ricarica || colpi(p, id) >= a.caricatore) return;
-  if (!creativa(p) && riserva(p, a.munizione) === 0) {
-    if (colpi(p, id) === 0) { suono(p, "arsenale.vuoto", 0.6); mostra(p, id); s.ultimo = ora + 6; s.premuto = false; prova(() => p.startItemCooldown(cat(id), 8)); }
+// ---------------------------------------------------------------- player animations
+// one-shot: ends by itself. Looping: stays until replaced; its expression also tells the render controller how many arms to show (v.ucge_mani)
+const playOnce = (p, name, controller, blend = 0.1) => attempt(() => p.playAnimation(`animation.arsenale.g.${name}`, { controller: `ucge_${controller}`, blendOutTime: blend }));
+const playLoop = (p, name, controller, expression = "return 0.0;") => attempt(() => p.playAnimation(`animation.arsenale.g.${name}`, { controller: `ucge_${controller}`, blendOutTime: 0.1, stopExpression: expression }));
+function holdPose(p, id) {
+  const gun = !!GUNS[id] || id === "motosega", both = gun || MELEE[id].twoHanded;
+  playLoop(p, `${id}.presa`, "presa", `v.ucge_mani = ${both ? "2.0" : "1.0"}; return 0.0;`);
+  playLoop(p, gun ? "calma" : "calma_mischia", "calma");
+  if (both) playLoop(p, id === "tempesta" ? "terza_pesante" : id === "motosega" ? "terza_motosega" : gun ? "terza_arma" : "terza_due_mani", "terza");
+  else playOnce(p, "vuota", "terza");
+}
+function clearPose(p) { for (const c of ["presa", "calma", "terza", "mira", "azione"]) playLoop(p, "vuota", c, "v.ucge_mani = 0.0; return q.any_animation_finished;"); }
+
+// ---------------------------------------------------------------- reloading
+function startReload(p, id) {
+  const s = stateOf(p), g = GUNS[id], now = system.currentTick;
+  if (s.reload || rounds(p, id) >= g.magazine) return;
+  if (!isCreative(p) && reserve(p, g.ammo) === 0) {
+    if (rounds(p, id) === 0) { playSound(p, "arsenale.vuoto", 0.6); showHud(p, id); s.lastShot = now + 6; s.held = false; attempt(() => p.startItemCooldown(reloadCategory(id), 8)); }
     return;
   }
-  const T = Math.round(a.ricarica * 20);
-  s.ricarica = { id, fine: ora + T }; s.premuto = false; s.giri = 0;
-  prova(() => p.startItemCooldown(cat(id), T));
-  const passi = a.tipoRicarica === "colpi" ? [[.2, "cartuccia"], [.32, "cartuccia"], [.44, "cartuccia"], [.56, "cartuccia"], [.68, "cartuccia"], [.9, a.azione || "carrello"]]
-    : a.tipoRicarica === "tamburo" ? [[.15, "caricatore_via"], [.4, "bossolo"], [.6, "cartuccia"], [.7, "cartuccia"], [.84, "caricatore_dentro"]]
+  const ticks = Math.round(g.reload * 20);
+  s.reload = { id, end: now + ticks }; s.held = false; s.spin = 0;
+  attempt(() => p.startItemCooldown(reloadCategory(id), ticks));
+  const steps = g.reloadType === "shells" ? [[.2, "cartuccia"], [.32, "cartuccia"], [.44, "cartuccia"], [.56, "cartuccia"], [.68, "cartuccia"], [.9, g.action || "carrello"]]
+    : g.reloadType === "cylinder" ? [[.15, "caricatore_via"], [.4, "bossolo"], [.6, "cartuccia"], [.7, "cartuccia"], [.84, "caricatore_dentro"]]
       : [[.2, "caricatore_via"], [.62, "caricatore_dentro"], [.82, "carrello"]];
-  for (const [t, n] of passi) system.runTimeout(() => { if (p.isValid && s.ricarica?.id === id) suono(p, `arsenale.${n}`, 0.6); }, Math.round(T * t));
-  anima(p, `${id}.ricarica`, "azione"); mostra(p, id, "ricarica");
+  for (const [t, n] of steps) system.runTimeout(() => { if (p.isValid && s.reload?.id === id) playSound(p, `arsenale.${n}`, 0.6); }, Math.round(ticks * t));
+  playOnce(p, `${id}.ricarica`, "azione"); showHud(p, id, true);
 }
-function finisciRicarica(p) {
-  const s = stato(p), { id } = s.ricarica, a = ARMI[id]; s.ricarica = undefined;
-  const servono = a.caricatore - colpi(p, id);
-  setColpi(p, id, colpi(p, id) + (creativa(p) ? servono : preleva(p, a.munizione, servono)), true);
-  mostra(p, id);
+function finishReload(p) {
+  const s = stateOf(p), { id } = s.reload, g = GUNS[id]; s.reload = undefined;
+  const missing = g.magazine - rounds(p, id);
+  setRounds(p, id, rounds(p, id) + (isCreative(p) ? missing : takeAmmo(p, g.ammo, missing)), true);
+  showHud(p, id);
 }
 
-// ---------------------------------------------------------------- danni
-function ferisci(e, quanto, da) {
-  const vita = e.getComponent("minecraft:health"); if (!vita) return false;
+// ---------------------------------------------------------------- damage
+function hurt(e, amount, by) {
+  const hp = e.getComponent("minecraft:health"); if (!hp) return false;
   if (e.typeId === "minecraft:player" && (!world.gameRules.pvp || e.getGameMode() === GameMode.Creative || e.getGameMode() === GameMode.Spectator)) return false;
-  const prima = vita.currentValue; if (prima <= 0) return false;
-  const opz = { cause: EntityDamageCause.entityAttack, damagingEntity: da };
-  prova(() => e.applyDamage(quanto, opz));
+  const before = hp.currentValue; if (before <= 0) return false;
+  const options = { cause: EntityDamageCause.entityAttack, damagingEntity: by };
+  attempt(() => e.applyDamage(amount, options));
   if (!e.isValid) return true;
-  const persa = prima - (prova(() => vita.currentValue) ?? 0), ora = system.currentTick, r = rapporti.get(e.id);
-  if (persa > 0 && !(r && ora - r.t < 10)) { rapporti.set(e.id, { k: Math.min(1, persa / quanto), t: ora }); return true; }
-  // raffiche: dopo un colpo il gioco rende immune il bersaglio per mezzo secondo, qui si applica il resto
-  if (r && ora - r.t < 10) {
-    const manca = quanto * r.k - persa;
-    if (manca > 0.01) prova(() => { const v = vita.currentValue; if (v > manca) vita.setCurrentValue(v - manca); else e.applyDamage(1000, opz); });
+  const lost = before - (attempt(() => hp.currentValue) ?? 0), now = system.currentTick, r = ratios.get(e.id);
+  if (lost > 0 && !(r && now - r.t < 10)) { ratios.set(e.id, { k: Math.min(1, lost / amount), t: now }); return true; }
+  // rapid fire: the game makes a target immune for half a second after a hit, so the missing part is applied here
+  if (r && now - r.t < 10) {
+    const missing = amount * r.k - lost;
+    if (missing > 0.01) attempt(() => { const v = hp.currentValue; if (v > missing) hp.setCurrentValue(v - missing); else e.applyDamage(1000, options); });
     return true;
   }
-  return persa > 0;
+  return lost > 0;
 }
-const bersaglio = (e, p) => e.id !== p.id && e.isValid && !!prova(() => e.getComponent("minecraft:health")) && !e.getComponent("minecraft:is_tamed")?.isValid
-  && prova(() => p.getComponent("minecraft:riding")?.entityRidingOn?.id) !== e.id;
+const isTarget = (e, p) => e.id !== p.id && e.isValid && !!attempt(() => e.getComponent("minecraft:health")) && !e.getComponent("minecraft:is_tamed")?.isValid
+  && attempt(() => p.getComponent("minecraft:riding")?.entityRidingOn?.id) !== e.id;
 
-// ---------------------------------------------------------------- vettori
-const som = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
-const norm = (v) => { const l = Math.hypot(v.x, v.y, v.z) || 1; return { x: v.x / l, y: v.y / l, z: v.z / l }; };
-const vett = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
-function devia(d, gradi) {
-  if (gradi <= 0) return d;
-  const destra = norm(vett(d, Math.abs(d.y) > .99 ? { x: 1, y: 0, z: 0 } : { x: 0, y: 1, z: 0 })), su = vett(destra, d);
-  const r = Math.tan(gradi * Math.PI / 180) * Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2;
-  return norm(som(som(d, destra, Math.cos(a) * r), su, Math.sin(a) * r));
+// ---------------------------------------------------------------- vectors and particles
+const add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
+const normalize = (v) => { const l = Math.hypot(v.x, v.y, v.z) || 1; return { x: v.x / l, y: v.y / l, z: v.z / l }; };
+const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+function scatter(d, degrees) {
+  if (degrees <= 0) return d;
+  const right = normalize(cross(d, Math.abs(d.y) > .99 ? { x: 1, y: 0, z: 0 } : { x: 0, y: 1, z: 0 })), up = cross(right, d);
+  const r = Math.tan(degrees * Math.PI / 180) * Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2;
+  return normalize(add(add(d, right, Math.cos(a) * r), up, Math.sin(a) * r));
 }
-function particella(dim, id, pos, dir, extra = {}) {
-  prova(() => {
+function particle(dim, id, pos, dir, extra = {}) {
+  attempt(() => {
     const m = new MolangVariableMap(); m.setFloat("variable.dx", dir.x); m.setFloat("variable.dy", dir.y); m.setFloat("variable.dz", dir.z);
     for (const k in extra) m.setFloat(`variable.${k}`, extra[k]);
     dim.spawnParticle(NS + id, pos, m);
   });
 }
-const NORMALI = { Up: { x: 0, y: 1, z: 0 }, Down: { x: 0, y: -1, z: 0 }, North: { x: 0, y: 0, z: -1 }, South: { x: 0, y: 0, z: 1 }, East: { x: 1, y: 0, z: 0 }, West: { x: -1, y: 0, z: 0 } };
+const NORMALS = { Up: { x: 0, y: 1, z: 0 }, Down: { x: 0, y: -1, z: 0 }, North: { x: 0, y: 0, z: -1 }, South: { x: 0, y: 0, z: 1 }, East: { x: 1, y: 0, z: 0 }, West: { x: -1, y: 0, z: 0 } };
 
-// ---------------------------------------------------------------- sparo
-function spara(p, id) {
-  const s = stato(p), a = ARMI[id], ora = system.currentTick, dim = p.dimension;
-  if (s.ricarica || ora - s.ultimo < a.cadenza) return;
-  if (colpi(p, id) <= 0) { avviaRicarica(p, id); return; }
-  if (a.avvio && s.giri < a.avvio) { return; }
-  s.ultimo = ora; setColpi(p, id, colpi(p, id) - 1);
-  const testa = p.getHeadLocation(), vista = p.getViewDirection(), v = p.getVelocity();
-  let disp = a.dispersione * (p.isSneaking ? (a.ottica ? 0.02 : 0.25) : 1) * (1 + Math.min(1.2, Math.hypot(v.x, v.z) * 5)) * (p.isOnGround ? 1 : 1.5);
-  if (a.pallini > 1) disp = a.dispersione * (p.isSneaking ? 0.7 : 1);
-  const destra = norm(vett(vista, { x: 0, y: 1, z: 0 })), bocca = som(som(som(testa, vista, 1.1), destra, p.isSneaking ? 0 : .28), { x: 0, y: p.isSneaking ? -.12 : -.22, z: 0 });
-  const danni = new Map();
-  for (let i = 0; i < a.pallini; i++) {
-    const d = devia(vista, disp); let fine = a.gittata, imp;
-    const b = prova(() => dim.getBlockFromRay(testa, d, { maxDistance: a.gittata, includeLiquidBlocks: false, includePassableBlocks: false }));
-    if (b) { imp = som(b.block.location, b.faceLocation); fine = Math.hypot(imp.x - testa.x, imp.y - testa.y, imp.z - testa.z); }
-    const colpiti = (prova(() => dim.getEntitiesFromRay(testa, d, { maxDistance: Math.max(.5, fine) })) ?? []).filter((h) => bersaglio(h.entity, p) && h.distance <= fine + .1).sort((x, y) => x.distance - y.distance).slice(0, a.perfora);
-    colpiti.forEach((h, n) => {
-      const pt = som(testa, d, h.distance), t = prova(() => h.entity.getHeadLocation());
-      const capo = !!t && pt.y > t.y - .28 && h.entity.typeId !== "minecraft:ender_dragon";
-      const lontano = Math.max(.45, 1 - Math.max(0, h.distance / a.gittata - .4) * .9);
-      const o = danni.get(h.entity.id) ?? { e: h.entity, q: 0, capo: false, pt };
-      o.q += a.danno * lontano * (capo ? 1.6 : 1) * (n ? .6 : 1); o.capo ||= capo; danni.set(h.entity.id, o);
-      if (n === a.perfora - 1) { fine = h.distance; imp = undefined; }
+// ---------------------------------------------------------------- shooting
+function fire(p, id) {
+  const s = stateOf(p), g = GUNS[id], now = system.currentTick, dim = p.dimension;
+  if (s.reload || now - s.lastShot < g.fireDelay) return;
+  if (rounds(p, id) <= 0) { startReload(p, id); return; }
+  if (g.spinUp && s.spin < g.spinUp) return;
+  s.lastShot = now; setRounds(p, id, rounds(p, id) - 1);
+  const head = p.getHeadLocation(), view = p.getViewDirection(), v = p.getVelocity();
+  let spread = g.spread * (p.isSneaking ? (g.scope ? 0.02 : 0.25) : 1) * (1 + Math.min(1.2, Math.hypot(v.x, v.z) * 5)) * (p.isOnGround ? 1 : 1.5);
+  if (g.pellets > 1) spread = g.spread * (p.isSneaking ? 0.7 : 1);
+  const right = normalize(cross(view, { x: 0, y: 1, z: 0 })), muzzle = add(add(add(head, view, 1.1), right, p.isSneaking ? 0 : .28), { x: 0, y: p.isSneaking ? -.12 : -.22, z: 0 });
+  const hits = new Map();
+  for (let i = 0; i < g.pellets; i++) {
+    const d = scatter(view, spread); let end = g.range, impact;
+    const b = attempt(() => dim.getBlockFromRay(head, d, { maxDistance: g.range, includeLiquidBlocks: false, includePassableBlocks: false }));
+    if (b) { impact = add(b.block.location, b.faceLocation); end = Math.hypot(impact.x - head.x, impact.y - head.y, impact.z - head.z); }
+    const targets = (attempt(() => dim.getEntitiesFromRay(head, d, { maxDistance: Math.max(.5, end) })) ?? []).filter((h) => isTarget(h.entity, p) && h.distance <= end + .1).sort((x, y) => x.distance - y.distance).slice(0, g.pierce);
+    targets.forEach((h, n) => {
+      const point = add(head, d, h.distance), t = attempt(() => h.entity.getHeadLocation());
+      const headshot = !!t && point.y > t.y - .28 && h.entity.typeId !== "minecraft:ender_dragon";
+      const falloff = Math.max(.45, 1 - Math.max(0, h.distance / g.range - .4) * .9);
+      const o = hits.get(h.entity.id) ?? { e: h.entity, q: 0, headshot: false, point };
+      o.q += g.damage * falloff * (headshot ? 1.6 : 1) * (n ? .6 : 1); o.headshot ||= headshot; hits.set(h.entity.id, o);
+      if (n === g.pierce - 1) { end = h.distance; impact = undefined; }
     });
-    if (a.pallini === 1 || i % 3 === 0) particella(dim, "tracciante", som(bocca, d, .6), norm(som(som(testa, d, fine), bocca, -1)), { vel: 140, vita: Math.max(.02, Math.min(1, fine / 140)) });
-    if (imp && b) { const n = NORMALI[b.face] ?? NORMALI.Up, q = som(imp, n, .02); particella(dim, "foro", q, n); particella(dim, "scintille", q, n); if (i === 0) prova(() => dim.playSound("hit.stone", q, { volume: .5, pitch: 1.4 })); }
+    if (g.pellets === 1 || i % 3 === 0) particle(dim, "tracciante", add(muzzle, d, .6), normalize(add(add(head, d, end), muzzle, -1)), { vel: 140, vita: Math.max(.02, Math.min(1, end / 140)) });
+    if (impact && b) { const n = NORMALS[b.face] ?? NORMALS.Up, q = add(impact, n, .02); particle(dim, "foro", q, n); particle(dim, "scintille", q, n); if (i === 0) attempt(() => dim.playSound("hit.stone", q, { volume: .5, pitch: 1.4 })); }
   }
-  let capo = false, preso = false;
-  for (const o of danni.values()) if (ferisci(o.e, o.q, p)) { preso = true; capo ||= o.capo; particella(dim, "colpito", o.pt, vista); }
-  if (preso) prova(() => p.playSound("random.orb", { volume: .25, pitch: capo ? 2 : 1.5 }));
-  if (!a.auto || ora - s.scossa >= 4) { s.scossa = ora; anima(p, `${id}.sparo`, "azione"); }
-  suono(p, `arsenale.sparo_${a.suono}`, a.suono === "silenziata" ? 1 : 4, .96 + Math.random() * .08);
-  particella(dim, "fumo", bocca, vista); particella(dim, "bossolo", som(bocca, vista, -.6), som(destra, { x: 0, y: .9, z: 0 }), { cal: a.pallini > 1 ? 1 : 0 });
-  const f = (a.rinculo * (p.isSneaking ? .05 : .09)).toFixed(3); prova(() => p.runCommand(`camerashake add @s ${f} 0.12 rotational`));
-  if (a.azione) system.runTimeout(() => { if (p.isValid) suono(p, `arsenale.${a.azione}`, .6); }, 7);
-  if (a.rinculo >= 3) prova(() => p.applyKnockback({ x: -vista.x * .25 * (a.rinculo - 2), z: -vista.z * .25 * (a.rinculo - 2) }, 0));
-  mostra(p, id);
-  if (colpi(p, id) === 0) { s.premuto = false; system.runTimeout(() => { if (p.isValid && inMano(p) === id) avviaRicarica(p, id); }, Math.max(6, a.cadenza)); }
+  let headshot = false, landed = false;
+  for (const o of hits.values()) if (hurt(o.e, o.q, p)) { landed = true; headshot ||= o.headshot; particle(dim, "colpito", o.point, view); }
+  if (landed) attempt(() => p.playSound("random.orb", { volume: .25, pitch: headshot ? 2 : 1.5 }));
+  if (!g.auto || now - s.lastKick >= 4) { s.lastKick = now; playOnce(p, `${id}.sparo`, "azione"); }
+  playSound(p, `arsenale.sparo_${g.sound}`, g.sound === "silenziata" ? 1 : 4, .96 + Math.random() * .08);
+  particle(dim, "fumo", muzzle, view); particle(dim, "bossolo", add(muzzle, view, -.6), add(right, { x: 0, y: .9, z: 0 }), { cal: g.pellets > 1 ? 1 : 0 });
+  const f = (g.recoil * (p.isSneaking ? .05 : .09)).toFixed(3); attempt(() => p.runCommand(`camerashake add @s ${f} 0.12 rotational`));
+  if (g.action) system.runTimeout(() => { if (p.isValid) playSound(p, `arsenale.${g.action}`, .6); }, 7);
+  if (g.recoil >= 3) attempt(() => p.applyKnockback({ x: -view.x * .25 * (g.recoil - 2), z: -view.z * .25 * (g.recoil - 2) }, 0));
+  showHud(p, id);
+  if (rounds(p, id) === 0) { s.held = false; system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id) startReload(p, id); }, Math.max(6, g.fireDelay)); }
 }
 
-// ---------------------------------------------------------------- corpo a corpo
-function vicini(p, raggio, angolo) {
-  const v = p.getViewDirection(), o = p.location, h = Math.hypot(v.x, v.z) || 1, cosa = Math.cos(angolo * Math.PI / 360);
-  return p.dimension.getEntities({ location: o, maxDistance: raggio }).filter((e) => {
-    if (!bersaglio(e, p)) return false; const dx = e.location.x - o.x, dz = e.location.z - o.z, l = Math.hypot(dx, dz);
-    return l < .8 || (dx * v.x + dz * v.z) / (l * h) >= cosa;
+// ---------------------------------------------------------------- melee
+function nearby(p, radius, angle) {
+  const v = p.getViewDirection(), o = p.location, h = Math.hypot(v.x, v.z) || 1, cosine = Math.cos(angle * Math.PI / 360);
+  return p.dimension.getEntities({ location: o, maxDistance: radius }).filter((e) => {
+    if (!isTarget(e, p)) return false; const dx = e.location.x - o.x, dz = e.location.z - o.z, l = Math.hypot(dx, dz);
+    return l < .8 || (dx * v.x + dz * v.z) / (l * h) >= cosine;
   });
 }
-const spingi = (e, p, forza, su) => prova(() => { const dx = e.location.x - p.location.x, dz = e.location.z - p.location.z, l = Math.hypot(dx, dz) || 1; e.applyKnockback({ x: dx / l * forza, z: dz / l * forza }, su); });
-const MOSSE = {
-  sanguina(p, a) {
-    for (const e of vicini(p, 3.6, 80).slice(0, 2)) {
-      ferisci(e, a.danno * 1.3, p); particella(p.dimension, "colpito", e.getHeadLocation(), p.getViewDirection());
-      for (let i = 1; i <= 4; i++) system.runTimeout(() => { if (e.isValid) { ferisci(e, 1.5, p); particella(p.dimension, "colpito", som(e.location, { x: 0, y: 1, z: 0 }), { x: 0, y: -1, z: 0 }); } }, i * 15);
+const push = (e, p, force, up) => attempt(() => { const dx = e.location.x - p.location.x, dz = e.location.z - p.location.z, l = Math.hypot(dx, dz) || 1; e.applyKnockback({ x: dx / l * force, z: dz / l * force }, up); });
+function ring(p, r) { for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; attempt(() => p.dimension.spawnParticle("minecraft:basic_crit_particle", { x: p.location.x + Math.cos(a) * r, y: p.location.y + .8, z: p.location.z + Math.sin(a) * r })); } }
+const thud = (p, volume, pitch) => playSound(p, "arsenale.impatto_pesante", volume, pitch);
+// hit = tick of the animation in which the blow lands
+const SPECIALS = {
+  bleed: { hit: 3, run(p, w) {
+    for (const e of nearby(p, 3.6, 80).slice(0, 2)) {
+      hurt(e, w.damage * 1.3, p); particle(p.dimension, "colpito", e.getHeadLocation(), p.getViewDirection()); playSound(p, "arsenale.impatto_lama", .8);
+      for (let i = 1; i <= 4; i++) system.runTimeout(() => { if (e.isValid) { hurt(e, 1.5, p); particle(p.dimension, "colpito", add(e.location, { x: 0, y: 1, z: 0 }), { x: 0, y: -1, z: 0 }); } }, i * 15);
     }
-    suono(p, "arsenale.fendente", 1, 1.3);
-  },
-  giro(p, a) { for (const e of vicini(p, 4.2, 360)) { ferisci(e, a.danno * 1.1, p); spingi(e, p, .7, .3); } anello(p, 2.6); suono(p, "arsenale.fendente_pesante"); },
-  mietitura(p, a) {
-    let n = 0; for (const e of vicini(p, 4.8, 200)) { if (ferisci(e, a.danno * 1.2, p)) n++; }
-    if (n) prova(() => { const h = p.getComponent("minecraft:health"); h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + Math.min(6, n * 2))); });
-    anello(p, 3.2); suono(p, "arsenale.fendente_pesante", 1, .85);
-  },
-  scatto(p, a) {
-    const v = p.getViewDirection(), h = Math.hypot(v.x, v.z) || 1; prova(() => p.applyKnockback({ x: v.x / h * 2.6, z: v.z / h * 2.6 }, .18)); suono(p, "arsenale.scatto_lama", 1.2);
-    const presi = new Set(); for (let i = 1; i <= 7; i++) system.runTimeout(() => { if (!p.isValid) return; for (const e of vicini(p, 2.8, 360)) if (!presi.has(e.id)) { presi.add(e.id); ferisci(e, a.danno * 1.5, p); particella(p.dimension, "colpito", e.getHeadLocation(), v); suono(p, "arsenale.impatto_lama", .8); } }, i);
-  },
-  onda(p, a) {
-    system.runTimeout(() => {
-      if (!p.isValid) return; for (const e of vicini(p, 5, 360)) { ferisci(e, a.danno * 1.1, p); spingi(e, p, 1.1, .75); }
-      anello(p, 2); anello(p, 4); suono(p, "arsenale.impatto_pesante", 1.6); prova(() => p.runCommand("camerashake add @a[r=8] 0.35 0.3 positional"));
-    }, 6);
-  },
-  affondo(p, a) {
-    const t = p.getHeadLocation(), v = p.getViewDirection(); suono(p, "arsenale.fendente", 1, .9);
-    for (const h of (prova(() => p.dimension.getEntitiesFromRay(t, v, { maxDistance: 7 })) ?? []).filter((x) => bersaglio(x.entity, p))) { ferisci(h.entity, a.danno * 1.6, p); spingi(h.entity, p, .9, .2); suono(p, "arsenale.impatto_lama", .8); }
-  },
-  fuoricampo(p, a) { for (const e of vicini(p, 4, 100)) { ferisci(e, a.danno * 1.2, p); spingi(e, p, 3.2, .7); suono(p, "arsenale.impatto_pesante", .7, 1.5); } suono(p, "arsenale.fendente_pesante", 1, 1.2); },
+  } },
+  spin: { hit: 6, run(p, w) { for (const e of nearby(p, 4.2, 360)) { hurt(e, w.damage * 1.1, p); push(e, p, .7, .3); } ring(p, 2.6); } },
+  reap: { hit: 6, run(p, w) {
+    let n = 0; for (const e of nearby(p, 4.8, 200)) if (hurt(e, w.damage * 1.2, p)) n++;
+    if (n) attempt(() => { const h = p.getComponent("minecraft:health"); h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + Math.min(6, n * 2))); });
+    ring(p, 3.2);
+  } },
+  dash: { hit: 4, run(p, w) {
+    const v = p.getViewDirection(), h = Math.hypot(v.x, v.z) || 1; attempt(() => p.applyKnockback({ x: v.x / h * 2.6, z: v.z / h * 2.6 }, .18)); playSound(p, "arsenale.scatto_lama", 1.2);
+    const done = new Set(); for (let i = 1; i <= 7; i++) system.runTimeout(() => { if (!p.isValid) return; for (const e of nearby(p, 2.8, 360)) if (!done.has(e.id)) { done.add(e.id); hurt(e, w.damage * 1.5, p); particle(p.dimension, "colpito", e.getHeadLocation(), v); playSound(p, "arsenale.impatto_lama", .8); } }, i);
+  } },
+  slam: { hit: 9, run(p, w) {
+    for (const e of nearby(p, 5, 360)) { hurt(e, w.damage * 1.1, p); push(e, p, 1.1, .75); }
+    ring(p, 2); ring(p, 4); thud(p, 1.6); attempt(() => p.runCommand("camerashake add @a[r=8] 0.35 0.3 positional"));
+  } },
+  thrust: { hit: 6, run(p, w) {
+    const t = p.getHeadLocation(), v = p.getViewDirection();
+    for (const h of (attempt(() => p.dimension.getEntitiesFromRay(t, v, { maxDistance: 7 })) ?? []).filter((x) => isTarget(x.entity, p))) { hurt(h.entity, w.damage * 1.6, p); push(h.entity, p, .9, .2); playSound(p, "arsenale.impatto_lama", .8); }
+  } },
+  homerun: { hit: 7, run(p, w) { for (const e of nearby(p, 4, 100)) { hurt(e, w.damage * 1.2, p); push(e, p, 3.2, .7); thud(p, .7, 1.5); } } },
 };
-function anello(p, r) { for (let i = 0; i < 20; i++) { const g = i / 20 * Math.PI * 2; prova(() => p.dimension.spawnParticle("minecraft:basic_crit_particle", { x: p.location.x + Math.cos(g) * r, y: p.location.y + .8, z: p.location.z + Math.sin(g) * r })); } }
-function usaMossa(p, id) {
-  const m = MISCHIA[id], s = stato(p), ora = system.currentTick; if (!MOSSE[m.mossa] || ora < (s.mosse[id] ?? 0)) return;
-  s.mosse[id] = ora + m.attesa * 20; prova(() => p.startItemCooldown(mossaCat(id), m.attesa * 20));
-  anima(p, `${id}.mossa`, "azione");
-  MOSSE[m.mossa](p, m);
+function useSpecial(p, id) {
+  const w = MELEE[id], s = stateOf(p), now = system.currentTick, move = SPECIALS[w.special]; if (!move || now < (s.specials[id] ?? 0)) return;
+  s.specials[id] = now + w.cooldown * 20; s.lastSwing = now + 8; attempt(() => p.startItemCooldown(specialCategory(id), w.cooldown * 20));
+  playOnce(p, `${id}.mossa`, "azione", 0);
+  system.runTimeout(() => { if (p.isValid) playSound(p, w.heavy ? "arsenale.fendente_pesante" : "arsenale.fendente", 1); }, Math.max(1, move.hit - 3));
+  system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id) move.run(p, w); }, move.hit);
 }
-function sega(p, ora) {
-  if (ora % 16 === 0) suono(p, "arsenale.motosega_taglio", .9, .95 + Math.random() * .1);
-  if (ora % 4) return; anima(p, "motosega.taglio", "azione");
+function swing(p, id) {
+  // three different blows in a row; the chain restarts after a pause
+  const s = stateOf(p), now = system.currentTick; if (now < s.lastSwing + 3) return;
+  s.combo = now - s.lastSwing > 24 ? 1 : s.combo % 3 + 1; s.lastSwing = now;
+  playOnce(p, `${id}.colpo${s.combo}`, "azione", 0);
+  playSound(p, MELEE[id].heavy ? "arsenale.fendente_pesante" : "arsenale.fendente", .5, .92 + s.combo * .05);
+}
+function chainsaw(p, now) {
+  if (now % 16 === 0) playSound(p, "arsenale.motosega_taglio", .9, .95 + Math.random() * .1);
+  if (now % 4) return; playOnce(p, "motosega.taglio", "azione");
   const t = p.getHeadLocation(), v = p.getViewDirection();
-  for (const h of (prova(() => p.dimension.getEntitiesFromRay(t, v, { maxDistance: 3.6 })) ?? []).filter((x) => bersaglio(x.entity, p)).slice(0, 3)) { ferisci(h.entity, MISCHIA.motosega.danno * .6, p); particella(p.dimension, "colpito", som(t, v, h.distance), v); }
+  for (const h of (attempt(() => p.dimension.getEntitiesFromRay(t, v, { maxDistance: 3.6 })) ?? []).filter((x) => isTarget(x.entity, p)).slice(0, 3)) { hurt(h.entity, MELEE.motosega.damage * .6, p); particle(p.dimension, "colpito", add(t, v, h.distance), v); }
 }
 
-// ---------------------------------------------------------------- comandi del giocatore
-function premi(p, itemId, tieni) {
-  if (!itemId?.startsWith(NS)) return; const id = itemId.slice(NS.length), s = stato(p);
-  if (ARMI[id]) { if (tieni && (ARMI[id].auto || ARMI[id].avvio)) s.premuto = true; if (!tieni) s.tocco = system.currentTick; if (!ARMI[id].avvio) spara(p, id); }
-  else if (id === "motosega") { if (tieni) s.premuto = true; else s.tocco = system.currentTick; }
-  else if (MISCHIA[id]) usaMossa(p, id);
+// ---------------------------------------------------------------- player input
+function press(p, itemId, holding) {
+  if (!itemId?.startsWith(NS)) return; const id = itemId.slice(NS.length), s = stateOf(p), g = GUNS[id];
+  if (g) { if (holding && (g.auto || g.spinUp)) s.held = true; if (!holding) s.tapped = system.currentTick; if (!g.spinUp) fire(p, id); }
+  else if (id === "motosega") { if (holding) s.held = true; else s.tapped = system.currentTick; }
+  else if (MELEE[id]) useSpecial(p, id);
 }
-world.afterEvents.itemStartUse.subscribe((ev) => premi(ev.source, ev.itemStack?.typeId, true));
-world.afterEvents.itemUse.subscribe((ev) => premi(ev.source, ev.itemStack?.typeId, false));
-for (const n of ["itemReleaseUse", "itemStopUse"]) world.afterEvents[n].subscribe((ev) => { const s = stato(ev.source); s.premuto = false; s.tocco = -999; });
-const NO_GESTI = new Set([EntitySwingSource.Interact, EntitySwingSource.UseItem, EntitySwingSource.DropItem, EntitySwingSource.ThrowItem, EntitySwingSource.Build, EntitySwingSource.Event]);
+world.afterEvents.itemStartUse.subscribe((ev) => press(ev.source, ev.itemStack?.typeId, true));
+world.afterEvents.itemUse.subscribe((ev) => press(ev.source, ev.itemStack?.typeId, false));
+const release = (ev) => { const s = stateOf(ev.source); s.held = false; s.tapped = -999; };
+world.afterEvents.itemReleaseUse.subscribe(release);
+world.afterEvents.itemStopUse.subscribe(release);
+const NOT_ATTACKS = new Set([EntitySwingSource.Interact, EntitySwingSource.UseItem, EntitySwingSource.DropItem, EntitySwingSource.ThrowItem, EntitySwingSource.Build, EntitySwingSource.Event]);
 world.afterEvents.playerSwingStart.subscribe((ev) => {
-  if (NO_GESTI.has(ev.swingSource)) return; const p = ev.player, id = inMano(p);
-  if (ARMI[id]) { if (system.currentTick - stato(p).ultimo > 4) avviaRicarica(p, id); }
-  else if (MISCHIA[id] && id !== "motosega") suono(p, MISCHIA[id].pesante ? "arsenale.fendente_pesante" : "arsenale.fendente", .5, .95 + Math.random() * .15);
+  if (NOT_ATTACKS.has(ev.swingSource)) return; const p = ev.player, id = heldWeapon(p);
+  if (GUNS[id]) { if (system.currentTick - stateOf(p).lastShot > 4) startReload(p, id); }
+  else if (MELEE[id] && id !== "motosega") swing(p, id);
 });
 world.afterEvents.entityHitEntity.subscribe((ev) => {
-  const p = ev.damagingEntity; if (p.typeId !== "minecraft:player") return; const m = MISCHIA[inMano(p)];
-  if (m) suono(p, m.pesante ? "arsenale.impatto_pesante" : "arsenale.impatto_lama", m.pesante ? .5 : .6, 1.1);
+  const p = ev.damagingEntity; if (p.typeId !== "minecraft:player") return; const w = MELEE[heldWeapon(p)];
+  if (w) playSound(p, w.heavy ? "arsenale.impatto_pesante" : "arsenale.impatto_lama", w.heavy ? .5 : .6, 1.1);
 });
 
-function togliZoom(p, s, id) { s.zoom = false; if (id && !ARMI[id].ottica) anima(p, `${id}.mira_via`, "mira"); prova(() => p.camera.setFov()); }
+function stopAiming(p, s, id) { s.aiming = false; if (id && !GUNS[id].scope) playOnce(p, `${id}.mira_via`, "mira"); attempt(() => p.camera.setFov()); }
 system.runInterval(() => {
-  const ora = system.currentTick;
-  for (const p of world.getAllPlayers()) prova(() => {
-    const s = stato(p), id = inMano(p), a = ARMI[id];
-    if (id !== s.arma) {
-      if (ARMI[s.arma]) { p.setDynamicProperty(`colpi_${s.arma}`, colpi(p, s.arma)); prova(() => p.startItemCooldown(cat(s.arma), 0)); }
-      s.arma = id; s.premuto = false; s.tocco = -999; s.ricarica = undefined; s.giri = 0; s.posa = -999; if (s.zoom) togliZoom(p, s);
-      if (a || MISCHIA[id]) { s.posa = ora; anima(p, "vuota", "mira"); impugna(p, id); anima(p, "estrai", "azione"); } else lascia(p);
-      if (a) { mostra(p, id); suono(p, "arsenale.cartuccia", .4); } else p.onScreenDisplay.setActionBar(`ars:${MISCHIA[id]?.hud ?? "00"}`);
+  const now = system.currentTick;
+  for (const p of world.getAllPlayers()) attempt(() => {
+    const s = stateOf(p), id = heldWeapon(p), g = GUNS[id], w = MELEE[id];
+    if (id !== s.weapon) {
+      if (GUNS[s.weapon]) { p.setDynamicProperty(`colpi_${s.weapon}`, rounds(p, s.weapon)); attempt(() => p.startItemCooldown(reloadCategory(s.weapon), 0)); }
+      s.weapon = id; s.held = false; s.tapped = -999; s.reload = undefined; s.spin = 0; s.combo = 0; if (s.aiming) stopAiming(p, s);
+      if (g || w) { s.posed = now; playOnce(p, "vuota", "mira"); holdPose(p, id); playOnce(p, "estrai", "azione"); } else clearPose(p);
+      if (g) { showHud(p, id); playSound(p, "arsenale.cartuccia", .4); } else p.onScreenDisplay.setActionBar(`ars:${w?.hud ?? "00"}`);
     }
-    if (!id) return;
-    const giu = s.premuto || ora - s.tocco < 5; // alcuni dispositivi ripetono il tocco invece di tenerlo premuto
-    if (id === "motosega") { if (giu) sega(p, ora); }
-    if (!a && !MISCHIA[id]) return;
-    // posa delle braccia della skin (ripetuta per chi arriva dopo o cambia dimensione)
-    if (ora - s.posa >= 100) { s.posa = ora; impugna(p, id); }
-    if (!a) { if (ora % 40 === 0) p.onScreenDisplay.setActionBar(`ars:${MISCHIA[id].hud}`); return; }
-    if (s.ricarica && ora >= s.ricarica.fine) finisciRicarica(p);
-    const mira = p.isSneaking && !s.ricarica;
-    if (mira !== s.zoom) { if (mira) { s.zoom = true; if (!a.ottica) cicla(p, `${id}.mira`, "mira"); prova(() => p.camera.setFov({ fov: a.fov, easeOptions: { easeTime: .15 } })); } else togliZoom(p, s, id); }
-    if (giu && a.avvio) { if (s.giri < a.avvio) { if (s.giri === 0) suono(p, "arsenale.motosega_taglio", .35, 1.6); s.giri++; } }
-    else if (s.giri > 0) s.giri = Math.max(0, s.giri - 2);
-    if (giu && (a.auto || a.avvio)) spara(p, id);
-    if (ora % 20 === 0 && !s.ricarica) mostra(p, id);
+    if (!g && !w) return;
+    const pressed = s.held || now - s.tapped < 5; // some devices repeat the tap instead of holding it
+    if (now - s.posed >= 100) { s.posed = now; holdPose(p, id); } // repeated for players who join later or change dimension
+    if (w) { if (id === "motosega" && pressed) chainsaw(p, now); if (now % 40 === 0) p.onScreenDisplay.setActionBar(`ars:${w.hud}`); return; }
+    if (s.reload && now >= s.reload.end) finishReload(p);
+    const aiming = p.isSneaking && !s.reload;
+    if (aiming !== s.aiming) { if (aiming) { s.aiming = true; if (!g.scope) playLoop(p, `${id}.mira`, "mira"); attempt(() => p.camera.setFov({ fov: g.fov, easeOptions: { easeTime: .15 } })); } else stopAiming(p, s, id); }
+    if (pressed && g.spinUp) { if (s.spin < g.spinUp) { if (s.spin === 0) playSound(p, "arsenale.motosega_taglio", .35, 1.6); s.spin++; } }
+    else if (s.spin > 0) s.spin = Math.max(0, s.spin - 2);
+    if (pressed && (g.auto || g.spinUp)) fire(p, id);
+    if (now % 20 === 0 && !s.reload) showHud(p, id);
   });
-  if (ora % 200 === 0) for (const [k, r] of rapporti) if (ora - r.t > 100) rapporti.delete(k);
+  if (now % 200 === 0) for (const [k, r] of ratios) if (now - r.t > 100) ratios.delete(k);
 });
-world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => { if (initialSpawn) prova(() => player.camera.setFov()); const s = stato(player); s.zoom = false; s.premuto = false; s.posa = -999; });
-world.beforeEvents.playerLeave.subscribe(({ player }) => { const s = stati.get(player.id); if (s && ARMI[s.arma]) prova(() => player.setDynamicProperty(`colpi_${s.arma}`, s.colpi[s.arma])); stati.delete(player.id); });
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => { if (initialSpawn) attempt(() => player.camera.setFov()); const s = stateOf(player); s.aiming = false; s.held = false; s.posed = -999; });
+world.beforeEvents.playerLeave.subscribe(({ player }) => { const s = states.get(player.id); if (s && GUNS[s.weapon]) attempt(() => player.setDynamicProperty(`colpi_${s.weapon}`, s.rounds[s.weapon])); states.delete(player.id); });
 
-// ---------------------------------------------------------------- /arsenale:kit <gruppo>
+// ---------------------------------------------------------------- /ucge:kit <category>
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
-  const gruppi = [...new Set(Object.values(ARMI).map((a) => a.gruppo)), "mischia"];
-  r.registerEnum(`${NS}gruppo`, gruppi);
-  r.registerCommand({ name: `${NS}kit`, description: "Consegna tutte le armi di un gruppo con le munizioni", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true, mandatoryParameters: [{ name: `${NS}gruppo`, type: CustomCommandParamType.Enum }] }, (o, g) => {
-    const p = o.sourceEntity; if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Usa il comando da giocatore" };
+  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee"];
+  r.registerEnum("ucge:category", categories);
+  r.registerCommand({ name: "ucge:kit", description: "Gives every weapon of a category, with ammo", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true, mandatoryParameters: [{ name: "ucge:category", type: CustomCommandParamType.Enum }] }, (origin, category) => {
+    const p = /** @type {import("@minecraft/server").Player} */ (origin.sourceEntity); if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "This command must be run by a player" };
     system.run(() => {
-      const dai = (t, n = 1) => { const it = new ItemStack(NS + t, n), resto = p.getComponent("minecraft:inventory").container.addItem(it); if (resto) p.dimension.spawnItem(resto, p.location); };
-      if (g === "mischia") return Object.keys(MISCHIA).forEach((k) => dai(k));
-      const l = Object.entries(ARMI).filter(([, a]) => a.gruppo === g); l.forEach(([k]) => dai(k)); new Set(l.map(([, a]) => a.munizione)).forEach((m) => { dai(`muni_${m}`, 64); dai(`muni_${m}`, 64); });
+      const give = (t, n = 1) => { const left = p.getComponent("minecraft:inventory").container.addItem(new ItemStack(NS + t, n)); if (left) p.dimension.spawnItem(left, p.location); };
+      if (category === "melee") return Object.keys(MELEE).forEach((k) => give(k));
+      const list = Object.entries(GUNS).filter(([, g]) => g.group === category); list.forEach(([k]) => give(k)); new Set(list.map(([, g]) => g.ammo)).forEach((a) => { give(`muni_${a}`, 64); give(`muni_${a}`, 64); });
     });
     return { status: CustomCommandStatus.Success };
   });

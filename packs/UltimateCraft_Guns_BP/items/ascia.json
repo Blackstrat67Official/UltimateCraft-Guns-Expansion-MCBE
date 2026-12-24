@@ -46,8 +46,11 @@
    "minecraft:tags": {
     "tags": [
      "minecraft:is_axe",
-     "arsenale:braccio"
+     "arsenale:braccia"
     ]
+   },
+   "minecraft:swing_duration": {
+    "value": 0.5
    },
    "minecraft:digger": {
     "use_efficiency": true,

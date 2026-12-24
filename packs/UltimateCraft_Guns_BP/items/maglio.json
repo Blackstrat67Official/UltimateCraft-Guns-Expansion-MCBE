@@ -46,8 +46,11 @@
    "minecraft:tags": {
     "tags": [
      "minecraft:is_sword",
-     "arsenale:braccio"
+     "arsenale:braccia"
     ]
+   },
+   "minecraft:swing_duration": {
+    "value": 0.5
    }
   }
  }

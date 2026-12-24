@@ -48,6 +48,9 @@
      "minecraft:is_sword",
      "arsenale:braccio"
     ]
+   },
+   "minecraft:swing_duration": {
+    "value": 0.46
    }
   }
  }

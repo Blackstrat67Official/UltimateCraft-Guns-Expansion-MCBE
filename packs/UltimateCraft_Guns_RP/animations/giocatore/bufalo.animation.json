@@ -842,148 +842,148 @@
       ],
       "0.084": [
        "-0.65 * v.is_first_person",
-       "0.65 * v.is_first_person",
+       "0.67 * v.is_first_person",
        "-0.29 * v.is_first_person"
       ],
       "0.168": [
-       "-1.9 * v.is_first_person",
-       "2.04 * v.is_first_person",
+       "-1.88 * v.is_first_person",
+       "2.09 * v.is_first_person",
        "-0.98 * v.is_first_person"
       ],
       "0.252": [
-       "-3 * v.is_first_person",
-       "3.19 * v.is_first_person",
-       "-1.74 * v.is_first_person"
+       "-2.96 * v.is_first_person",
+       "3.27 * v.is_first_person",
+       "-1.77 * v.is_first_person"
       ],
       "0.336": [
-       "-3.61 * v.is_first_person",
-       "3.18 * v.is_first_person",
-       "-2.39 * v.is_first_person"
+       "-3.53 * v.is_first_person",
+       "3.29 * v.is_first_person",
+       "-2.43 * v.is_first_person"
       ],
       "0.392": [
-       "-3.7 * v.is_first_person",
-       "2.73 * v.is_first_person",
-       "-2.71 * v.is_first_person"
+       "-3.61 * v.is_first_person",
+       "2.85 * v.is_first_person",
+       "-2.75 * v.is_first_person"
       ],
       "0.448": [
-       "-3.73 * v.is_first_person",
-       "2.56 * v.is_first_person",
-       "-2.83 * v.is_first_person"
+       "-3.64 * v.is_first_person",
+       "2.68 * v.is_first_person",
+       "-2.87 * v.is_first_person"
       ],
       "0.538": [
-       "-4.29 * v.is_first_person",
-       "2.04 * v.is_first_person",
-       "-2.58 * v.is_first_person"
+       "-4.2 * v.is_first_person",
+       "2.16 * v.is_first_person",
+       "-2.63 * v.is_first_person"
       ],
       "0.627": [
-       "-5.63 * v.is_first_person",
-       "0.8 * v.is_first_person",
-       "-2 * v.is_first_person"
+       "-5.53 * v.is_first_person",
+       "0.92 * v.is_first_person",
+       "-2.05 * v.is_first_person"
       ],
       "0.717": [
-       "-7.22 * v.is_first_person",
-       "-0.68 * v.is_first_person",
-       "-1.32 * v.is_first_person"
+       "-7.12 * v.is_first_person",
+       "-0.56 * v.is_first_person",
+       "-1.36 * v.is_first_person"
       ],
       "0.806": [
-       "-8.55 * v.is_first_person",
-       "-1.94 * v.is_first_person",
-       "-0.75 * v.is_first_person"
+       "-8.45 * v.is_first_person",
+       "-1.81 * v.is_first_person",
+       "-0.8 * v.is_first_person"
       ],
       "0.896": [
-       "-9.1 * v.is_first_person",
-       "-2.49 * v.is_first_person",
-       "-0.54 * v.is_first_person"
-      ],
-      "0.966": [
-       "-9.1 * v.is_first_person",
-       "-2.52 * v.is_first_person",
-       "-0.56 * v.is_first_person"
-      ],
-      "1.036": [
-       "-9.09 * v.is_first_person",
-       "-2.55 * v.is_first_person",
+       "-9.01 * v.is_first_person",
+       "-2.36 * v.is_first_person",
        "-0.58 * v.is_first_person"
       ],
-      "1.106": [
-       "-9.09 * v.is_first_person",
-       "-2.58 * v.is_first_person",
+      "0.966": [
+       "-9 * v.is_first_person",
+       "-2.39 * v.is_first_person",
        "-0.6 * v.is_first_person"
       ],
-      "1.176": [
-       "-9.08 * v.is_first_person",
-       "-2.61 * v.is_first_person",
+      "1.036": [
+       "-9 * v.is_first_person",
+       "-2.42 * v.is_first_person",
        "-0.62 * v.is_first_person"
       ],
+      "1.106": [
+       "-8.99 * v.is_first_person",
+       "-2.45 * v.is_first_person",
+       "-0.64 * v.is_first_person"
+      ],
+      "1.176": [
+       "-8.99 * v.is_first_person",
+       "-2.48 * v.is_first_person",
+       "-0.66 * v.is_first_person"
+      ],
       "1.260": [
-       "-8.71 * v.is_first_person",
-       "-2.31 * v.is_first_person",
-       "-0.79 * v.is_first_person"
+       "-8.61 * v.is_first_person",
+       "-2.18 * v.is_first_person",
+       "-0.83 * v.is_first_person"
       ],
       "1.344": [
-       "-7.78 * v.is_first_person",
-       "-1.5 * v.is_first_person",
-       "-1.19 * v.is_first_person"
+       "-7.69 * v.is_first_person",
+       "-1.38 * v.is_first_person",
+       "-1.23 * v.is_first_person"
       ],
       "1.428": [
-       "-6.58 * v.is_first_person",
-       "-0.44 * v.is_first_person",
-       "-1.69 * v.is_first_person"
+       "-6.48 * v.is_first_person",
+       "-0.32 * v.is_first_person",
+       "-1.73 * v.is_first_person"
       ],
       "1.512": [
-       "-5.38 * v.is_first_person",
-       "0.62 * v.is_first_person",
-       "-2.18 * v.is_first_person"
-      ],
-      "1.596": [
-       "-4.45 * v.is_first_person",
-       "1.45 * v.is_first_person",
-       "-2.56 * v.is_first_person"
-      ],
-      "1.680": [
-       "-4.08 * v.is_first_person",
-       "1.77 * v.is_first_person",
-       "-2.71 * v.is_first_person"
-      ],
-      "1.764": [
-       "-3.89 * v.is_first_person",
-       "2.12 * v.is_first_person",
-       "-2.65 * v.is_first_person"
-      ],
-      "1.848": [
-       "-3.62 * v.is_first_person",
-       "2.57 * v.is_first_person",
-       "-2.68 * v.is_first_person"
-      ],
-      "1.904": [
-       "-3.55 * v.is_first_person",
-       "2.51 * v.is_first_person",
-       "-2.73 * v.is_first_person"
-      ],
-      "1.960": [
-       "-3.49 * v.is_first_person",
-       "2.46 * v.is_first_person",
-       "-2.62 * v.is_first_person"
-      ],
-      "2.016": [
-       "-3.41 * v.is_first_person",
-       "2.88 * v.is_first_person",
+       "-5.28 * v.is_first_person",
+       "0.75 * v.is_first_person",
        "-2.22 * v.is_first_person"
       ],
+      "1.596": [
+       "-4.36 * v.is_first_person",
+       "1.57 * v.is_first_person",
+       "-2.6 * v.is_first_person"
+      ],
+      "1.680": [
+       "-3.98 * v.is_first_person",
+       "1.9 * v.is_first_person",
+       "-2.75 * v.is_first_person"
+      ],
+      "1.764": [
+       "-3.8 * v.is_first_person",
+       "2.25 * v.is_first_person",
+       "-2.7 * v.is_first_person"
+      ],
+      "1.848": [
+       "-3.52 * v.is_first_person",
+       "2.69 * v.is_first_person",
+       "-2.73 * v.is_first_person"
+      ],
+      "1.904": [
+       "-3.46 * v.is_first_person",
+       "2.63 * v.is_first_person",
+       "-2.78 * v.is_first_person"
+      ],
+      "1.960": [
+       "-3.41 * v.is_first_person",
+       "2.58 * v.is_first_person",
+       "-2.66 * v.is_first_person"
+      ],
+      "2.016": [
+       "-3.34 * v.is_first_person",
+       "2.99 * v.is_first_person",
+       "-2.26 * v.is_first_person"
+      ],
       "2.086": [
-       "-2.95 * v.is_first_person",
-       "3.24 * v.is_first_person",
-       "-1.52 * v.is_first_person"
+       "-2.91 * v.is_first_person",
+       "3.32 * v.is_first_person",
+       "-1.54 * v.is_first_person"
       ],
       "2.156": [
-       "-2.03 * v.is_first_person",
-       "2.83 * v.is_first_person",
-       "-0.74 * v.is_first_person"
+       "-2.02 * v.is_first_person",
+       "2.87 * v.is_first_person",
+       "-0.75 * v.is_first_person"
       ],
       "2.226": [
        "-0.93 * v.is_first_person",
-       "2.08 * v.is_first_person",
-       "-0.13 * v.is_first_person"
+       "2.09 * v.is_first_person",
+       "-0.14 * v.is_first_person"
       ],
       "2.296": [
        "-0.19 * v.is_first_person",

@@ -50,8 +50,7 @@ for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
             if not set(ani[a]['bones'])<=b|{'ottica'}: err.append((p,a,set(ani[a]['bones'])-b))
 sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; js=open(BP+'/scripts/main.js').read()+open(BP+'/scripts/gear.js').read()
 from dati import *
-usa={'arsenale.sparo_'+d[12] for d in ARMI_FUOCO.values()}|set(re.findall(r'"(arsenale\.[a-z_]+)"',js))-{'arsenale.'}|{'arsenale.'+x for x in('cartuccia','carrello','caricatore_via','caricatore_dentro','bossolo','pompa_azione','otturatore')}
-print('suoni mancanti',usa-set(sd)); part={J(p)['particle_effect']['description']['identifier'] for p in glob.glob(RP+'/particles/*.json')}; print('particelle mancanti',{'arsenale:'+x for x in re.findall(r'particle\([^"]*"([a-z]+)"',js)}-part)
+part={J(p)['particle_effect']['description']['identifier'] for p in glob.glob(RP+'/particles/*.json')}; print('particelle mancanti',{'arsenale:'+x for x in re.findall(r'particle\([^"]*"([a-z]+)"',js)}-part)
 # andata e ritorno della geometria: file -> mondo
 mx=0
 for id in ARMI:
@@ -77,7 +76,21 @@ for id in ARMI:
     for x in vuole:
         if f'animation.arsenale.g.{id}.{x}' not in ani: print('manca',id,x)
 from hud import hud_id
-print('icone riquadro',all(os.path.exists(f"{RP}/textures/ui/arsenale/{hud_id(i)}.png") for i in ARMI))
+from rivestimenti import RIVESTIMENTI
+print('icone riquadro',all(os.path.exists(f"{RP}/textures/ui/arsenale/{hud_id(i,r)}.png") for i in ARMI for r in(0,*RIVESTIMENTI)))
+# suoni: file presenti e nessun nome inesistente negli script
+sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; fs=[x['name'] for v in sd.values() for x in v['sounds']]
+print('suoni',len(sd),'eventi',len(fs),'file; file senza evento',len(glob.glob(RP+'/sounds/arsenale/*.ogg'))-len(set(fs))); [print('file mancante',x) for x in fs if not os.path.exists(f'{RP}/{x}.ogg')]
+sc=''.join(open(p).read() for p in glob.glob(BP+'/scripts/*.js')); cf=open(BP+'/scripts/config.js').read(); vuole={x for x in re.findall(r'"arsenale\.(\w+)"',sc)}|{x for x in re.findall(r'\[[\d.]+, "(\w+)"\]',cf)}|set(re.findall(r'"action": "(\w+)"',cf))
+for g_ in re.findall(r'"sound": "(\w+)", "tail": "(\w+)", "quiet": "(\w+)"',cf): vuole|={'sparo_'+g_[0],'sparo_sil_'+g_[2]}|{f'coda_{a_}_{t_}' for a_ in('aperto','stanza','grotta') for t_ in(g_[1],'silenziata')}|({'lontano_'+g_[1]} if g_[1]!='silenziata' else set())
+[print('suono inesistente',x) for x in sorted(vuole) if 'arsenale.'+x not in sd]; print('suoni mai usati',sorted(k[9:] for k in sd if k[9:] not in vuole))
+# rivestimenti: icone, nomi, figure del banco
+it=J(RP+'/textures/item_texture.json')['texture_data']
+for r in RIVESTIMENTI:
+    for i in ARMI:
+        for n in [f'{i}_s{r}']+([f'{i}_mod_s{r}'] if i in ARMI_FUOCO else []):
+            if f'arsenale_{n}' not in it or not os.path.exists(f'{RP}/textures/items/arsenale/{n}.png'): print('icona mancante',n)
+        if f'item.arsenale.{i}_s{r}.name=' not in lang or not os.path.exists(f'{RP}/textures/ui/ucge/{i}_s{r}.png'): print('nome o figura mancante',i,r)
 
 # variabili del giocatore: tutte protette con "??" (in alcune versioni del gioco non esistono), tranne v.is_first_person che fornisce il motore
 for p in glob.glob(RP+'/animations/**/*.json',recursive=True)+glob.glob(RP+'/render_controllers/*.json')+glob.glob(RP+'/animation_controllers/*.json')+glob.glob(RP+'/attachables/**/*.json',recursive=True):
@@ -89,7 +102,7 @@ IT=re.compile(r"\b(Munizioni|Canna|Fucil|Pistol[ae]|Spara|Mossa|Taglia|Ascia|Fal
 for f in glob.glob(O+'/**/*.lang',recursive=True)+[BP+'/scripts/config.js']:
     for r_ in open(f):
         t_=r_.split('=',1)[-1] if f.endswith('.lang') else r_
-        t_=re.sub(r"^\s*\w+: |//.*|arsenale\S*|\"(sound|action)\": \"[^\"]*\"","",t_)
+        t_=re.sub(r"^\s*\w+: |//.*|arsenale\S*|\"(sound|action|tail|quiet)\": \"[^\"]*\"|\"reloadSounds\": \[\[.*?\]\]","",t_)
         if IT.search(t_): print('testo italiano',os.path.basename(f),r_.strip()[:90])
 
 # banchi: blocchi, finestra e ricette
@@ -132,7 +145,7 @@ for p in glob.glob(RP+'/attachables/varianti/*.json'):
     for t in d['textures'].values():
         if 'arsenale' in t and not os.path.exists(f'{RP}/{t}.png'): print('texture mancante',p,t)
     for r in d['render_controllers']:
-        if r not in rcs: print('controller mancante',p,r)
+        if r not in rcs and r!='controller.render.item_default': print('controller mancante',p,r)
     for a in d['animations'].values():
         if not a.startswith('controller') and a not in ani: print('animazione mancante',p,a)
 print('varianti',nv,'oggetti',len(varianti),'uguali',gia==varianti)

@@ -1,31 +1,36 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Addon per Minecraft Bedrock 26.0 o successivo: 40 armi con modelli 3D, impugnate dalle braccia della skin del giocatore. Nessun esperimento da attivare.
+Minecraft Bedrock add-on (26.0 or newer): 40 weapons with detailed 3D models, held by the arms of your own player skin. No experiments required.
 
-**Stato: beta.** I file pronti da installare sono nelle [Releases](../../releases): apri il `.mcaddon` con Minecraft e attiva i due pacchetti nel mondo.
+**Status: beta.** Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
-![Catalogo](docs/catalogo.png)
+![Catalog](docs/catalog.png)
 
-Anteprima calcolata dai modelli, non uno screenshot del gioco:
+Preview computed from the models, not an in-game screenshot:
 
-![Prima persona](docs/prima-persona.png)
+![First person](docs/first-person.png)
 
-## Comandi
+## Controls
 
-| Azione | Come |
+| Action | How |
 |---|---|
-| Sparare | Usa / tieni premuto (pulsante "Spara" sul telefono) |
-| Mirare | Accovacciati |
-| Ricaricare | Colpo a vuoto, oppure caricatore vuoto |
-| Mossa speciale (armi bianche) | Usa |
-| Avere le armi | `/arsenale:kit <gruppo>` con i trucchi attivi: `pistole`, `mitragliette`, `assalto`, `precisione`, `pompa`, `pesanti`, `mischia` |
+| Fire | Use / hold (the "Fire" button on touch) |
+| Aim | Sneak |
+| Reload | Swing at the air, or run out of rounds |
+| Melee combo | Attack repeatedly: three different swings in a row |
+| Melee special move | Use |
+| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee` |
 
-## Cartelle
+All brands and model names are fictional.
 
-- `packs/` i due pacchetti, generati: non modificarli a mano, tranne `scripts/config.js` per provare i valori.
-- `generator/` il codice Python che crea modelli, texture, animazioni, suoni e pacchetti. `python3 generator/costruisci.py` ricrea `packs/` e il `.mcaddon` in `dist/` (servono numpy, numba, opencv-python e ffmpeg).
-- `generator/verifica_pose.py` controlla che le animazioni esportate mettano arma e braccia dove previsto.
+## Folders
 
-## Compatibilità
+- `packs/` the two packs. They are generated: don't edit them by hand, except `scripts/config.js` to try out different values.
+- `generator/` the Python code that creates models, textures, animations, sounds and packs. `python3 generator/costruisci.py` rebuilds `packs/` and the `.mcaddon` in `dist/` (needs numpy, numba, opencv-python and ffmpeg).
+- `generator/verifica_pose.py` checks that the exported animations put weapon and arms where they should be.
 
-Il pacchetto sostituisce `controller.render.player.first_person` per mostrare le braccia della skin e aggiunge un riquadro a `ui/hud_screen.json`: altri addon che toccano le stesse parti possono andare in conflitto.
+## Compatibility
+
+The pack replaces `controller.render.player.first_person` to show the skin's arms and adds a panel to `ui/hud_screen.json`. Other add-ons that touch the same parts may conflict.
+
+Item identifiers still use the `arsenale:` prefix, so weapons in existing worlds are kept.

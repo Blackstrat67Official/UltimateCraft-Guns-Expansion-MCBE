@@ -1,21 +1,28 @@
-# Modifiche
+# Changelog
+
+## 1.3.0-beta
+- Models: bevelled edges, rounder barrels and scopes, curved grips, ribbed polymer magazines, vented handguards, smooth blades, sharper textures and engraved markings.
+- The whole add-on is now in English, with realistic (fictional) manufacturer and model names.
+- Melee: three different swings chained in a combo, two-handed grips for large weapons, new special moves whose damage lands with the blow, and matching third-person animations.
+- The command is now `/ucge:kit` (it was `/arsenale:kit`), with English group names.
+- Item identifiers are unchanged: weapons in existing worlds are kept.
 
 ## 1.2.1-beta
-- Trovata nel registro errori la causa delle braccia invisibili: il file che le mostra usava variabili (`two_handed_map`, `mainhand_map_or_photo`) che esistono solo da Minecraft 26.70. Sulle versioni precedenti l'errore annullava il controllo e le braccia restavano nascoste. Ora non vengono più usate.
-- Tutte le altre variabili del giocatore hanno un valore di riserva, e un controllo automatico segnala quelle che non lo hanno.
+- Found the cause of the invisible arms in the content log: the file that shows them used variables (`two_handed_map`, `mainhand_map_or_photo`) that only exist from Minecraft 26.70. On earlier versions the error cancelled the check and the arms stayed hidden. They are no longer used.
+- Every other player variable has a fallback value, and an automatic check reports those that don't.
 
 ## 1.2.0-beta
-- Braccia della skin invisibili: ora la loro comparsa non dipende più da un solo controllo ma da tre indipendenti, e il file che le mostra non ha più lo stesso percorso di quello di Minecraft.
-- Armi più ingombranti, in prima e in terza persona: minigun circa il doppio, poi mitragliatrice, fucile .50, motosega, maglio, ascia e falce. Ritoccate anche tutte le altre.
-- Minigun e motosega in terza persona sono tenute in orizzontale all'altezza dei fianchi.
-- Il braccio sinistro arriva sempre al bordo dello schermo.
+- Invisible skin arms: showing them now relies on three independent checks instead of one, and the file no longer shares its path with Minecraft's own.
+- Bulkier weapons in first and third person: minigun about twice as big, then machine gun, .50 rifle, chainsaw, warhammer, axe and scythe. All the others were adjusted too.
+- In third person, minigun and chainsaw are held level at the hip.
+- The left arm always reaches the edge of the screen.
 
 ## 1.1.0-beta
-- Corretta l'impugnatura: le armi restavano capovolte, con la fiammata sempre accesa e senza ricarica, perché le loro animazioni non partivano. Le pose ora sono in file separati e accese direttamente, e i fotogrammi di scala usano tre valori come nei file vanilla.
-- Tolte le mani militari finte: in prima persona si vedono le braccia della skin.
-- Nuove animazioni del giocatore per ogni arma: estrazione, impugnatura, mira, rinculo, otturatore, pompa, leva, ricarica e mosse speciali.
-- Riquadro in alto a destra con l'icona dell'arma e i colpi nel caricatore su quelli di riserva.
-- Nuovo nome: UltimateCraft: Guns Expansion. Gli identificativi degli oggetti non cambiano, quindi i mondi esistenti conservano le armi.
+- Fixed the grip: weapons stayed upside down, with the muzzle flash always on and no reload, because their animations never started. Poses are now in separate files and turned on directly, and scale keyframes use three values like the vanilla files.
+- Removed the fake military hands: first person shows the skin's arms.
+- New player animations for every weapon: draw, hold, aim, recoil, bolt, pump, lever, reload and special moves.
+- Top-right panel with the weapon icon and rounds in the magazine over reserve rounds.
+- New name: UltimateCraft: Guns Expansion. Item identifiers are unchanged, so existing worlds keep their weapons.
 
 ## 1.0.0
-- Prima versione: 40 armi, 6 tipi di munizioni, ricette, suoni e script.
+- First version: 40 weapons, 6 ammo types, recipes, sounds and scripts.

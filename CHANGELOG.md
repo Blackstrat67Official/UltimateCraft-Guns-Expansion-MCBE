@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0
+- Every kind of weapon has its own crosshair, which takes the place of Minecraft's while you hold it: handguns, submachine guns, assault rifles, sniper rifles, shotguns, heavy weapons, launchers and grenades, melee, flamethrower, crossbow and railgun. It disappears while you aim down the sights.
+- The flamethrower sets blocks, grass and leaves on fire. The fire spreads only if the world allows it. Set `burnBlocks` to `false` in `scripts/config.js` to turn it off.
+- The weapon counter stays on screen during long reloads.
+
 ## 2.0.0
 First official version.
 - Sprinting in first person: weapons drop across the chest and swing with your steps, hands on the grip, with a different pose for rifles, handguns, heavy weapons, blades, grenades and medical items. Shooting, aiming or reloading brings the weapon back up.

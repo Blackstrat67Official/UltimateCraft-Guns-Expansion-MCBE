@@ -1,6 +1,6 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 56 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, seven hand grenades, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals.
+Minecraft Bedrock add-on (26.0 or newer): 56 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, seven hand grenades, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
 
 Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
@@ -153,14 +153,20 @@ The Kessler Plate Carrier stops 30%, the Bulwark Armor 45%. This comes on top of
 
 | Weapon | How it works |
 |---|---|
-| Ravelin FT-2 Salamander | Hold to spray fire up to 10 blocks. Leaves flames on the ground. Useless under water |
+| Ravelin FT-2 Salamander | Hold to spray fire up to 10 blocks. Sets blocks and grass on fire. Useless under water |
 | Norden XB-4 Crossbow | Silent. Bolts drop with distance and can often be picked up again |
 | Norden RG-1 Railgun | Charges for almost a second, then pierces up to six enemies |
 | Kessler P9 Burst | Three shots per pull |
 
+## Crosshairs
+
+While you hold a weapon, Minecraft's crosshair gives way to one made for that kind of weapon. It disappears while you aim down the sights.
+
+![Crosshairs](docs/crosshairs.png)
+
 ## Explosives
 
-The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rockets. By default explosions do not destroy blocks: set `breakBlocks` to `true` in `scripts/config.js` to change that.
+The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rockets. By default explosions do not destroy blocks: set `breakBlocks` to `true` in `scripts/config.js` to change that. The flamethrower does burn blocks: set `burnBlocks` to `false` to stop it.
 
 ## Controls
 

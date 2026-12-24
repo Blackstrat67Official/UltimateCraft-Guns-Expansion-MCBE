@@ -45,7 +45,8 @@ VOCI={
 'orso':('ak',1.0,.55,.8,(56,.8),1.0,None,-12),'drago':('sks',.92,.62,.8,(54,.85),1.05,('ar15',.84,.4),-11.8),'veterano':('m1917',1.06,.62,.7,(54,.8),1.05,None,-11.6),'svk63':('mosin',1.05,.7,.8,(52,.85),1.05,('ak',.92,.3),-11.5),
 'aquila':('tikka',1.0,.95,.8,(50,.9),1.1,None,-11.2),'artico':('m1917',.93,.95,.9,(46,1.0),1.1,('tikka',.92,.45),-11),'tuono':('m1917',.72,1.1,1.3,(36,1.4),1.0,('nova',.74,.6),-10),'cacciatore':('marlin',1.0,.75,.7,(58,.75),1.1,None,-12),
 'rinoceronte':('nova',.96,.75,1.0,(48,1.1),.95,None,-11.3),'doppietta':('model12',.86,.85,1.2,(44,1.2),.9,('nova',.86,.35),-10.8),'bufalo':('daly',1.05,.6,.9,(52,.9),1.0,None,-11.6),'ks12':('mossberg',1.0,.62,.95,(50,1.0),.95,None,-11.5),
-'martello_mg':('mosin',1.08,.42,.9,(56,.9),.95,('ak',1.0,.5),-11.8),'tempesta':('ar15',1.12,.2,.5,(74,.7),1.0,None,-13),
+'martello_mg':('mosin',1.08,.42,.9,(56,.9),.95,('ak',1.0,.5),-11.8),'stub12':('model12',1.02,.7,1.05,(50,1.1),1.0,('daly',.98,.4),-11.2),'p9b':('ppq',1.1,.34,.4,(84,.4),1.1,('m45',1.1,.3),-13.8),'c9':('m45',1.1,.4,.5,(72,.5),1.1,('ppq',.94,.4),-13.6),'hr50':('ak',.82,.7,1.05,(46,1.05),1.0,('m1917',.9,.5),-11),'lmg7':('sks',1.04,.4,.7,(60,.7),1.05,('ar15',.98,.4),-12.2),
+'tempesta':('ar15',1.12,.2,.5,(74,.7),1.0,None,-13),
 }
 # armi silenziate di serie o con il silenziatore: registrazioni di una pistola silenziata, piu' gravi per i calibri maggiori
 SIL={'pistola':(1.0,.3,(120,.18),1.0,-19),'mitra':(1.06,.26,(110,.2),.9,-19.5),'fucile':(.88,.36,(92,.32),.95,-18),'grosso':(.74,.45,(74,.45),.85,-17),'pompa':(.62,.5,(62,.6),.75,-16)}
@@ -146,6 +147,14 @@ def tutti(c):
         t=t_(.34); r=rum(.34); imp.append(np.tanh((pb(r,380)*np.exp(-t/.028)*3+bp(rum(.34),600,3400)*(np.exp(-t/.02)+.35*np.exp(-((t-.055)/.022)**2)))*1.4)+lungo(mecc('cozzo',i,1.1),len(t))*.14)
     M('impatto_lama',imp,-17); M('impatto_pesante',[np.tanh(grave(52,.8,1.5)+pb(rum(.8),700)*np.exp(-t_(.8)/.05)*1.6+pb(rum(.8),260)*np.exp(-t_(.8)/.2)*.8+lungo(mecc('cozzo',i,.55),int(.8*SR))*.2) for i in(1,2)],-13.5)
     M('motosega_taglio',[ronzio(1.0,118,1),ronzio(1.0,124,2)],-15); M('canne_giro',[np.tanh((ronzio(.55,96,4)*.4+bp(rum(.55),700,2600)*.8)*np.linspace(.3,1,int(.55*SR)))],-21); M('spruzzo',[pa(rum(1.1),2600)*(1-np.exp(-t_(1.1)/.03))*np.minimum(1,(1.1-t_(1.1))/.2)*(.8+.2*np.sin(2*np.pi*5*t_(1.1)))],-24)
+    # lanciafiamme, balestra, cannone elettrico
+    for i in(1,2,3): t=t_(.62); n=rum(.62); S('sparo_ft2',np.tanh((pb(n,520)*2.6+bp(n,500,3600)*.75)*(1+.35*pb(rum(.62),24)*14)*1.1)*(1-np.exp(-t/.03))*np.minimum(1,(.62-t)/.22),-15,i)
+    for i in(1,2,3): t=t_(.42); f=[168,336,510,842][:4]; S('sparo_xb4',np.tanh(sum(a*np.sin(2*np.pi*q*(1+.02*i)*t+j)*np.exp(-t/w) for j,(q,a,w) in enumerate(((168,1,.05),(337,.7,.035),(512,.45,.025),(846,.3,.016))))*1.3+lungo(mecc('bo_avanti',1,1.15),len(t))*.5+pb(rum(.42),900)*np.exp(-t/.012)*2+grave(92,.42,.6))+lungo(pa(mecc('fend_leggero',i,1.1),300),len(t))*.35,-17,i)
+    for i in(1,2):
+        t=t_(1.3); r=np.random.default_rng(90+i); base_=brillante(lungo(modella(vel(reg(f'm1917_{i}'),.82),.05,.3,.2),len(t)),2400,9); el=np.tanh(3*np.sin(2*np.pi*(2600*t*np.exp(-t/.22)+90*t)))*np.exp(-t/.09)*.6+bp(r.standard_normal(len(t)),2500,11000)*np.exp(-t/.05)*(1+np.sign(np.sin(2*np.pi*117*t)))*.7; S('sparo_rg1',np.tanh(base_*1.1+el+grave(48,1.3,.9)),-10.5,i)
+    t=t_(1.0); fi=np.cumsum(180+1500*(t/.9)**2.2)/SR; S('rail_carica',(np.sin(2*np.pi*fi)*.6+np.tanh(2.5*np.sin(2*np.pi*fi*.5))*.35+.25*np.sin(2*np.pi*fi*3.01))*(.15+.85*np.minimum(1,t/.85))*np.minimum(1,(1.0-t)/.04)+bp(rum(1.0),3000,9000)*np.minimum(1,t/.9)**2*.18,-19)
+    t=t_(.34); S('rail_pronto',mett([(0,mecc('selettore',1)),(.08,(np.sin(2*np.pi*880*t_(.09))*np.minimum(1,(.09-t_(.09))/.03))*.5),(.18,(np.sin(2*np.pi*1320*t_(.14))*np.minimum(1,(.14-t_(.14))/.06))*.5)]),-22)
+    M('balestra_tendi',[mett([(0,mecc('bo_indietro',1,.8)*.8),(.1,bp(rum(.34),260,900)*(.5+.5*np.sign(np.sin(2*np.pi*34*t_(.34))))*np.linspace(.4,1,int(.34*SR))*.7),(.42,mecc('ak_dentro',1,.95))])],-19.5)
     # granate, paracadute, libro
     anello=metallo(.4,((2650,.8,.05),(4320,1,.07),(6480,.7,.045),(8900,.4,.02)),.4)
     M('gran_spoletta',[mett([(0,mecc('selettore',k)),(.14,anello*.32),(.2,mecc('tm_apri',1,1.2)*.5),(.27,anello*.12)]) for k in(1,2)],-20)
@@ -171,7 +180,7 @@ def anticipi(E,c):
     """ticks before the loudest click of the mechanical sounds"""
     o={}
     for ev,F in E.items():
-        if ev.startswith(('via_','dentro_','arma_','cartuccia','tamburo','canne_a','canne_c','nastro','razzo_d','otturatore','pompa_','leva_')):
+        if ev.startswith(('via_','dentro_','arma_','cartuccia','tamburo','canne_a','canne_c','nastro','razzo_d','balestra','rail_p','otturatore','pompa_','leva_')):
             P=[]
             for f in F: x=np.abs(np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',f'{c}/{f}.ogg','-f','f64le','-'],capture_output=True,check=True).stdout,'<f8')); P.append(int(np.flatnonzero(x>x.max()*.7)[0])/SR)
             k=round(np.mean(P)*20); o.update({ev:k} if k else {})

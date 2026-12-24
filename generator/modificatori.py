@@ -113,7 +113,7 @@ MODS={
  'v_belt':("Heavy Ammo Box",'pesanti',3,1,v_belt,{'magazine':1.5},"50% more rounds.",{I:4,LE:1}),
 }
 ESCLUSI={'ombra':'h_sup h_comp h_laser','sceriffo':'h_sup h_mag','mastino':'h_sup h_mag','scorpione':'h_mag','gangster':'s_mag','mantide':'s_mag','spettro':'a_sup a_brake','av9':'a_sup a_brake','tuono':'n_bipod','cacciatore':'n_mag n_bipod','bufalo':'g_mag','doppietta':'g_choke g_duck g_mag',
- 'tempesta':'v_sight v_he v_guid','martello_mg':'v_he v_guid','gl6':'v_barrel v_belt v_guid','rl7':'v_barrel v_belt'}
+ 'tempesta':'v_sight v_he v_guid','martello_mg':'v_he v_guid','gl6':'v_barrel v_belt v_guid','ft2':'v_barrel v_he v_guid v_belt','xb4':'n_sup n_brake n_mag n_bipod','stub12':'g_choke g_duck g_mag g_grip','p9b':'h_laser h_comp','lmg7':'v_he v_guid v_belt','rg1':'v_barrel v_he v_guid v_belt','rl7':'v_barrel v_belt'}
 def adatti(id): return [k for k,v in MODS.items() if v[1]==ARMI_FUOCO[id][1] and k not in ESCLUSI.get(id,'').split()]
 def combinazioni(id):
     """tutti i codici montabili, senza quello vuoto"""
@@ -129,7 +129,7 @@ def cassa_ks():
     if _box[0] is None: m=Modello('g_box'); m.info['classe']='parte'; g_box(m); smussa(m); cuoci(m,16,256); _box[0]=m
     return _box[0]
 # ---- punti di attacco
-OTT_Z={'titano':-4.6,'sceriffo':-1.4,'mastino':-1.4,'orso':-.2,'veterano':-1.4,'cobra':-1.0,'gangster':-1.4,'cacciatore':-1.6,'rinoceronte':-1.4,'doppietta':-5.6,'martello_mg':-1.8,'rl7':1.2}
+OTT_Z={'titano':-4.6,'sceriffo':-1.4,'mastino':-1.4,'orso':-.2,'veterano':-1.4,'cobra':-1.0,'gangster':-1.4,'cacciatore':-1.6,'rinoceronte':-1.4,'doppietta':-5.6,'martello_mg':-1.8,'rl7':1.2,'ft2':-.6,'stub12':-.6}
 def scatole(m,ossa=('corpo','carrello','canne','pompa')):
     for q in m.cubi:
         if q.bone in ossa: h=np.abs(q.R)@(q.s/2); yield q,q.c-h,q.c+h

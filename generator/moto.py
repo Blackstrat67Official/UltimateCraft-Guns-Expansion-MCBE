@@ -20,11 +20,17 @@ def sparo(m,d):
     elif I['corsa'] and 'carrello' in ossi:
         A['carrello']={'pos':[(0,(0,0,0)),(q,(0,0,I['corsa'])),(min(dur,.12) if not auto else dur*.9,(0,0,0))]}
     if 'tamburo' in ossi: A['tamburo']={'rot':[(0,(0,0,0)),(.12,(0,0,60))]}; A['cane']={'rot':[(0,(-30,0,0)),(.05,(30,0,0)),(.2,(0,0,0))]}; 
+    if I['id']=='xb4': dur=.3; A['caricatore']={'pos':[(0,(0,0,0)),(.03,(0,0,-30)),(.031,(0,-60,0)),(dur,(0,-60,0))]}; A['corda']={'pos':[(0,(0,0,0)),(.03,(0,0,-9.6)),(.07,(0,0,-8.7)),(.11,(0,0,-9.4)),(dur,(0,0,-9.2))]}; A['rinculo']['rot']=[(0,(0,0,0)),(.04,(1.6,0,0)),(dur,(0,0,0))]; A['rinculo']['pos']=[(0,(0,0,0)),(.04,(0,0,.5)),(dur,(0,0,0))]
     if I['id']=='rl7': A['caricatore']={'pos':[(0,(0,-60,0)),(dur,(0,-60,0))]}; A['rinculo']['rot']=[(0,(0,0,0)),(.05,(5,0,0)),(dur,(0,0,0))]; A['rinculo']['pos']=[(0,(0,0,0)),(.05,(0,.3,1.6)),(dur,(0,0,0))]
     if 'canne_rot' in ossi: A={k_:v for k_,v in A.items()}; A['canne_rot']={'rot':[(0,(0,0,0)),(.05,(0,0,60))]}; dur=.05
     return A,round(dur,3)
 def ricarica(m,d):
     T=d[6]; I=m.info; ossi={x.bone for x in m.cubi}; k=lambda *L:[(round(t*T,3),v) for t,v in L]; z=(0,0,0); A={}
+    if I['id']=='xb4':   # la mano sinistra tende la corda, poi appoggia il dardo nella guida
+        h=np.array(m.pivot['mano_s'])+np.array([0,.6,0]); g=lambda x,y,z:tuple(np.array([x,y,z])-h)
+        A['rinculo']={'rot':k((0,z),(.1,(-16,10,8)),(.86,(-14,10,8)),(1,z)),'pos':k((0,z),(.1,(-1.2,.8,.4)),(.86,(-1.2,.8,.4)),(1,z))}
+        A['corda']={'pos':k((0,(0,0,-9.2)),(.22,(0,0,-9.2)),(.44,(0,0,.5)),(.48,z),(1,z))}; A['caricatore']={'pos':k((0,(0,-60,0)),(.6,(0,-60,0)),(.601,(-3,-5,2)),(.74,(0,.5,1.4)),(.82,z),(1,z))}
+        A['mano_s']={'pos':k((0,z),(.2,g(-.8,2.4,-10.6)),(.44,g(-.8,2.4,-.9)),(.5,g(-1.4,1.2,-1)),(.58,g(-4,-7,3)),(.62,g(-3,-4.5,-4)),(.74,g(-.4,1.6,-5)),(.82,g(-.4,1.1,-6)),(.94,z),(1,z))}; return A,T
     if I['id']=='rl7':   # il razzo si infila dalla bocca
         A['rinculo']={'rot':k((0,z),(.14,(16,14,-10)),(.8,(16,14,-10)),(1,z)),'pos':k((0,z),(.14,(-1.5,1.6,1.5)),(.8,(-1.5,1.6,1.5)),(1,z))}
         A['caricatore']={'pos':k((0,(0,-60,0)),(.34,(0,-60,0)),(.341,(-3,-7,-9)),(.52,(0,0,-9)),(.60,(0,0,-8.4)),(.74,z),(1,z))}

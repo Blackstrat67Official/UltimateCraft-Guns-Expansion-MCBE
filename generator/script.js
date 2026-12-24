@@ -4,7 +4,7 @@ import { GUNS, MELEE, AMMO, EXPLOSIONS, GEAR, VESTS, MODS, SKINS, SOUND_LEAD, GR
 import { parse, statsOf, hudOf } from "./mods.js";
 import { registerBenches, pointsAtBench } from "./benches.js";
 import { perksOf, shieldFromBlast } from "./gear.js";
-import { setupGrenades, throwGrenade, countGrenades } from "./grenades.js";
+import { setupGrenades, throwGrenade, countGrenades, burnGround } from "./grenades.js";
 import { openManual, isManual } from "./manual.js";
 
 const NS = "arsenale:"; // item namespace, kept from the first release so worlds keep their weapons
@@ -15,7 +15,7 @@ const specialCategory = (id) => `${NS}mossa_${id}`;
 
 function stateOf(p) {
   let s = states.get(p.id);
-  if (!s) { s = { weapon: "", raw: "", gun: undefined, held: false, tapped: -999, lastShot: -999, lastKick: -999, reload: undefined, aiming: false, spin: 0, posed: -999, specials: {}, rounds: {}, combo: 0, lastSwing: -999, burst: -999, lastHit: -999, skin: 0, tailAt: -999, place: "aperto", placeAt: -999, casingAt: -999 }; states.set(p.id, s); }
+  if (!s) { s = { weapon: "", raw: "", gun: undefined, held: false, tapped: -999, lastShot: -999, lastKick: -999, reload: undefined, aiming: false, spin: 0, posed: -999, specials: {}, rounds: {}, combo: 0, lastSwing: -999, burst: -999, lastHit: -999, skin: 0, tailAt: -999, place: "aperto", placeAt: -999, casingAt: -999, charging: -999, flameAt: -999 }; states.set(p.id, s); }
   return s;
 }
 const heldItem = (p) => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId ?? "";
@@ -170,7 +170,7 @@ function gunshot(p, s, g, head, now) {
     if (!quiet) farAway(dim, head, `arsenale.lontano_${g.tail}`, 1);
   }
   // revolvers and double barrels keep their cases
-  if (!g.blast && !/^(tamburo|canne)/.test(g.reloadSounds[0][1]) && now - s.casingAt >= 6) { s.casingAt = now; system.runTimeout(() => { if (p.isValid) playSound(p, g.pellets > 1 ? "arsenale.bossolo_cal12" : "arsenale.bossolo", .8, .94 + Math.random() * .12); }, (g.action ? 19 : 9) + (Math.random() * 4 | 0)); }
+  if (!(g.blast || g.arrow || g.charge) && !/^(tamburo|canne)/.test(g.reloadSounds[0][1]) && now - s.casingAt >= 6) { s.casingAt = now; system.runTimeout(() => { if (p.isValid) playSound(p, g.pellets > 1 ? "arsenale.bossolo_cal12" : "arsenale.bossolo", .8, .94 + Math.random() * .12); }, (g.action ? 19 : 9) + (Math.random() * 4 | 0)); }
 }
 /** heard by whoever is too far for the real sound: played near them, in the right direction */
 function farAway(dim, from, id, volume) {
@@ -181,10 +181,12 @@ function farAway(dim, from, id, volume) {
 }
 
 // ---------------------------------------------------------------- shooting
-function fire(p, id) {
+/** @param {boolean} [follows] a shot that comes from an earlier press: the rest of a burst, or the end of a charge */
+function fire(p, id, follows = false) {
   const s = stateOf(p), g = gunOf(p, id), now = system.currentTick, dim = p.dimension;
-  if (s.reload || now - s.lastShot < g.fireDelay) return;
-  if (rounds(p, id) <= 0) { startReload(p, id); return; }
+  if (s.reload || (!follows && now - s.lastShot < g.fireDelay)) return;
+  if (rounds(p, id) <= 0) { if (!follows) startReload(p, id); return; }
+  if (g.charge && !follows) { charge(p, s, g, id, now); return; }
   if (g.spinUp && s.spin < g.spinUp) return;
   s.lastShot = now; setRounds(p, id, rounds(p, id) - 1);
   const head = p.getHeadLocation(), view = p.getViewDirection(), v = p.getVelocity();
@@ -194,9 +196,11 @@ function fire(p, id) {
   if (rested) spread = 0;
   const ghillie = p.isSneaking && perksOf(p).set === "wraith"; if (ghillie) spread *= .5;
   const kick = g.recoil * (rested ? .4 : 1) * (ghillie ? .6 : 1);
+  if (g.burst && !follows) for (let k = 1; k < g.burst; k++) system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id) fire(p, id, true); }, k * 2);
   const right = normalize(cross(view, { x: 0, y: 1, z: 0 })), muzzle = add(add(add(head, view, 1.1), right, p.isSneaking ? 0 : .28), { x: 0, y: p.isSneaking ? -.12 : -.22, z: 0 });
   const hits = new Map();
-  if (g.blast) launch(p, g, add(head, view, .6), scatter(view, spread));
+  if (g.flames) spray(p, s, g, head, view, muzzle, now);
+  else if (g.blast || g.arrow) launch(p, g, add(head, view, .6), scatter(view, spread));
   else for (let i = 0; i < g.pellets; i++) {
     const d = scatter(view, spread); let end = g.range, impact;
     const b = attempt(() => dim.getBlockFromRay(head, d, { maxDistance: g.range, includeLiquidBlocks: false, includePassableBlocks: false }));
@@ -210,15 +214,16 @@ function fire(p, id) {
       o.q += g.damage * falloff * (headshot ? 1.6 : 1) * (n ? .6 : 1); o.headshot ||= headshot; hits.set(h.entity.id, o);
       if (n === g.pierce - 1) { end = h.distance; impact = undefined; }
     });
-    if (g.pellets === 1 || i % 3 === 0) particle(dim, "tracciante", add(muzzle, d, .6), normalize(add(add(head, d, end), muzzle, -1)), { vel: 140, vita: Math.max(.02, Math.min(1, end / 140)) });
+    if (g.charge) beam(dim, muzzle, add(head, d, end));
+    else if (g.pellets === 1 || i % 3 === 0) particle(dim, "tracciante", add(muzzle, d, .6), normalize(add(add(head, d, end), muzzle, -1)), { vel: 140, vita: Math.max(.02, Math.min(1, end / 140)) });
     if (impact && b) { const n = NORMALS[b.face] ?? NORMALS.Up, q = add(impact, n, .02); particle(dim, "foro", q, n); particle(dim, "scintille", q, n); if (i === 0) attempt(() => dim.playSound("hit.stone", q, { volume: .5, pitch: 1.4 })); }
   }
   let headshot = false, landed = false;
   for (const o of hits.values()) if (hurt(o.e, o.q * throughVest(o.e), p)) { landed = true; headshot ||= o.headshot; particle(dim, "colpito", o.point, view); }
   if (landed) attempt(() => p.playSound("random.orb", { volume: .25, pitch: headshot ? 2 : 1.5 }));
   if (!g.auto || now - s.lastKick >= 4) { s.lastKick = now; playOnce(p, `${id}.sparo`, "azione"); }
-  gunshot(p, s, g, head, now);
-  particle(dim, "fumo", muzzle, view); if (!g.blast) particle(dim, "bossolo", add(muzzle, view, -.6), add(right, { x: 0, y: .9, z: 0 }), { cal: g.pellets > 1 ? 1 : 0 });
+  const cased = !(g.blast || g.arrow || g.flames || g.charge);
+  if (!g.flames) { gunshot(p, s, g, head, now); if (!g.arrow) particle(dim, "fumo", muzzle, view); } if (cased) particle(dim, "bossolo", add(muzzle, view, -.6), add(right, { x: 0, y: .9, z: 0 }), { cal: g.pellets > 1 ? 1 : 0 });
   const f = (kick * (p.isSneaking ? .05 : .09)).toFixed(3); attempt(() => p.runCommand(`camerashake add @s ${f} 0.12 rotational`));
   if (g.action) playClick(p, g.action, 9, () => heldWeapon(p) === id && !s.reload);
   if (kick >= 3) attempt(() => p.applyKnockback({ x: -view.x * .25 * (kick - 2), z: -view.z * .25 * (kick - 2) }, 0));
@@ -226,12 +231,46 @@ function fire(p, id) {
   if (rounds(p, id) === 0) { s.held = false; s.burst = -999; system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id) startReload(p, id); }, Math.max(6, g.fireDelay)); }
 }
 
-// ---------------------------------------------------------------- grenades and rockets
+// ---------------------------------------------------------------- railgun and flamethrower
+function charge(p, s, g, id, now) {
+  if (now < s.charging) return; s.charging = now + g.charge + 2; playSound(p, "arsenale.rail_carica", 1);
+  for (let t = 3; t < g.charge; t += 3) system.runTimeout(() => { if (p.isValid && s.weapon === id) particle(p.dimension, "scossa", add(add(p.getHeadLocation(), p.getViewDirection(), 1.3), { x: 0, y: -.2, z: 0 }), p.getViewDirection()); }, t);
+  system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id && !s.reload) fire(p, id, true); }, g.charge);
+}
+function beam(dim, from, to) {
+  const d = normalize(add(to, from, -1)), l = Math.min(72, Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z));
+  for (let k = 1; k < l; k += 2) { particle(dim, "raggio", add(from, d, k), d); if (k % 6 === 1) particle(dim, "scossa", add(from, d, k), d); }
+  for (let k = 0; k < 4; k++) particle(dim, "scossa", to, d);
+}
+function spray(p, s, g, head, view, muzzle, now) {
+  const dim = p.dimension; if (p.isInWater) { if (now - s.flameAt >= 8) { s.flameAt = now; playSound(p, "arsenale.vuoto", .6); } return; }
+  particle(dim, "fiammone", muzzle, scatter(view, 4)); if (now % 4 === 0) particle(dim, "fumo", add(muzzle, view, 5), view);
+  const wall = (d, far) => { const b = attempt(() => dim.getBlockFromRay(head, d, { maxDistance: far, includeLiquidBlocks: true, includePassableBlocks: false })); return b ? add(b.block.location, b.faceLocation) : undefined; };
+  for (const e of attempt(() => dim.getEntities({ location: head, maxDistance: g.range + 1 })) ?? []) {
+    if (!isTarget(e, p)) continue; const to = add(add(e.location, { x: 0, y: .9, z: 0 }), head, -1), l = Math.hypot(to.x, to.y, to.z), d = normalize(to);
+    if (l > g.range || (l > 1.5 && d.x * view.x + d.y * view.y + d.z * view.z < Math.cos(g.flames * Math.PI / 180)) || wall(d, Math.max(.1, l - .5))) continue;
+    if (hurt(e, g.damage * (1 - l / g.range * .4), p)) attempt(() => e.setOnFire(5, true));
+  }
+  if (now - s.flameAt >= 8) { // sound and flames on the ground, a few times per second
+    s.flameAt = now; playSound(p, `arsenale.sparo_${g.sound}`, 2); const hit = wall(view, g.range), end = hit ?? add(head, view, g.range * .8); if (hit || end.y < head.y + 1) burnGround(p, dim, add(end, view, -.4), 1.5, 4);
+  }
+}
+
+// ---------------------------------------------------------------- grenades, rockets and crossbow bolts
 // flown by the script one tick at a time: position, speed and gravity in blocks per tick
 const flying = [];
+function strike(o, at, target) { // a bolt: hurts what it hits and can often be picked up again
+  const { g, p, dim } = o, d = normalize(o.v); let where = add(at, d, -.25);
+  if (target) {
+    const t = attempt(() => target.getHeadLocation()), headshot = !!t && at.y > t.y - .28; where = target.location;
+    if (hurt(target, g.damage * (headshot ? 1.6 : 1) * throughVest(target), p)) { particle(dim, "colpito", at, d); attempt(() => p.playSound("random.orb", { volume: .25, pitch: headshot ? 2 : 1.5 })); attempt(() => dim.playSound("arsenale.impatto_lama", at, { volume: .7, pitch: 1.2 })); }
+  } else { particle(dim, "scintille", where, { x: -d.x, y: -d.y, z: -d.z }); attempt(() => dim.playSound("random.bowhit", at, { volume: 1, pitch: .9 + Math.random() * .2 })); }
+  if (p.isValid && !isCreative(p) && Math.random() < g.arrow.recover * (target ? .6 : 1)) attempt(() => dim.spawnItem(new ItemStack(`${NS}muni_${g.ammo}`, 1), where));
+}
 function launch(p, g, from, dir) {
+  const flight = g.blast ?? g.arrow; if (g.arrow) { flying.push({ p, g, flight, dim: p.dimension, at: from, v: { x: dir.x * flight.speed, y: dir.y * flight.speed, z: dir.z * flight.speed }, age: 0, end: strike }); return; }
   if (g.blast.speed > 2.5) for (const k of [1.2, 1.8, 2.4]) particle(p.dimension, "scia", add(p.getHeadLocation(), dir, -k), { x: -dir.x, y: -dir.y, z: -dir.z }); // back blast
-  flying.push({ p, g, dim: p.dimension, at: from, v: { x: dir.x * g.blast.speed, y: dir.y * g.blast.speed, z: dir.z * g.blast.speed }, age: 0 });
+  flying.push({ p, g, flight, dim: p.dimension, at: from, v: { x: dir.x * g.blast.speed, y: dir.y * g.blast.speed, z: dir.z * g.blast.speed }, age: 0, end: explode });
 }
 function explode(o, at, target) {
   if (target) hurt(target, o.g.damage, o.p);
@@ -248,17 +287,18 @@ function fly(o) {
     const eye = o.p.getHeadLocation(), look = o.p.getViewDirection(), far = Math.hypot(o.at.x - eye.x, o.at.y - eye.y, o.at.z - eye.z) + 10, speed = Math.hypot(o.v.x, o.v.y, o.v.z);
     const want = normalize(add(add(eye, look, far), o.at, -1)), now = normalize(o.v), turn = normalize(add(now, want, .3)); o.v = { x: turn.x * speed, y: turn.y * speed, z: turn.z * speed };
   }
-  const step = Math.hypot(o.v.x, o.v.y, o.v.z), d = normalize(o.v); if (++o.age > 120) { explode(o, o.at); return false; }
+  const step = Math.hypot(o.v.x, o.v.y, o.v.z), d = normalize(o.v); if (++o.age > 120) { if (o.g.blast) explode(o, o.at); return false; }
   const b = o.dim.getBlockFromRay(o.at, d, { maxDistance: step, includeLiquidBlocks: false, includePassableBlocks: false });
   let reach = step; if (b) { const q = add(b.block.location, b.faceLocation); reach = Math.hypot(q.x - o.at.x, q.y - o.at.y, q.z - o.at.z); }
   const hit = o.dim.getEntitiesFromRay(o.at, d, { maxDistance: Math.max(.3, reach) }).filter((h) => isTarget(h.entity, o.p) && h.distance <= reach + .1).sort((x, y) => x.distance - y.distance)[0];
-  if (hit) { explode(o, add(o.at, d, hit.distance), hit.entity); return false; }
-  if (b) { explode(o, add(o.at, d, reach)); return false; }
+  if (hit) { o.end(o, add(o.at, d, hit.distance), hit.entity); return false; }
+  if (b) { o.end(o, add(o.at, d, reach)); return false; }
+  if (o.g.arrow) { particle(o.dim, "dardo", o.at, d, { vel: step * 20 }); o.at = add(o.at, d, step); o.v.y -= o.flight.gravity; return true; }
   const rocket = o.g.blast.speed > 2.5;
   particle(o.dim, "proiettile", o.at, d, { vel: step * 20, largo: rocket ? .42 : .16, alto: rocket ? .16 : .1 });
   if (rocket) { particle(o.dim, "vampa", o.at, { x: -d.x, y: -d.y, z: -d.z }); particle(o.dim, "scia", add(o.at, d, step * .5), d); }
   if (rocket || o.age % 2) particle(o.dim, "scia", o.at, d);
-  o.at = add(o.at, d, step); o.v.y -= o.g.blast.gravity; return true;
+  o.at = add(o.at, d, step); o.v.y -= o.flight.gravity; return true;
 }
 system.runInterval(() => { for (let i = flying.length - 1; i >= 0; i--) if (!attempt(() => fly(flying[i]))) flying.splice(i, 1); });
 

@@ -36,6 +36,9 @@
    ]
   }
  ],
+ "capabilities": [
+  "pbr"
+ ],
  "metadata": {
   "product_type": "addon"
  }

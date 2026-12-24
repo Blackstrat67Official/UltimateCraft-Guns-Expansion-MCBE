@@ -284,14 +284,14 @@ def dipingi(q,f,w,h,ao,P,N,nas):
         if q.mat=='lama_katana':
             on=-.12+.07*np.sin(Pm[:,1]*3.1)+.05*np.sin(Pm[:,1]*7.3+1)+.05*(rumore(Pm,3,3,3)-.5); lum=np.where(lz<on,lum*1.16+.03,lum*.90); lum=np.where(np.abs(lz-on)<.03,lum*1.07,lum)
     if tipo=='cuoio':
-        k=np.abs(((Pm@np.array([.35,1,.35]))*1.25)%1-.5); lum*=np.where(k>.44,.50,1+.22*(.44-k)); lum+=(rumore(P,13,13,13)-.5)*.16
+        k=np.abs(((Pm@np.array([.35,1,.35]))*1.25)%1-.5); lum*=np.where(k>.44,.50 if ASSE[0]!='lungo' else .84,1+.22*(.44-k)); lum+=(rumore(P,13,13,13)-.5)*.16
     if tipo=='corda':
         k=((Pm@np.array([.55,1,.55]))*3)%1; lum*=.66+.52*np.sin(k*math.pi); lum+=(rumore(P,24,24,24)-.5)*.2
     if tipo=='seta':
         L_=v*fh if fh>=fw else u*fw; W_=(u if fh>=fw else v)
         t=(L_/1.0)%1; dm=np.abs(W_-.5)*2+np.abs(t-.5)*2
         col=np.where((dm<.58)[:,None],np.array([206,198,178.])*(.86+.25*rumore(P,14,14,14)[:,None]),col); lum*=np.where(np.abs(dm-.68)<.09,.5,np.where(dm>.77,.86+.28*(((L_*7+W_*3)%1)>.5),1.02))
-    if tipo=='stoffa': lum+=.10*np.sign(np.sin(u*fw*16)*np.sin(v*fh*16))
+    if tipo=='stoffa': lum+=.10*np.sign(np.sin(u*fw*16)*np.sin(v*fh*16)) if ASSE[0]!='lungo' else .20*(rumore(Pm,7,7,7)-.5)+.05*np.sign(np.sin(v*fh*4.2))
     if tipo=='mimetica':
         k=rumore(P,.9,.9,.9)+.35*(rumore(P,2.3,2.3,2.3)-.5)
         pal=np.array([[62,58,38],[84,88,62],[112,110,80],[48,56,40.]]); idx=np.digitize(k,[.33,.52,.68]); col=pal[idx]; lum=1+.1*hi

@@ -40,6 +40,12 @@ def d_calcio_t(m): calcio_telescopico(m,1,0,8,'polimero'); m.cil((0,1,-1.4),1.35
 def d_reflex(m): m.slitta(0,-1.0,-2.4,2.4,1.3,'acciaio_nero'); punto_rosso(m,-.55,0)
 def d_scope(m): cannocchiale(m,0,0,11,1.5,'acciaio_nero',2.4); m.cubi=[q for q in m.cubi if q.bone!='ottica']
 def d_silenz(m): silenziatore(m,0,4.5,2.4,9.5); m.cil((0,0,5.1),1.5,1.4,'acciaio_medio',n=12)
+def d_kevlar(m):
+    for i in range(4): m.b((0,-1.5+i*.9,0),(7.4-i*.3,.8,5.2-i*.2),'stoffa_kevlar',(0,(-1)**i*2,0))
+    m.cil((0,2.6,0),1.7,6.8,'stoffa_kevlar','x',12); m.b((0,.1,-2.75),(1.4,3.4,.12),'corda')
+def d_piastra(m): m.b((0,1.2,0),(6.6,6.4,1.5),'acciaio_medio'); m.b((0,-3.0,0),(5.2,2.4,1.5),'acciaio_medio'); m.b((0,.4,-.85),(4.6,5.2,.3),'polimero_verde'); [m.b((x,y,-.95),(.7,.7,.3),'acciaio_chiaro',(0,0,45)) for x in(-2.7,2.7) for y in(3.6,-1.4)]; m.b((0,.4,-1.02),(2.6,.9,.08),'arancio')
+def d_tubo(m): m.cil((0,0,0),2.6,5.0,'polimero',n=12); m.cil((0,0,-2.9),3.1,1.0,'acciaio_nero',n=12); m.cil((0,0,-3.42),2.4,.08,'lente_nv',n=12); m.cil((0,0,2.8),2.2,.8,'gomma',n=12); m.b((0,1.5,.2),(1.0,.7,1.6),'polimero'); m.cil((0,2.0,.2),.7,.4,'rame','y',12)
+MAT['stoffa_kevlar']=((176,150,70),.12,.10,.08,'stoffa'); MAT['lente_nv']=((70,190,110),0,0,.9,'lente')
 # id: nome, disegno, vista, descrizione, costo
 I,CU,AU,NU,RE,CO,PL,GL,QZ,LE,WO,IB,RB,DI='iron','copper','gold','nugget','redstone','coal','planks','glass','quartz','leather','wool','iron_block','redstone_block','diamond'
 COMPONENTI={
@@ -60,13 +66,16 @@ COMPONENTI={
  'reflex_sight':("Reflex Sight",d_reflex,RGx(140,14,-6),"Red dot for quick aiming.",{GL:1,RE:2,AU:1,I:1}),
  'rifle_scope':("Rifle Scope",d_scope,RGx(),"Magnified optic for long range.",{GL:3,I:2,CU:1,QZ:1}),
  'suppressor':("Suppressor",d_silenz,RGx(),"Quiets the shot.",{I:2,WO:1,NU:2}),
+ 'kevlar_fabric':("Kevlar Fabric",d_kevlar,RGx(150,24,0),"Tough woven cloth for body gear.",{WO:1,'string':2,CO:1}),
+ 'ballistic_plate':("Ballistic Plate",d_piastra,RGx(150,10,-8),"Stops bullets. Goes inside vests and helmets.",{I:3,QZ:1}),
+ 'optic_tube':("Night Vision Tube",d_tubo,RGx(140,14,-10),"Turns faint light into a clear picture.",{GL:1,RE:2,CU:1,AU:1}),
 }
 # materiali: nome, icona nel gioco, oggetti accettati (o finale del nome per le famiglie)
 MATERIALI={I:("Iron Ingot","items/iron_ingot","iron_ingot"),CU:("Copper Ingot","items/copper_ingot","copper_ingot"),AU:("Gold Ingot","items/gold_ingot","gold_ingot"),NU:("Iron Nugget","items/iron_nugget","iron_nugget"),RE:("Redstone Dust","items/redstone_dust","redstone"),
- CO:("Coal","items/coal","coal|charcoal"),PL:("Planks","blocks/planks_oak","*_planks"),GL:("Glass","blocks/glass","glass"),QZ:("Nether Quartz","items/quartz","quartz"),LE:("Leather","items/leather","leather"),WO:("Wool","blocks/wool_colored_white","*_wool"),
+ CO:("Coal","items/coal","coal|charcoal"),PL:("Planks","blocks/planks_oak","*_planks"),GL:("Glass","blocks/glass","glass"),QZ:("Nether Quartz","items/quartz","quartz"),'string':("String","items/string","string"),LE:("Leather","items/leather","leather"),WO:("Wool","blocks/wool_colored_white","*_wool"),
  IB:("Block of Iron","blocks/iron_block","iron_block"),RB:("Block of Redstone","blocks/redstone_block","redstone_block"),DI:("Diamond","items/diamond","diamond"),'gunpowder':("Gunpowder","items/gunpowder","gunpowder"),'paper':("Paper","items/paper","paper"),'red_dye':("Red Dye","items/dye_powder_red","red_dye")}
 SCHEDE_PARTI=[("Barrels & Frames",'canna',['short_barrel','canna','heavy_barrel','polymer_frame','steel_receiver']),("Mechanisms",'bolt_carrier',['meccanismo','bolt_carrier','revolver_cylinder','box_magazine','drum_magazine','rotary_motor']),
- ("Grips & Stocks",'wood_stock',['impugnatura','wood_stock','tactical_stock']),("Attachments",'rifle_scope',['reflex_sight','rifle_scope','suppressor']),("Ammunition",'muni_556',['muni_'+k for k in MUNI])]
+ ("Grips & Stocks",'wood_stock',['impugnatura','wood_stock','tactical_stock']),("Attachments",'rifle_scope',['reflex_sight','rifle_scope','suppressor']),("Gear Parts",'ballistic_plate',['kevlar_fabric','ballistic_plate','optic_tube']),("Ammunition",'muni_556',['muni_'+k for k in MUNI])]
 C_,S_,H_,P_,R_,T_,B_,Y_,X_,D_,O_,G_,W_,K_,F_,Z_,Q_='canna','short_barrel','heavy_barrel','polymer_frame','steel_receiver','meccanismo','bolt_carrier','revolver_cylinder','box_magazine','drum_magazine','rotary_motor','impugnatura','wood_stock','tactical_stock','reflex_sight','rifle_scope','suppressor'
 def _(*a): o={}; [o.__setitem__(x,o.get(x,0)+1) if isinstance(x,str) else o.update({x[0]:x[1]}) for x in a]; return o
 ASSEMBLAGGIO={
@@ -75,7 +84,8 @@ ASSEMBLAGGIO={
  'lupo':_(C_,R_,B_,T_,G_,K_,X_,F_),'orso':_(C_,R_,B_,T_,G_,W_,X_),'grifone':_(C_,(P_,2),B_,T_,G_,X_,F_),'drago':_(H_,R_,B_,T_,G_,K_,X_,Z_),'spettro':_(S_,R_,B_,T_,G_,K_,X_,Q_),'veterano':_(C_,R_,B_,T_,W_,X_),
  'aquila':_(H_,R_,B_,T_,W_,Z_),'artico':_(H_,R_,B_,T_,G_,K_,X_,Z_),'tuono':_((H_,2),(R_,2),(B_,2),T_,G_,K_,X_,Z_),'cacciatore':_(C_,R_,B_,T_,W_),
  'rinoceronte':_(C_,R_,B_,T_,G_,W_),'doppietta':_((C_,2),R_,T_,W_),'bufalo':_(C_,R_,B_,T_,G_,K_,D_,F_),
- 'martello_mg':_((H_,2),(R_,2),B_,T_,G_,K_,D_),'tempesta':_((C_,6),(R_,2),O_,T_,(G_,2),(D_,2),(DI,2))}
+ 'martello_mg':_((H_,2),(R_,2),B_,T_,G_,K_,D_),'tk30':_(S_,R_,T_,G_,X_),'um45':_(C_,(P_,2),B_,T_,G_,K_,X_,F_),'gx36':_(C_,(P_,2),B_,T_,G_,K_,X_,F_),'av9':_(H_,R_,B_,T_,W_,X_,Q_,F_),'svk63':_(H_,R_,B_,T_,G_,W_,X_,Z_),'ks12':_(H_,R_,B_,T_,G_,K_,X_,F_),
+ 'gl6':_(H_,(R_,2),(Y_,2),T_,(G_,2),K_,F_),'rl7':_((H_,2),R_,T_,(G_,2),W_,Z_,(DI,1)),'tempesta':_((C_,6),(R_,2),O_,T_,(G_,2),(D_,2),(DI,2))}
 assert set(ASSEMBLAGGIO)==set(ARMI_FUOCO) and all(len(v)<=8 for v in ASSEMBLAGGIO.values())
-_M={'n':NU,'Q':CU,'P':'gunpowder','I':I,'H':'paper','r':'red_dye'}
+_M={'R':RE,'n':NU,'Q':CU,'P':'gunpowder','I':I,'H':'paper','r':'red_dye'}
 COSTO_MUNI={k:_(*[_M[c] for c in ing]) for k,(_n,_q,ing) in MUNI.items()}

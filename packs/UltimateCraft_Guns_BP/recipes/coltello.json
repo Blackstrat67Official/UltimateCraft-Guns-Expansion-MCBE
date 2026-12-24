@@ -1,0 +1,31 @@
+{
+ "format_version": "1.20.10",
+ "minecraft:recipe_shapeless": {
+  "description": {
+   "identifier": "arsenale:coltello"
+  },
+  "tags": [
+   "crafting_table"
+  ],
+  "ingredients": [
+   {
+    "item": "minecraft:iron_ingot"
+   },
+   {
+    "item": "minecraft:stick"
+   },
+   {
+    "item": "minecraft:flint"
+   }
+  ],
+  "unlock": [
+   {
+    "item": "minecraft:iron_ingot"
+   }
+  ],
+  "result": {
+   "item": "arsenale:coltello",
+   "count": 1
+  }
+ }
+}

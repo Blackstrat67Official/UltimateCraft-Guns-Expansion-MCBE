@@ -1,0 +1,208 @@
+{
+ "format_version": "1.10.0",
+ "animation_controllers": {
+  "controller.animation.arsenale.posa": {
+   "initial_state": "prima",
+   "states": {
+    "prima": {
+     "animations": [
+      "fp"
+     ],
+     "transitions": [
+      {
+       "terza": "!c.is_first_person"
+      },
+      {
+       "mira": "v.mira && !v.attesa"
+      }
+     ],
+     "blend_transition": 0.12,
+     "blend_via_shortest_path": true
+    },
+    "mira": {
+     "animations": [
+      "mira"
+     ],
+     "transitions": [
+      {
+       "terza": "!c.is_first_person"
+      },
+      {
+       "prima": "!v.mira || v.attesa"
+      }
+     ],
+     "blend_transition": 0.12,
+     "blend_via_shortest_path": true
+    },
+    "terza": {
+     "animations": [
+      "tp"
+     ],
+     "transitions": [
+      {
+       "prima": "c.is_first_person"
+      }
+     ]
+    }
+   }
+  },
+  "controller.animation.arsenale.posa_mischia": {
+   "initial_state": "prima",
+   "states": {
+    "prima": {
+     "animations": [
+      "fp"
+     ],
+     "transitions": [
+      {
+       "terza": "!c.is_first_person"
+      }
+     ]
+    },
+    "terza": {
+     "animations": [
+      "tp"
+     ],
+     "transitions": [
+      {
+       "prima": "c.is_first_person"
+      }
+     ]
+    }
+   }
+  },
+  "controller.animation.arsenale.singola": {
+   "initial_state": "riposo",
+   "states": {
+    "riposo": {
+     "animations": [
+      "riposo"
+     ],
+     "transitions": [
+      {
+       "ricarica": "v.attesa"
+      },
+      {
+       "sparo": "v.uso"
+      }
+     ]
+    },
+    "sparo": {
+     "animations": [
+      "sparo"
+     ],
+     "transitions": [
+      {
+       "ricarica": "v.attesa"
+      },
+      {
+       "riposo": "q.all_animations_finished && !v.uso"
+      }
+     ],
+     "blend_transition": 0.05
+    },
+    "ricarica": {
+     "animations": [
+      "ricarica"
+     ],
+     "transitions": [
+      {
+       "riposo": "!v.attesa"
+      }
+     ],
+     "blend_transition": 0.1
+    }
+   }
+  },
+  "controller.animation.arsenale.automatica": {
+   "initial_state": "riposo",
+   "states": {
+    "riposo": {
+     "animations": [
+      "riposo"
+     ],
+     "transitions": [
+      {
+       "ricarica": "v.attesa"
+      },
+      {
+       "sparo": "v.uso"
+      }
+     ]
+    },
+    "sparo": {
+     "animations": [
+      "sparo"
+     ],
+     "transitions": [
+      {
+       "ricarica": "v.attesa"
+      },
+      {
+       "riposo": "!v.uso"
+      }
+     ],
+     "blend_transition": 0.05
+    },
+    "ricarica": {
+     "animations": [
+      "ricarica"
+     ],
+     "transitions": [
+      {
+       "riposo": "!v.attesa"
+      }
+     ],
+     "blend_transition": 0.1
+    }
+   }
+  },
+  "controller.animation.arsenale.motosega": {
+   "initial_state": "riposo",
+   "states": {
+    "riposo": {
+     "animations": [
+      "riposo"
+     ],
+     "transitions": [
+      {
+       "taglio": "v.uso"
+      }
+     ]
+    },
+    "taglio": {
+     "animations": [
+      "mossa"
+     ],
+     "transitions": [
+      {
+       "riposo": "!v.uso"
+      }
+     ]
+    }
+   }
+  },
+  "controller.animation.arsenale.mischia": {
+   "initial_state": "riposo",
+   "states": {
+    "riposo": {
+     "transitions": [
+      {
+       "mossa": "v.attesa"
+      }
+     ]
+    },
+    "mossa": {
+     "animations": [
+      "mossa"
+     ],
+     "transitions": [
+      {
+       "riposo": "!v.attesa"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

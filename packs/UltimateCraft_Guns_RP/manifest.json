@@ -1,0 +1,42 @@
+{
+ "format_version": 2,
+ "header": {
+  "name": "pack.name",
+  "description": "pack.description",
+  "uuid": "54761cb9-a6d7-5a88-82d2-87efe754391a",
+  "version": [
+   1,
+   0,
+   0
+  ],
+  "min_engine_version": [
+   1,
+   26,
+   0
+  ]
+ },
+ "modules": [
+  {
+   "type": "resources",
+   "uuid": "d02faaed-a9c2-570a-948e-f68f5a130672",
+   "version": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "uuid": "4dbcd576-3d5e-5426-8b20-9dff9a900914",
+   "version": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "metadata": {
+  "product_type": "addon"
+ }
+}

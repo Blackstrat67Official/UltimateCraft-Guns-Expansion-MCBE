@@ -1,0 +1,121 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.motosega.fp": {
+   "loop": true,
+   "bones": {
+    "arma": {
+     "rotation": [
+      41.6835,
+      46.8228,
+      -90.1556
+     ],
+     "position": [
+      -8.4666,
+      2.7514,
+      -8.131
+     ],
+     "scale": 0.6
+    }
+   }
+  },
+  "animation.arsenale.motosega.tp": {
+   "loop": true,
+   "bones": {
+    "arma": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.4,
+      -1.8
+     ],
+     "scale": 0.64
+    },
+    "mano_d": {
+     "scale": 0.0
+    },
+    "mano_s": {
+     "scale": 0.0
+    }
+   }
+  },
+  "animation.arsenale.motosega.mossa": {
+   "loop": true,
+   "animation_length": 0.05,
+   "bones": {
+    "catena": {
+     "position": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.05": [
+       0.0,
+       0.0,
+       -0.68
+      ]
+     }
+    },
+    "rinculo": {
+     "position": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.0125": [
+       -0.06,
+       0.05,
+       0.0
+      ],
+      "0.0375": [
+       0.06,
+       -0.04,
+       0.0
+      ],
+      "0.05": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "animation.arsenale.motosega.mira": {
+   "loop": true,
+   "bones": {
+    "arma": {
+     "rotation": [
+      41.6835,
+      46.8228,
+      -90.1556
+     ],
+     "position": [
+      -8.4666,
+      2.7514,
+      -8.131
+     ],
+     "scale": 0.6
+    }
+   }
+  },
+  "animation.arsenale.motosega.riposo": {
+   "loop": true,
+   "bones": {
+    "catena": {
+     "position": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ }
+}

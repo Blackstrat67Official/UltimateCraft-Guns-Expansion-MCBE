@@ -1,0 +1,130 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:crafting_items_catalog": {
+  "categories": [
+   {
+    "category_name": "equipment",
+    "groups": [
+     {
+      "group_identifier": {
+       "icon": "arsenale:vipera",
+       "name": "arsenale:itemGroup.name.pistole"
+      },
+      "items": [
+       "arsenale:vipera",
+       "arsenale:centurione",
+       "arsenale:falco",
+       "arsenale:scorpione",
+       "arsenale:ombra",
+       "arsenale:titano",
+       "arsenale:sceriffo",
+       "arsenale:mastino"
+      ]
+     },
+     {
+      "group_identifier": {
+       "icon": "arsenale:cobra",
+       "name": "arsenale:itemGroup.name.mitragliette"
+      },
+      "items": [
+       "arsenale:vespa",
+       "arsenale:cobra",
+       "arsenale:gangster",
+       "arsenale:mantide"
+      ]
+     },
+     {
+      "group_identifier": {
+       "icon": "arsenale:lupo",
+       "name": "arsenale:itemGroup.name.assalto"
+      },
+      "items": [
+       "arsenale:lupo",
+       "arsenale:orso",
+       "arsenale:grifone",
+       "arsenale:drago",
+       "arsenale:spettro",
+       "arsenale:veterano"
+      ]
+     },
+     {
+      "group_identifier": {
+       "icon": "arsenale:artico",
+       "name": "arsenale:itemGroup.name.precisione"
+      },
+      "items": [
+       "arsenale:aquila",
+       "arsenale:artico",
+       "arsenale:tuono",
+       "arsenale:cacciatore"
+      ]
+     },
+     {
+      "group_identifier": {
+       "icon": "arsenale:rinoceronte",
+       "name": "arsenale:itemGroup.name.pompa"
+      },
+      "items": [
+       "arsenale:rinoceronte",
+       "arsenale:doppietta",
+       "arsenale:bufalo"
+      ]
+     },
+     {
+      "group_identifier": {
+       "icon": "arsenale:tempesta",
+       "name": "arsenale:itemGroup.name.pesanti"
+      },
+      "items": [
+       "arsenale:martello_mg",
+       "arsenale:tempesta"
+      ]
+     },
+     {
+      "group_identifier": {
+       "icon": "arsenale:katana",
+       "name": "arsenale:itemGroup.name.mischia"
+      },
+      "items": [
+       "arsenale:coltello",
+       "arsenale:artiglio",
+       "arsenale:machete",
+       "arsenale:katana",
+       "arsenale:templare",
+       "arsenale:ascia",
+       "arsenale:mazza_ferrata",
+       "arsenale:maglio",
+       "arsenale:alabarda",
+       "arsenale:mazza_chiodata",
+       "arsenale:piede_di_porco",
+       "arsenale:falce",
+       "arsenale:motosega"
+      ]
+     }
+    ]
+   },
+   {
+    "category_name": "items",
+    "groups": [
+     {
+      "group_identifier": {
+       "icon": "arsenale:muni_556",
+       "name": "arsenale:itemGroup.name.munizioni"
+      },
+      "items": [
+       "arsenale:muni_9mm",
+       "arsenale:muni_magnum",
+       "arsenale:muni_556",
+       "arsenale:muni_762",
+       "arsenale:muni_cal12",
+       "arsenale:muni_50",
+       "arsenale:canna",
+       "arsenale:meccanismo",
+       "arsenale:impugnatura"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

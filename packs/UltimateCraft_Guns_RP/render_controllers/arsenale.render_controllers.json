@@ -1,0 +1,22 @@
+{
+ "format_version": "1.8.0",
+ "render_controllers": {
+  "controller.render.arsenale.fuoco": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "fiamma": "Material.luce"
+    },
+    {
+     "punto": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ]
+  }
+ }
+}

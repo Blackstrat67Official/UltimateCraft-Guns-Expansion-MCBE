@@ -1,0 +1,99 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.katana.fp": {
+   "loop": true,
+   "bones": {
+    "arma": {
+     "rotation": [
+      66.2544,
+      26.7397,
+      -121.1109
+     ],
+     "position": [
+      -4.4779,
+      2.1367,
+      -7.2637
+     ],
+     "scale": 0.52
+    }
+   }
+  },
+  "animation.arsenale.katana.tp": {
+   "loop": true,
+   "bones": {
+    "arma": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -2.6,
+      -1.2
+     ],
+     "scale": 0.62
+    },
+    "mano_d": {
+     "scale": 0.0
+    },
+    "mano_s": {
+     "scale": 0.0
+    }
+   }
+  },
+  "animation.arsenale.katana.mossa": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.6,
+   "bones": {
+    "rinculo": {
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.08": [
+       -35.0,
+       0.0,
+       -20.0
+      ],
+      "0.22": [
+       52.0,
+       0.0,
+       35.0
+      ],
+      "0.4": [
+       46.0,
+       0.0,
+       42.0
+      ],
+      "0.6": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "position": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.22": [
+       6.0,
+       0.0,
+       -6.0
+      ],
+      "0.6": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

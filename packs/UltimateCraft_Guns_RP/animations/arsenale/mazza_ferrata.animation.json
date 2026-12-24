@@ -1,0 +1,101 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.mazza_ferrata.fp": {
+   "loop": true,
+   "bones": {
+    "arma": {
+     "rotation": [
+      61.5436,
+      33.4129,
+      -120.6762
+     ],
+     "position": [
+      -4.4779,
+      2.1367,
+      -7.2637
+     ],
+     "scale": 0.62
+    }
+   }
+  },
+  "animation.arsenale.mazza_ferrata.tp": {
+   "loop": true,
+   "bones": {
+    "arma": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -2.6,
+      -1.2
+     ],
+     "scale": 0.7
+    },
+    "mano_d": {
+     "scale": 0.0
+    }
+   }
+  },
+  "animation.arsenale.mazza_ferrata.mossa": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.85,
+   "bones": {
+    "rinculo": {
+     "rotation": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.2": [
+       -50.0,
+       0.0,
+       0.0
+      ],
+      "0.34": [
+       58.0,
+       0.0,
+       0.0
+      ],
+      "0.55": [
+       52.0,
+       0.0,
+       0.0
+      ],
+      "0.85": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "position": {
+      "0.0": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "0.2": [
+       0.0,
+       5.0,
+       2.0
+      ],
+      "0.34": [
+       2.0,
+       -3.0,
+       -5.0
+      ],
+      "0.85": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

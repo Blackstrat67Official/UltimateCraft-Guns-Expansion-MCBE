@@ -1,0 +1,44 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "arsenale:tuono",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint",
+    "luce": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/arsenale/tuono",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.arsenale.tuono"
+   },
+   "animations": {
+    "fp": "animation.arsenale.tuono.fp",
+    "tp": "animation.arsenale.tuono.tp",
+    "mira": "animation.arsenale.tuono.mira",
+    "riposo": "animation.arsenale.tuono.riposo",
+    "sparo": "animation.arsenale.tuono.sparo",
+    "ricarica": "animation.arsenale.tuono.ricarica",
+    "c_posa": "controller.animation.arsenale.posa",
+    "c_azione": "controller.animation.arsenale.singola"
+   },
+   "scripts": {
+    "pre_animation": [
+     "v.mira = q.is_sneaking || c.owning_entity->q.is_sneaking;",
+     "v.attesa = math.max(q.cooldown_time_remaining('slot.weapon.mainhand'), c.owning_entity->q.cooldown_time_remaining('slot.weapon.mainhand')) > 0.06;",
+     "v.uso = q.main_hand_item_use_duration > 0.0 || c.owning_entity->q.main_hand_item_use_duration > 0.0;"
+    ],
+    "animate": [
+     "c_posa",
+     "c_azione"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.arsenale.fuoco"
+   ]
+  }
+ }
+}

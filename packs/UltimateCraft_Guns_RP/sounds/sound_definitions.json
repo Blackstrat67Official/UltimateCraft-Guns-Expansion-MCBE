@@ -1,0 +1,317 @@
+{
+ "format_version": "1.20.20",
+ "sound_definitions": {
+  "arsenale.bossolo": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/bossolo",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.caricatore_dentro": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/caricatore_dentro",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.caricatore_via": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/caricatore_via",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.carrello": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/carrello",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.cartuccia": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/cartuccia",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.fendente": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/fendente",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.fendente_pesante": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/fendente_pesante",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.impatto_lama": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/impatto_lama",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.impatto_pesante": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/impatto_pesante",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.motosega_taglio": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/motosega_taglio",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.otturatore": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/otturatore",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.pompa_azione": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/pompa_azione",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.scatto_lama": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/scatto_lama",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_antimateriale": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_antimateriale",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_battaglia": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_battaglia",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_cecchino": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_cecchino",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_fucile": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_fucile",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_magnum": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_magnum",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_minigun": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_minigun",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_mitragliatrice": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_mitragliatrice",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_pistola": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_pistola",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_pistola_pesante": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_pistola_pesante",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_pompa": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_pompa",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_silenziata": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_silenziata",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_smg": {
+   "category": "player",
+   "min_distance": 8.0,
+   "max_distance": 80.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_smg",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.vuoto": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 20.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/vuoto",
+     "volume": 0.8,
+     "load_on_low_memory": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,50 @@
+// cadenza = tick tra un colpo e l'altro (20 tick = 1 secondo), ricarica in secondi (la durata dell'animazione resta quella originale),
+// dispersione in gradi, fov = zoom in mira (minimo 30, massimo 110)
+export const ARMI = {
+  vipera: {"nome": "Vipera 9", "gruppo": "pistole", "danno": 5, "cadenza": 4, "auto": false, "caricatore": 15, "ricarica": 1.5, "munizione": "9mm", "gittata": 48, "dispersione": 2.2, "pallini": 1, "fov": 58, "suono": "pistola", "rinculo": 1.0, "perfora": 1, "ottica": false},
+  centurione: {"nome": "Centurione .45", "gruppo": "pistole", "danno": 7, "cadenza": 5, "auto": false, "caricatore": 8, "ricarica": 1.6, "munizione": "magnum", "gittata": 50, "dispersione": 2.2, "pallini": 1, "fov": 58, "suono": "pistola_pesante", "rinculo": 1.3, "perfora": 1, "ottica": false},
+  falco: {"nome": "Falco Match", "gruppo": "pistole", "danno": 6, "cadenza": 4, "auto": false, "caricatore": 17, "ricarica": 1.6, "munizione": "9mm", "gittata": 60, "dispersione": 1.5, "pallini": 1, "fov": 52, "suono": "pistola", "rinculo": 0.9, "perfora": 1, "ottica": false},
+  scorpione: {"nome": "Scorpione R9", "gruppo": "pistole", "danno": 4, "cadenza": 2, "auto": true, "caricatore": 30, "ricarica": 1.8, "munizione": "9mm", "gittata": 36, "dispersione": 3.6, "pallini": 1, "fov": 60, "suono": "pistola", "rinculo": 0.8, "perfora": 1, "ottica": false},
+  ombra: {"nome": "Ombra SD", "gruppo": "pistole", "danno": 6, "cadenza": 5, "auto": false, "caricatore": 15, "ricarica": 1.6, "munizione": "9mm", "gittata": 50, "dispersione": 1.8, "pallini": 1, "fov": 56, "suono": "silenziata", "rinculo": 0.7, "perfora": 1, "ottica": false},
+  titano: {"nome": "Titano .50", "gruppo": "pistole", "danno": 14, "cadenza": 9, "auto": false, "caricatore": 7, "ricarica": 1.9, "munizione": "magnum", "gittata": 64, "dispersione": 2.6, "pallini": 1, "fov": 54, "suono": "magnum", "rinculo": 2.4, "perfora": 1, "ottica": false},
+  sceriffo: {"nome": "Sceriffo .357", "gruppo": "pistole", "danno": 11, "cadenza": 9, "auto": false, "caricatore": 6, "ricarica": 2.4, "munizione": "magnum", "gittata": 64, "dispersione": 1.8, "pallini": 1, "fov": 52, "suono": "magnum", "rinculo": 2.0, "perfora": 1, "ottica": false, "tipoRicarica": "tamburo"},
+  mastino: {"nome": "Mastino .357", "gruppo": "pistole", "danno": 9, "cadenza": 7, "auto": false, "caricatore": 5, "ricarica": 2.2, "munizione": "magnum", "gittata": 40, "dispersione": 2.8, "pallini": 1, "fov": 58, "suono": "magnum", "rinculo": 1.8, "perfora": 1, "ottica": false, "tipoRicarica": "tamburo"},
+  vespa: {"nome": "Vespa PDW", "gruppo": "mitragliette", "danno": 4, "cadenza": 2, "auto": true, "caricatore": 32, "ricarica": 1.9, "munizione": "9mm", "gittata": 44, "dispersione": 3.0, "pallini": 1, "fov": 54, "suono": "smg", "rinculo": 0.7, "perfora": 1, "ottica": false},
+  cobra: {"nome": "Cobra M5", "gruppo": "mitragliette", "danno": 5, "cadenza": 2, "auto": true, "caricatore": 30, "ricarica": 2.2, "munizione": "9mm", "gittata": 52, "dispersione": 2.6, "pallini": 1, "fov": 52, "suono": "smg", "rinculo": 0.7, "perfora": 1, "ottica": false},
+  gangster: {"nome": "Gangster 28", "gruppo": "mitragliette", "danno": 5.5, "cadenza": 2, "auto": true, "caricatore": 50, "ricarica": 2.8, "munizione": "magnum", "gittata": 48, "dispersione": 3.4, "pallini": 1, "fov": 54, "suono": "pistola_pesante", "rinculo": 0.9, "perfora": 1, "ottica": false},
+  mantide: {"nome": "Mantide T50", "gruppo": "mitragliette", "danno": 3, "cadenza": 1, "auto": true, "caricatore": 50, "ricarica": 2.4, "munizione": "9mm", "gittata": 52, "dispersione": 3.0, "pallini": 1, "fov": 52, "suono": "smg", "rinculo": 0.5, "perfora": 1, "ottica": false},
+  lupo: {"nome": "Lupo 556", "gruppo": "assalto", "danno": 6, "cadenza": 2, "auto": true, "caricatore": 30, "ricarica": 2.1, "munizione": "556", "gittata": 90, "dispersione": 2.2, "pallini": 1, "fov": 48, "suono": "fucile", "rinculo": 0.9, "perfora": 1, "ottica": false},
+  orso: {"nome": "Orso 762", "gruppo": "assalto", "danno": 8, "cadenza": 3, "auto": true, "caricatore": 30, "ricarica": 2.4, "munizione": "762", "gittata": 88, "dispersione": 2.8, "pallini": 1, "fov": 50, "suono": "battaglia", "rinculo": 1.3, "perfora": 1, "ottica": false},
+  grifone: {"nome": "Grifone B5", "gruppo": "assalto", "danno": 6.5, "cadenza": 2, "auto": true, "caricatore": 30, "ricarica": 2.4, "munizione": "556", "gittata": 90, "dispersione": 2.0, "pallini": 1, "fov": 48, "suono": "fucile", "rinculo": 0.9, "perfora": 1, "ottica": false},
+  drago: {"nome": "Drago DMR", "gruppo": "assalto", "danno": 12, "cadenza": 5, "auto": false, "caricatore": 20, "ricarica": 2.4, "munizione": "762", "gittata": 130, "dispersione": 2.6, "pallini": 1, "fov": 34, "suono": "battaglia", "rinculo": 1.6, "perfora": 1, "ottica": true},
+  spettro: {"nome": "Spettro SD", "gruppo": "assalto", "danno": 6, "cadenza": 2, "auto": true, "caricatore": 30, "ricarica": 2.2, "munizione": "556", "gittata": 70, "dispersione": 2.0, "pallini": 1, "fov": 50, "suono": "silenziata", "rinculo": 0.7, "perfora": 1, "ottica": false},
+  veterano: {"nome": "Veterano 44", "gruppo": "assalto", "danno": 11, "cadenza": 5, "auto": false, "caricatore": 20, "ricarica": 2.5, "munizione": "762", "gittata": 110, "dispersione": 2.0, "pallini": 1, "fov": 46, "suono": "battaglia", "rinculo": 1.7, "perfora": 1, "ottica": false},
+  aquila: {"nome": "Aquila 7", "gruppo": "precisione", "danno": 26, "cadenza": 26, "auto": false, "caricatore": 5, "ricarica": 2.8, "munizione": "762", "gittata": 180, "dispersione": 5.0, "pallini": 1, "fov": 30, "suono": "cecchino", "rinculo": 2.8, "perfora": 3, "ottica": true, "azione": "otturatore"},
+  artico: {"nome": "Artico X3", "gruppo": "precisione", "danno": 32, "cadenza": 30, "auto": false, "caricatore": 5, "ricarica": 3.0, "munizione": "762", "gittata": 200, "dispersione": 5.0, "pallini": 1, "fov": 30, "suono": "cecchino", "rinculo": 3.0, "perfora": 3, "ottica": true, "azione": "otturatore"},
+  tuono: {"nome": "Tuono .50", "gruppo": "precisione", "danno": 44, "cadenza": 22, "auto": false, "caricatore": 10, "ricarica": 3.6, "munizione": "50", "gittata": 220, "dispersione": 7.0, "pallini": 1, "fov": 30, "suono": "antimateriale", "rinculo": 4.4, "perfora": 3, "ottica": true},
+  cacciatore: {"nome": "Cacciatore", "gruppo": "precisione", "danno": 17, "cadenza": 14, "auto": false, "caricatore": 8, "ricarica": 2.8, "munizione": "magnum", "gittata": 100, "dispersione": 1.8, "pallini": 1, "fov": 44, "suono": "cecchino", "rinculo": 2.0, "perfora": 3, "ottica": false, "azione": "otturatore", "tipoRicarica": "colpi"},
+  rinoceronte: {"nome": "Rinoceronte 12", "gruppo": "pompa", "danno": 3, "cadenza": 18, "auto": false, "caricatore": 6, "ricarica": 2.8, "munizione": "cal12", "gittata": 26, "dispersione": 6.0, "pallini": 8, "fov": 56, "suono": "pompa", "rinculo": 2.8, "perfora": 1, "ottica": false, "azione": "pompa_azione", "tipoRicarica": "colpi"},
+  doppietta: {"nome": "Doppietta 12", "gruppo": "pompa", "danno": 3.5, "cadenza": 6, "auto": false, "caricatore": 2, "ricarica": 2.0, "munizione": "cal12", "gittata": 22, "dispersione": 8.0, "pallini": 10, "fov": 58, "suono": "pompa", "rinculo": 3.4, "perfora": 1, "ottica": false, "tipoRicarica": "tamburo"},
+  bufalo: {"nome": "Bufalo SA12", "gruppo": "pompa", "danno": 2.5, "cadenza": 7, "auto": false, "caricatore": 12, "ricarica": 2.8, "munizione": "cal12", "gittata": 24, "dispersione": 6.5, "pallini": 7, "fov": 56, "suono": "pompa", "rinculo": 2.2, "perfora": 1, "ottica": false},
+  martello_mg: {"nome": "Martello LMG", "gruppo": "pesanti", "danno": 7, "cadenza": 2, "auto": true, "caricatore": 100, "ricarica": 4.2, "munizione": "762", "gittata": 100, "dispersione": 3.4, "pallini": 1, "fov": 50, "suono": "mitragliatrice", "rinculo": 1.0, "perfora": 1, "ottica": false},
+  tempesta: {"nome": "Tempesta Minigun", "gruppo": "pesanti", "danno": 5, "cadenza": 1, "auto": true, "caricatore": 200, "ricarica": 5.0, "munizione": "556", "gittata": 90, "dispersione": 4.0, "pallini": 1, "fov": 58, "suono": "minigun", "rinculo": 0.6, "perfora": 1, "ottica": false, "avvio": 12},
+};
+
+// attesa = secondi tra due mosse speciali
+export const MISCHIA = {
+  coltello: {"danno": 6, "mossa": "sanguina", "attesa": 4, "pesante": false},
+  artiglio: {"danno": 7, "mossa": "sanguina", "attesa": 4, "pesante": false},
+  machete: {"danno": 8, "mossa": "giro", "attesa": 5, "pesante": false},
+  katana: {"danno": 10, "mossa": "scatto", "attesa": 4, "pesante": false},
+  templare: {"danno": 10, "mossa": "giro", "attesa": 5, "pesante": false},
+  ascia: {"danno": 11, "mossa": "giro", "attesa": 6, "pesante": true},
+  mazza_ferrata: {"danno": 10, "mossa": "onda", "attesa": 7, "pesante": true},
+  maglio: {"danno": 13, "mossa": "onda", "attesa": 8, "pesante": true},
+  alabarda: {"danno": 11, "mossa": "affondo", "attesa": 5, "pesante": false},
+  mazza_chiodata: {"danno": 8, "mossa": "fuoricampo", "attesa": 5, "pesante": true},
+  piede_di_porco: {"danno": 7, "mossa": "fuoricampo", "attesa": 5, "pesante": true},
+  falce: {"danno": 12, "mossa": "mietitura", "attesa": 7, "pesante": false},
+  motosega: {"danno": 5, "mossa": "motosega", "attesa": 0, "pesante": false},
+};
+
+export const MUNIZIONI = {"9mm": "Munizioni 9 mm", "magnum": "Munizioni Magnum", "556": "Munizioni 5.56", "762": "Munizioni 7.62", "cal12": "Cartucce calibro 12", "50": "Munizioni .50"};

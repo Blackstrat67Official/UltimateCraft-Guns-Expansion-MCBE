@@ -1,0 +1,40 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:gangster",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_gangster"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.gangster.name"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:hand_equipped": true,
+   "minecraft:can_destroy_in_creative": false,
+   "minecraft:tags": {
+    "tags": [
+     "arsenale:arma"
+    ]
+   },
+   "minecraft:interact_button": "action.arsenale.spara",
+   "minecraft:use_modifiers": {
+    "use_duration": 72000,
+    "movement_modifier": 0.85,
+    "emit_vibrations": false
+   },
+   "minecraft:cooldown": {
+    "category": "arsenale:ric_gangster",
+    "duration": 0.01,
+    "type": "use"
+   }
+  }
+ }
+}

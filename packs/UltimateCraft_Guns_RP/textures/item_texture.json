@@ -1,0 +1,153 @@
+{
+ "resource_pack_name": "arsenale",
+ "texture_name": "atlas.items",
+ "texture_data": {
+  "arsenale_vipera": {
+   "textures": "textures/items/arsenale/vipera"
+  },
+  "arsenale_centurione": {
+   "textures": "textures/items/arsenale/centurione"
+  },
+  "arsenale_falco": {
+   "textures": "textures/items/arsenale/falco"
+  },
+  "arsenale_scorpione": {
+   "textures": "textures/items/arsenale/scorpione"
+  },
+  "arsenale_ombra": {
+   "textures": "textures/items/arsenale/ombra"
+  },
+  "arsenale_titano": {
+   "textures": "textures/items/arsenale/titano"
+  },
+  "arsenale_sceriffo": {
+   "textures": "textures/items/arsenale/sceriffo"
+  },
+  "arsenale_mastino": {
+   "textures": "textures/items/arsenale/mastino"
+  },
+  "arsenale_vespa": {
+   "textures": "textures/items/arsenale/vespa"
+  },
+  "arsenale_cobra": {
+   "textures": "textures/items/arsenale/cobra"
+  },
+  "arsenale_gangster": {
+   "textures": "textures/items/arsenale/gangster"
+  },
+  "arsenale_mantide": {
+   "textures": "textures/items/arsenale/mantide"
+  },
+  "arsenale_lupo": {
+   "textures": "textures/items/arsenale/lupo"
+  },
+  "arsenale_orso": {
+   "textures": "textures/items/arsenale/orso"
+  },
+  "arsenale_grifone": {
+   "textures": "textures/items/arsenale/grifone"
+  },
+  "arsenale_drago": {
+   "textures": "textures/items/arsenale/drago"
+  },
+  "arsenale_spettro": {
+   "textures": "textures/items/arsenale/spettro"
+  },
+  "arsenale_veterano": {
+   "textures": "textures/items/arsenale/veterano"
+  },
+  "arsenale_aquila": {
+   "textures": "textures/items/arsenale/aquila"
+  },
+  "arsenale_artico": {
+   "textures": "textures/items/arsenale/artico"
+  },
+  "arsenale_tuono": {
+   "textures": "textures/items/arsenale/tuono"
+  },
+  "arsenale_cacciatore": {
+   "textures": "textures/items/arsenale/cacciatore"
+  },
+  "arsenale_rinoceronte": {
+   "textures": "textures/items/arsenale/rinoceronte"
+  },
+  "arsenale_doppietta": {
+   "textures": "textures/items/arsenale/doppietta"
+  },
+  "arsenale_bufalo": {
+   "textures": "textures/items/arsenale/bufalo"
+  },
+  "arsenale_martello_mg": {
+   "textures": "textures/items/arsenale/martello_mg"
+  },
+  "arsenale_tempesta": {
+   "textures": "textures/items/arsenale/tempesta"
+  },
+  "arsenale_coltello": {
+   "textures": "textures/items/arsenale/coltello"
+  },
+  "arsenale_artiglio": {
+   "textures": "textures/items/arsenale/artiglio"
+  },
+  "arsenale_machete": {
+   "textures": "textures/items/arsenale/machete"
+  },
+  "arsenale_katana": {
+   "textures": "textures/items/arsenale/katana"
+  },
+  "arsenale_templare": {
+   "textures": "textures/items/arsenale/templare"
+  },
+  "arsenale_ascia": {
+   "textures": "textures/items/arsenale/ascia"
+  },
+  "arsenale_mazza_ferrata": {
+   "textures": "textures/items/arsenale/mazza_ferrata"
+  },
+  "arsenale_maglio": {
+   "textures": "textures/items/arsenale/maglio"
+  },
+  "arsenale_alabarda": {
+   "textures": "textures/items/arsenale/alabarda"
+  },
+  "arsenale_mazza_chiodata": {
+   "textures": "textures/items/arsenale/mazza_chiodata"
+  },
+  "arsenale_piede_di_porco": {
+   "textures": "textures/items/arsenale/piede_di_porco"
+  },
+  "arsenale_falce": {
+   "textures": "textures/items/arsenale/falce"
+  },
+  "arsenale_motosega": {
+   "textures": "textures/items/arsenale/motosega"
+  },
+  "arsenale_muni_9mm": {
+   "textures": "textures/items/arsenale/muni_9mm"
+  },
+  "arsenale_muni_magnum": {
+   "textures": "textures/items/arsenale/muni_magnum"
+  },
+  "arsenale_muni_556": {
+   "textures": "textures/items/arsenale/muni_556"
+  },
+  "arsenale_muni_762": {
+   "textures": "textures/items/arsenale/muni_762"
+  },
+  "arsenale_muni_cal12": {
+   "textures": "textures/items/arsenale/muni_cal12"
+  },
+  "arsenale_muni_50": {
+   "textures": "textures/items/arsenale/muni_50"
+  },
+  "arsenale_canna": {
+   "textures": "textures/items/arsenale/canna"
+  },
+  "arsenale_meccanismo": {
+   "textures": "textures/items/arsenale/meccanismo"
+  },
+  "arsenale_impugnatura": {
+   "textures": "textures/items/arsenale/impugnatura"
+  }
+ }
+}

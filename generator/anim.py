@@ -1,23 +1,25 @@
 from mischia import *
 from foglio_util import *
-# posizioni in prima persona (spazio camera)
+# scala in prima persona / terza persona, per arma (le armi pesanti devono riempire la scena)
+GRUPPO_SC={'pistola':(.82,.78),'mitraglietta':(.70,.76),'assalto':(.74,.84),'precisione':(.78,.90),'pompa':(.76,.86)}
+SCALE={'titano':(.92,.92),'sceriffo':(.88,.88),'scorpione':(.80,.80),'tuono':(.90,1.06),'martello_mg':(.92,1.04),'tempesta':(1.30,1.12),'bufalo':(.84,.94),'motosega':(.86,1.0),
+ 'coltello':(.80,.85),'artiglio':(.86,.9),'machete':(.72,.92),'katana':(.64,.86),'templare':(.68,.92),'ascia':(.78,1.05),'mazza_ferrata':(.80,1.0),'maglio':(.86,1.15),'alabarda':(.64,.90),'mazza_chiodata':(.72,.92),'piede_di_porco':(.68,.88),'falce':(.72,1.0)}
+GR={'vespa':'mitraglietta','cobra':'mitraglietta','gangster':'mitraglietta','mantide':'mitraglietta','aquila':'precisione','artico':'precisione','cacciatore':'precisione','rinoceronte':'pompa','doppietta':'pompa'}
+def scale(id,c): return SCALE.get(id) or GRUPPO_SC[GR.get(id,'pistola' if c=='pistola' else 'assalto')]
 def pose(m):
-    I=m.info; c=I['classe']; id=I['id']; P={}
+    """fp/mira: posa dell'arma nello spazio della camera, convertita sul bone della mano; tp: posa nella mano in terza persona"""
+    I=m.info; c=I['classe']; id=I['id']; P={}; s,t=scale(id,c); g=(s-.62)
     if c=='pistola':
-        P['fp']=cam2arma((3,6,2),(3.9,-4.1,-9.8),.78); P['mira']=cam2arma((0,0,0),(0,-I['mira']*.78,-10.6),.78); P['tp']=tp((0,-3.6,-2.2),s=.66)
+        P['fp']=cam2arma((3,6,2),(3.9,-4.1-(s-.78)*2.2,-9.8-(s-.78)*6),s); P['mira']=cam2arma((0,0,0),(0,-I['mira']*s,-10.6),s); P['tp']=tp((0,-3.6,-2.2-(t-.66)*1.5),s=t)
     elif c=='pesante':
-        P['fp']=cam2arma((4,24,2),(6.6,-1.9,-9.6),.58); P['mira']=cam2arma((2,16,2),(5.2,-1.8,-9.6),.58); P['tp']=tp((0,-3.4,-1.5),s=.6)
+        P['fp']=cam2arma((4,17,1),(6.9,-3.6,-12.0),s); P['mira']=cam2arma((2,11,0),(5.6,-3.2,-12.0),s); P['tp']=tp((0,-3.2,-.6),(-46,0,0),s=t)
     elif c=='lunga':
-        s=.62
-        if I.get('motosega'): P['fp']=cam2arma((10,26,4),(5.8,-3.0,-8.8),.6); P['mira']=P['fp']; P['tp']=tp((0,-3.4,-1.8),s=.64)
+        if I.get('motosega'): P['fp']=cam2arma((9,24,3),(6.4,-4.4,-10.6),s); P['tp']=tp((0,-3.6,-1.4),(-62,0,0),s=t)
         else:
-            P['fp']=cam2arma((2,7,3),(3.9,-4.5,-9.0),s)
-            if I.get('zoom'): P['mira']=cam2arma((0,0,0),(0,0,-7.3),1.0)
-            else: P['mira']=cam2arma((0,0,0),(0,-I['mira']*s,-6.8),s)
-            P['tp']=tp((0,-3.6,-2.2),s=.66)
+            P['fp']=cam2arma((2,7,3),(3.9+g*3.2,-4.5-g*3.4,-9.0-g*7),s)
+            P['mira']=cam2arma((0,0,0),(0,0,-7.3),1.0) if I.get('zoom') else cam2arma((0,0,0),(0,-I['mira']*s,-7.4),s)
+            P['tp']=tp((0,-3.6,-2.2-(t-.66)*2.2),s=t)
     else:
-        L=I['punta']; due='mano_s' in {q.bone for q in m.cubi}
-        s={'coltello':.75,'artiglio':.8}.get(id,.62 if L<17 else .52)
-        P['fp']=cam2arma((-24,14,16) if not due else (-22,20,22),(5.6,-5.6,-12.0),s,42); P['tp']=tp((0,-2.6,-1.2),s=.7 if L<17 else .62)
+        P['fp']=cam2arma((-24,14,16),(5.8,-5.6,-12.4),s,42); P['tp']=tp((0,-2.6,-1.2),s=t)
         if id in('coltello','artiglio'): P['fp']=cam2arma((-38,16,14),(4.8,-4.4,-10.5),s,35)
     return P

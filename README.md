@@ -1,6 +1,6 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 56 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, unique weapons, sounds from real recordings, six hand grenades, plastic explosive with a remote detonator, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
+Minecraft Bedrock add-on (26.0 or newer): 61 firearms, bows and melee weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, unique weapons, sounds from real recordings, six hand grenades, plastic explosive with a remote detonator, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
 
 Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
@@ -132,6 +132,7 @@ Special sets:
 | Ravelin Mastiff (bomb suit) | 80% less explosion damage, but slower. The helmet alone stops flashbangs |
 | Varga Biosafe (hazmat suit) | Fire does not hurt you. The hood alone stops gas and poison |
 | Falk Airborne (paratrooper) | Crouch while falling to open the parachute. The boots alone soften landings |
+| Arden EX-1 (powered frame) | Faster, steadier aim and less recoil, no fall damage. Crouch for a moment and jump: a great leap. The boots alone make you jump a block higher |
 
 Single bulletproof vests, to wear on their own:
 
@@ -171,12 +172,37 @@ Boxes of special rounds, for every gun that fires bullets or shells. Four at a t
 
 Hold a box and use it to choose it: from the next reload, each magazine uses one box together with the normal rounds. Use it again to go back to normal rounds. The counter shows what is loaded. Numbers are in `SPECIAL_AMMO` (`scripts/config.js`).
 
+## Bows
+
+![Compound bows](docs/bows.png)
+
+| Bow | Full draw | Character |
+|---|---|---|
+| Falk Kestrel 35 | 0.4 s | Short, light and quick |
+| Cordell Buckhorn 55 | 0.7 s | The balanced hunting bow |
+| Norden Longshot 70 | 0.9 s | Target bow with a lens: flat, fast, precise |
+| Ravelin Ironhorn 90 | 1.3 s | The strongest hit, and the slowest |
+
+Hold Use to draw and let go to shoot: the crosshair closes while the string comes back. A full draw flies faster and hits harder. Bows are silent, and most arrows can be picked up again.
+
+Besides broadheads there are **bodkin** arrows (through two more enemies and every vest), **shock** arrows (stop the target and jump to four enemies nearby) and **explosive** arrows. Hold them and use them to choose, like special ammo.
+
+## Flares and supply crates
+
+![New gear](docs/new-gear.png)
+
+The Falk SP-12 fires **illumination flares**, that hang in the air and light the ground for half a minute, and **supply flares**: fired outdoors in the Overworld, they call a crate that comes down with a parachute where the red smoke rises. Hit it or tap it to open it: ammo, medicine, parts, sometimes a weapon and very rarely a unique module. One crate every 4 minutes for each player. Contents and times are in `SUPPLY` (`scripts/config.js`), and the settings can turn crates off.
+
+## Binoculars
+
+Hold them and crouch to look. The **Brenner 8x30** has a compass, the **Norden RF-10** reads the distance and marks a target for you and the players around you, the **Norden TH-7** shows every living thing, even in the dark. Use changes the zoom, or marks the target with the RF-10.
+
 ## Settings
 
 Open them from the first page of the Field Manual, or with `/ucge:settings`.
 
 - **Yours**: weapon crosshairs, hit marks, sprint pose, camera shake.
-- **Of the world**, only for whoever runs it: damage to mobs and to players, blocks broken by explosions, walls opened by plastic explosive, fires from the flamethrower, endless ammo.
+- **Of the world**, only for whoever runs it: damage to mobs and to players, blocks broken by explosions, walls opened by plastic explosive, fires from the flamethrower, supply crates, endless ammo.
 
 They are saved in the world and need no file editing. What they don't cover is in `scripts/config.js`.
 
@@ -265,11 +291,14 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 | Throw a grenade | Use. Crouch for a short toss |
 | Place plastic explosive | Use, facing a surface within reach |
 | Detonate | Use, with the detonator in hand. Crouch to fire only the charge you are facing |
-| Choose special ammo | Use, with a box in hand. Again to go back |
+| Shoot a bow | Hold Use to draw, let go to shoot |
+| Choose special ammo, arrows or flares | Use, with them in hand. Again to go back |
+| Look through binoculars | Crouch. Use changes the zoom or marks a target |
+| Great leap (EX-1 set) | Crouch for a moment, then jump |
 | Heal | Use, with a healing item in hand |
 | Melee combo | Attack repeatedly: three different swings in a row |
 | Melee special move | Use |
-| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments`, `coatings`, `uniques`, `ammo`, `grenades`, `medical`, `materials`, `manual` |
+| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `bows`, `melee`, `benches`, `gear`, `binoculars`, `attachments`, `coatings`, `uniques`, `ammo`, `grenades`, `medical`, `materials`, `manual` |
 
 All brands and model names are fictional.
 
@@ -279,9 +308,9 @@ All brands and model names are fictional.
 
 | | Normal | Compressed |
 |---|---|---|
-| Download | 46.6 MB | 24.8 MB |
-| Installed | 61.9 MB | 44.1 MB |
-| Weapon and gear textures, if all loaded in memory | 333 MB | 186 MB |
+| Download | 50.2 MB | 27.0 MB |
+| Installed | 66.7 MB | 47.5 MB |
+| Weapon and gear textures, if all loaded in memory | 361 MB | 202 MB |
 
 Images use 256-color palettes where the difference can't be seen (full color for the scopes), and model textures are repacked without empty space. It has its own identifiers, so it can be installed next to the normal version, but turn on **only one of the two in a world**: the items are the same. Kill counts, settings and loaded rounds are saved per version and don't move from one to the other.
 

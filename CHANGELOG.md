@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.8.0
+- New kind of weapon: four compound bows (Falk Kestrel 35, Cordell Buckhorn 55, Norden Longshot 70, Ravelin Ironhorn 90). Hold to draw, let go to shoot; the string, the limbs and the cams really move. They take coatings and count kills.
+- Four kinds of arrows: broadhead, bodkin, shock and explosive.
+- Falk SP-12 Flare Gun: illumination flares light up the ground, supply flares call a crate with a parachute. New `Supply crates` setting.
+- Three binoculars: with a compass, with a rangefinder that marks targets, and thermal.
+- New armor: the Arden EX-1 powered set, with a great leap and no fall damage.
+- Field Manual: new Bows chapter, new pages, Materials together with Parts & Ammo. Workbench: handguns and submachine guns share a tab.
+- New kits: `/ucge:kit bows` and `/ucge:kit binoculars`.
+
 ## 2.7.0 [Compressed]
 - New lighter twin of 2.7.0: 24.8 MB instead of 46.6, and 44% less memory for model textures. Same content.
 

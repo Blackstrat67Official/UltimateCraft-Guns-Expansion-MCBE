@@ -135,10 +135,7 @@ def cannocchiale(m,y0,z,l=9.5,d=1.15,mat='acciaio_nero',campana=1.75):
     for zz in(z-l*.2,z+l*.19):
         m.bb((-.5,y0-.02,zz-.35),(.5,y-d*.3,zz+.35),'acciaio'); m.cil((0,y,zz),d+.26,.7,'acciaio',n=12); m.vite(d/2+.12,y-.05,zz,.26)
     ottica(m); return y
-def ottica(m):
-    with m.osso('ottica',(0,0,0)):
-        m.b((0,0,0),(10,10,.02),'reticolo',facce=['south'],bordo=False)
-        for s in(1,-1): m.b((s*20,0,0),(30.1,70,.02),'nero',facce=['south'],bordo=False); m.b((0,s*20,0),(10.1,30.1,.02),'nero',facce=['south'],bordo=False)
+def ottica(m): pass   # la vista attraverso la lente sta in ottiche.py, con una texture propria
 def caricatore_dritto(m,z,y,l,w=.9,p=1.7,ang=0,mat='acciaio_nero',nerv=3,base='polimero'):
     with m.osso('caricatore',(0,y,z)):
         with m.tr((ang,0,0),(0,y,z)):

@@ -1,6 +1,6 @@
 """Modificatori delle armi: ogni categoria ha i suoi. Disegni attorno al punto di attacco, posizioni calcolate sul modello di ogni arma.
 Posti: 0 mirino, 1 bocca, 2 binario, 3 caricatore. Un'arma modificata e' un oggetto a parte (arsenale:<arma>_m<4 cifre>), una cifra per posto."""
-from braccia import *; from componenti import I,CU,AU,NU,RE,CO,PL,GL,QZ,LE,DI,ST,BR,PM,CF,TI,CB
+from braccia import *; import ottiche as OT; from componenti import I,CU,AU,NU,RE,CO,PL,GL,QZ,LE,DI,ST,BR,PM,CF,TI,CB
 MAT.update({'reticolo_t':((225,96,20),0,0,0,'reticolo'),'tela':((118,108,78),.12,.1,.05,'corda'),'blu_o':((40,74,118),.08,.2,.3,'polimero')})
 GRUPPO_M={'pistole':'h','mitragliette':'s','assalto':'a','precisione':'n','pompa':'g','pesanti':'v'}
 # ---- mirini: origine sul piano della slitta; info['asse'] = altezza della linea di mira
@@ -18,10 +18,7 @@ def a_holo(m):
     y=1.3; m.bb((-.78,-.02,-1.9),(.78,.62,1.7),'polimero_sabbia'); m.bb((-.86,.08,-.6),(.86,.5,1.2),'polimero'); vetro(m,y,-1.15,1.35,1.15,'polimero_sabbia',.18,.95); [m.b((s*.76,.95,-.2),(.16,.6,1.6),'polimero_sabbia',(-22,0,0)) for s in(1,-1)]; m.cil((.95,.3,.3),.6,.25,'acciaio_medio','x',8); [m.b((-.45+i*.45,.34,1.72),(.28,.2,.06),'gomma') for i in range(3)]; segno(m,y,-1.0,.36); m.info['asse']=y
 def tubo_ottico(m,y,l,d,camp,mat,lente='lente'):
     m.cil((0,y,0),d,l*.6,mat,n=12); m.cil((0,y,-l*.36),camp,l*.28,mat,n=12); m.cil((0,y,l*.36),camp*.92,l*.26,mat,n=12); m.cil((0,y,l*.5),camp*.98,l*.05,'gomma',n=12); m.cil((0,y,-l*.505),camp*.8,.03,lente,n=12); m.cil((0,y,l*.53),camp*.72,.03,lente,n=12)
-def reticolo(m,mat='reticolo',quattro=False):
-    with m.osso('ottica',(0,0,0)):
-        m.b((0,0,0),(10,10,.02),mat,facce=['south'],bordo=False)
-        for s in(1,-1): m.b((s*20,0,0),(30.1,70,.02),'nero',facce=['south'],bordo=False); m.b((0,s*20,0),(10.1,30.1,.02),'nero',facce=['south'],bordo=False)
+def reticolo(m,mat='',quattro=False): pass   # vedi ottiche.py
 def a_scope(m):
     y=1.45; m.bb((-.5,-.02,-1.6),(.5,.45,1.5),'acciaio_nero'); m.bb((-.62,.4,-1.5),(.62,.95,1.3),'polimero'); tubo_ottico(m,y,5.2,1.25,1.55,'polimero'); m.bb((-.55,.7,-1.3),(.55,2.1,1.1),'polimero'); m.b((0,2.18,-.2),(.24,.16,2.8),'arancio'); m.cil((.75,y,-.1),.7,.4,'acciaio_nero','x',8); m.vite(.62,.65,-.9,.3); m.vite(.62,.65,.8,.3); reticolo(m); m.info.update(asse=y,zoom=1)
 def n_thermal(m):
@@ -206,8 +203,11 @@ def scrivi_mod(BP,RP,J,PNG,icona,lang,oggetto,item_tex,modelli,giocatore_extra,A
             for k in mods: d['geometry'][f'g_{k}']=f"geometry.arsenale.mod.{id}.{k}"; d['textures'][f't_{k}']="textures/entity/arsenale/mod/"+('g_box' if id=='ks12' and k=='g_mag' else k)
             anim=[x for x in d['scripts']['animate'] if not(isinstance(x,dict) and 'ottica' in x)]
             if zoom: d['animations']['ottica']=f"animation.arsenale.{id}.ottica"; anim.insert(2,{"ottica":f"c.is_first_person && {OTT}"})
-            else: d['animations'].pop('ottica',None)
+            else:
+                d['animations'].pop('ottica',None)
+                for x in('materials','textures','geometry'): d[x].pop('ottica',None)
             d['scripts']['animate']=anim; nr=nome_rc(nasc); base_rc[nr]=nasc; d['render_controllers']=[nr]+[f"controller.render.arsenale.mod_{k}" for k in mods]
+            if zoom: OT.aggiungi(d,OT.OTTICA_DI[next((k for k in mods if MODS[k][5].get('scope')),id)])
             J(f"{RP}/attachables/varianti/{id}_m{cod}.json",a)
             t=json.loads(json.dumps(IT)); q=t['minecraft:item']; q['description']={"identifier":v,"menu_category":{"category":"none","is_hidden_in_commands":True}}; q['components']['minecraft:tags']={"tags":["arsenale:braccia"]+(["arsenale:ottica"] if zoom else [])}; q['components']['minecraft:icon']={"textures":{"default":f"arsenale_{id}_mod"}}; J(f"{BP}/items/varianti/{id}_m{cod}.json",t); n+=1
             for r in SKIN: rivestita(BP,RP,J,id,f"_m{cod}",r,a,t); n+=1

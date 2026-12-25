@@ -49,9 +49,10 @@ VOCI={
 'tempesta':('ar15',1.12,.2,.5,(74,.7),1.0,None,-13),
 'opus':('ar15',.93,.55,.55,(62,.6),.95,('sks',1.16,.22),-12.8),
 'last_word':('sw',.82,.72,.95,(49,.95),1.05,('m1911',.8,.4),-11.5),'polaris':('tikka',.93,1.05,.85,(46,.95),1.15,('m1917',.9,.3),-11),'cinder':('nova',.85,.85,1.15,(43,1.25),.85,('mossberg',.8,.4),-10.9),
+'fiend':('ak',.88,.62,1.0,(49,1.0),.95,('sks',.84,.35),-11.6),
 }
 # armi uniche: allo sparo si aggiunge una risonanza (Hz, forza, durata), come di ceramica
-RISONANZA={'opus':((1174.7,.050,.16),(1760.,.034,.12),(2637.,.018,.08)),'last_word':((587.3,.055,.24),(1174.7,.022,.15)),'polaris':((1568.,.036,.34),(2349.3,.026,.26),(3136.,.014,.18)),'cinder':((87.3,.10,.30),(130.8,.05,.22))}
+RISONANZA={'opus':((1174.7,.050,.16),(1760.,.034,.12),(2637.,.018,.08)),'last_word':((587.3,.055,.24),(1174.7,.022,.15)),'polaris':((1568.,.036,.34),(2349.3,.026,.26),(3136.,.014,.18)),'cinder':((87.3,.10,.30),(130.8,.05,.22)),'fiend':((73.4,.11,.26),(110.,.06,.20),(311.,.018,.10))}
 def campana(d,modi,att=.002): t=t_(d); return sum(a*np.sin(2*np.pi*f*t)*np.exp(-t/q) for f,a,q in modi)*(1-np.exp(-t/att))
 # armi silenziate di serie o con il silenziatore: registrazioni di una pistola silenziata, piu' gravi per i calibri maggiori
 SIL={'pistola':(1.0,.3,(120,.18),1.0,-19),'mitra':(1.06,.26,(110,.2),.9,-19.5),'fucile':(.88,.36,(92,.32),.95,-18),'grosso':(.74,.45,(74,.45),.85,-17),'pompa':(.62,.5,(62,.6),.75,-16)}

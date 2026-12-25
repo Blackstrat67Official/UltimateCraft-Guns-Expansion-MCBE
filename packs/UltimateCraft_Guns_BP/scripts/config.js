@@ -120,6 +120,14 @@ export const UNIQUES = {
   3: {"name": "Polaris", "weapon": "aquila", "hud": 903, "module": "um_polaris", "moduleName": "Polaris Unique Module", "short": "Hits slow the target, headshots freeze it.", "lore": ["Deep Freeze: hits slow the target for 4 seconds", "Headshots freeze it in place"], "stats": {"damage": 1.1, "spread": 0.8, "recoil": 0.65, "range": 1.25, "reload": 0.85, "magazine": 1.4, "view": 7, "sound": "polaris", "frost": {"seconds": 4, "head": 2.5}}},
   4: {"name": "Cinder", "weapon": "rinoceronte", "hud": 904, "module": "um_cinder", "moduleName": "Cinder Unique Module", "short": "Sets targets on fire. The fallen spread the flames.", "lore": ["Embers: pellets set targets on fire", "Enemies that fall spread the flames"], "stats": {"damage": 1.1, "spread": 0.9, "recoil": 0.75, "magazine": 1.3333333333333333, "aimDot": 14, "sound": "cinder", "ember": {"seconds": 5, "radius": 4}}},
   5: {"name": "Hanami", "weapon": "katana", "hud": 905, "module": "um_hanami", "moduleName": "Hanami Unique Module", "short": "A kill heals you and recharges the dash.", "lore": ["Petal Storm: a kill gives back 1.5 hearts", "and recharges the dash at once"], "stats": {"damage": 1.2, "cooldown": 0.85, "durability": 1.5, "bloom": {"heal": 3}}},
+  6: {"name": "Fiend", "weapon": "orso", "hud": 906, "module": "um_fiend", "moduleName": "Fiend Unique Module", "short": "12 hits fill the core: then every shot erupts.", "lore": ["Meltdown: 12 hits fill the core. Then, for 5 seconds,", "shots burn everything around and use no ammo"], "stats": {"damage": 1.1, "spread": 0.75, "recoil": 0.7, "magazine": 1.3333333333333333, "reload": 0.9, "aimDot": 14, "sound": "fiend", "core": {"hits": 12, "seconds": 5, "radius": 3}}},
+};
+
+// Special ammo: one box fills one magazine of any gun that fires bullets or shells. burn and trace in seconds, pierce = more enemies hit in a line
+export const SPECIAL_AMMO = {
+  amo_ap: {"name": "Armor-Piercing Rounds", "short": "AP", "color": "§b", "damage": 1.15, "pierce": 2, "piercesVests": true, "trail": [0.45, 0.85, 1]},
+  amo_inc: {"name": "Incendiary Rounds", "short": "INC", "color": "§6", "damage": 0.95, "burn": 4, "trail": [1, 0.45, 0.12]},
+  amo_tra: {"name": "Tracer Rounds", "short": "TRC", "color": "§a", "spread": 0.7, "trace": 5, "trail": [0.35, 1, 0.35]},
 };
 
 // Ticks between the start of a recording and its loudest click, so that the reload sounds match the animation

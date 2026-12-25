@@ -6,6 +6,8 @@ MAT.update({'u_avorio':((232,224,208),.05,.10,.22,'polimero'),'u_terra':((190,98
  'l_blu':((40,48,72),.08,.6,.75,'metallo'),'l_liscio':((34,42,64),.06,.5,.8,'metallo'),'l_arg':((186,190,200),.06,.4,.8,'metallo'),'l_perla':((226,222,226),.04,.08,.5,'polimero'),'l_rubino':((214,36,56),0,.05,.6,'piatto'),
  'p_notte':((16,22,46),.04,.10,.35,'polimero'),'p_ghiaccio':((150,176,198),.06,.4,.75,'metallo'),'p_scuro':((44,56,82),.08,.5,.55,'metallo'),'p_luce':((150,236,255),0,0,.3,'piatto'),
  'c_basalto':((46,42,42),.14,.25,.10,'polimero'),'c_ferro':((58,54,54),.14,.6,.4,'metallo'),'c_rame':((170,88,50),.12,.45,.7,'metallo'),'c_brace':((255,140,40),0,0,.2,'piatto'),'c_brace_s':((214,60,22),0,0,.2,'piatto'),
+ 'f_pietra':((58,60,92),.03,.10,.18,'polimero'),'f_cappa':((128,8,4),.03,.10,.10,'polimero'),'f_fuoco':((222,110,10),.0,.06,.15,'polimero'),'f_braccia':((160,30,6),.03,.10,.15,'polimero'),'f_scuro':((40,41,60),.08,.45,.40,'metallo'),'f_viola':((104,106,168),.06,.35,.45,'metallo'),
+ 'f_giallo':((255,244,60),0,0,.1,'piatto'),'f_chiaro':((254,250,225),0,0,.1,'piatto'),'f_arancio':((236,132,8),0,0,.2,'piatto'),'f_gemma':((44,214,30),0,0,.5,'piatto'),'f_gemma_c':((226,250,222),0,0,.5,'piatto'),'f_nucleo':((40,14,20),0,0,.2,'piatto'),
  'h_lama':((214,216,226),.04,.4,.8,'lama'),'h_seta':((74,24,46),.08,.1,.12,'seta'),'h_oro':((222,150,130),.06,.3,.8,'metallo'),'h_rosa':((240,164,186),.03,.1,.4,'polimero'),'h_nastro':((214,84,120),.08,.1,.08,'corda')})
 _h=lambda K,w,s=0:np.abs(np.sin(K@np.array(w)+s)*43758.5453)%1
 W3=((127.1,311.7,74.7),(269.5,183.3,246.1),(113.5,271.9,124.6))
@@ -53,6 +55,20 @@ def petali(P):
                 K=np.stack([np.floor(a)+i,np.floor(b)+j,np.full(len(P),q*7.)],1); h=[_h(K,w) for w in W3]; x0,z0=a-K[:,0]-h[0],b-K[:,1]-h[1]; g=h[2]*6.28; u,v=x0*np.cos(g)+z0*np.sin(g),-x0*np.sin(g)+z0*np.cos(g); vivo=_h(K,(41.3,289.1,97.7))<np.clip(.95-(K[:,0]/f-3)/15,.06,.9)
                 dentro=((u/.40)**2+(v/(.24*(1-.35*(u/.4))))**2<1)&~((u>.24)&(np.abs(v)<(u-.24)*.8)); c=np.where((dentro&vivo)[:,None],np.array([238,128,160.]) if q==0 else np.array([250,172,192.]),c); c=np.where((dentro&vivo&(np.abs(v)<.022)&(u<.1))[:,None],np.array([204,84,124.]),c)
     return c
+# colori presi dalla skin dell'autore dell'addon, a pixel grandi come quelli della skin
+_q=lambda P,k=2.3:np.floor(P*k)
+_pal=lambda s:np.array([[int(h[i:i+2],16) for i in(0,2,4)] for h in s.split()],float)
+S_PIETRA,S_CAPPA=_pal('2c2d3f 32344b 3a3c5a 474769 595a86 7a7ab8'),_pal('6c0000 7c0402 960200 b60a00 d23a00 f08a20')
+S_FUOCO=_pal('1c1b2d 2c2840 6a1808 a83200 c64700 dc6000 f09000 ffc000 fef200 ffffb4')
+def pietra(P):
+    K=_q(P); h=.62*_h(K,W3[0])+.38*rumore(P,.55,.55,.55); return S_PIETRA[np.digitize(h,(.26,.44,.60,.76,.90))]
+def cappa(P):
+    """il cappuccio: rosso scuro, con le lingue di fuoco che salgono dal bordo"""
+    K=_q(P); t=np.clip((P[:,2]-3.6)/9.4,0,1); lingua=.30+.55*np.abs(np.sin(K[:,1]*1.9+1.3*np.floor(K[:,0]*.5))); h=_h(K,W3[1]); i=np.digitize(h,(.34,.72,.93)); caldo=t>1.0-.42*lingua; i=np.where(caldo,3+np.digitize(h+(t-.8)*1.2,(.34,.78)),i); return S_CAPPA[np.clip(i,0,5)]
+def _rampa(P,t):
+    K=_q(P); v=t*8.6+(_h(K,W3[2])-.5)*3.0+(np.where(_h(np.stack([K[:,0]*0,K[:,2],K[:,0]*0],1),W3[0])>.5,1.0,-.6)); return S_FUOCO[np.clip(np.round(v),0,9).astype(int)]
+fuoco_piedi=lambda P:_rampa(P,np.clip((-P[:,1]-.6)/6.2,0,1))          # il caricatore: buio in alto, fiamma in fondo
+braccia_f=lambda P:np.where((np.clip((-P[:,2]-5.0)/6.4,0,1)+(_h(_q(P),W3[0])-.5)*.35<.30)[:,None],pietra(P),S_CAPPA[np.clip(np.digitize(_h(_q(P),W3[1])+np.clip((-P[:,2]-7)/9,0,1)*.45,(.40,.66,.86,1.02,1.22)),0,5)])
 # ---------------------------------------------------------------- modelli
 def opus(m):
     """Arden CR-556 'Opus'. Una carabina calma e precisa: ardesia, avorio e terracotta, oro dove si e' rotta"""
@@ -152,9 +168,41 @@ def hanami(m):
     # nastro annodato al pomolo
     m.b((0,-5.55,.25),(.30,.34,.34),'h_nastro',(20,0,0)); m.b((.10,-6.35,.55),(.10,1.7,.34),'h_nastro',(-14,0,8)); m.b((-.12,-6.05,.05),(.10,1.2,.30),'h_nastro',(10,0,-10)); m.cil((.20,-7.2,.78),.30,.34,'h_oro','y',8)
     m.info['punta']=22; m.info['presa']=-3.4; mano_m(m,.72,1.05); mano_m(m,.72,1.05,-3.55,(50,-34),'mano_s',-1)
+def fiend(m):
+    """Volkov VK-62 'Fiend': pietra violacea, cappuccio di brace, un cuore di lava e una gemma verde. Dalla skin dell'autore"""
+    y=1.2
+    with m.tr((-18,0,0)): m.bb((-.54,-3.9,-.82),(.54,.3,.82),'f_pietra'); m.bb((-.62,-3.7,-.55),(.62,-.6,.55),'zigrino'); m.bb((-.60,-4.15,-.92),(.60,-3.8,.92),'f_viola')
+    m.bb((-.68,-.05,-4.8),(.68,1.6,4.2),'f_pietra'); [m.b((s*.69,.30,-.3),(.04,.6,8.4),'f_scuro') for s in(1,-1)]
+    m.bb((-.62,1.55,-3.6),(.62,2.15,4.1),'f_pietra'); m.b((0,2.12,.25),(.9,.35,7.5),'f_cappa'); [m.b((0,2.29,-2.7+i*.98),(.62,.10,.46),'f_arancio' if i%2 else 'f_viola') for i in range(7)]
+    [m.vite(.70,yy,zz,.24,'f_viola') for yy,zz in((.7,-4.3),(.2,3.6),(1.2,3.7))]
+    guardia(m,-2.9,-.6,0,1.5,.55,'f_scuro'); grilletto(m,-1.5,mat='f_arancio'); m.b((.72,.9,.4),(.1,.25,3.4),'f_viola',(6,0,0)); m.b((0,-.5,-2.6),(.3,1.0,.3),'f_scuro')
+    with m.osso('carrello',(0,1.5,0)): m.b((.68,1.55,-1.4),(.1,.5,2.6),'f_viola'); m.b((1.0,1.6,-2.5),(.75,.32,.40),'f_arancio')
+    m.info['corsa']=1.6
+    # astina: come le braccia, pietra che diventa brace verso le mani
+    m.bb((-.90,-.05,-11.0),(.90,1.35,-5.0),'f_braccia'); m.b((0,-.12,-8.0),(1.3,.30,5.6),'f_braccia'); m.bb((-.66,1.72,-10.6),(.66,2.58,-5.0),'f_braccia'); m.bb((-.78,-.12,-11.4),(.78,2.6,-10.95),'f_viola'); m.bb((-.78,-.10,-5.1),(.78,2.36,-4.7),'f_viola')
+    [m.b((s*.905,.62,-6.3-i*1.05),(.03,.24,.62),'f_giallo' if i>2 else 'f_arancio',bordo=False) for i in range(5) for s in(1,-1)]
+    canna(m,y,-17.6,-11.0,.68,'f_scuro'); m.cil((0,2.0,-12.2),.62,1.8,'f_scuro',n=8); m.b((0,1.6,-13.0),(.6,1.4,.8),'f_scuro',(28,0,0)); m.cil((0,.6,-14.5),.22,6.5,'f_viola',n=8)
+    # il volto: blocco del mirino con gli occhi, corna ai lati, denti sul freno di bocca
+    m.bb((-.52,.62,-16.6),(.52,2.02,-15.1),'f_pietra'); m.bb((-.56,1.86,-16.5),(.56,2.10,-15.2),'f_cappa'); mirino_ant(m,1.9,2.95,-15.9,'f_viola')
+    for s in(1,-1):
+        m.b((s*.53,1.52,-16.12),(.04,.30,.44),'f_giallo',(-18,0,0),bordo=False); m.b((s*.54,1.50,-16.02),(.04,.20,.20),'f_chiaro',(-18,0,0),bordo=False); m.b((s*.545,1.72,-16.0),(.06,.12,.84),'f_cappa',(-18,0,0),bordo=False)
+        m.b((s*.58,2.20,-15.50),(.24,.30,.95),'f_arancio',(-30,0,0)); m.b((s*.58,2.64,-15.02),(.18,.22,.62),'f_giallo',(-55,0,0))
+    freno(m,y,-17.3,1.0,1.3,'f_pietra'); [m.b((s*.515,.86,-17.5-i*.32),(.03,.20,.16),'f_giallo',bordo=False) for i in range(4) for s in(1,-1)]
+    m.bb((-.42,2.1,-4.9),(.42,2.5,-3.4),'f_scuro'); mirino_post(m,2.4,2.95,-3.6,w=.9,mat='f_viola'); m.info['mira']=2.95
+    calcio_legno(m,.95,4.2,9.0,'f_cappa',1.9,'f_viola'); m.bb((-.70,-.35,4.1),(.70,1.72,4.55),'f_viola'); m.b((0,.25,8.6),(1.32,2.6,.30),'f_arancio',(-6,0,0))
+    caricatore_curvo(m,-3.9,-.1,8,.95,.9,1.9,-2,7,'f_fuoco',base='f_giallo')
+    # il cuore e la gemma, su tutti e due i fianchi
+    for s in(1,-1):
+        for z,yy,w,h,c,x in((2.15,.92,1.30,.78,'f_arancio',.700),(2.15,.92,.78,1.30,'f_arancio',.704),(2.15,.92,.78,.78,'f_giallo',.716),(2.02,1.05,.34,.34,'f_chiaro',.728)): m.b((s*x,yy,z),(.05,h,w),c,bordo=False)
+        m.b((s*.700,1.0,-3.95),(.05,.92,.66),'f_nucleo',bordo=False); m.b((s*.716,1.0,-3.95),(.05,.72,.46),'f_gemma',bordo=False); m.b((s*.730,1.20,-4.05),(.05,.26,.22),'f_gemma_c',bordo=False)
+    fiamma(m,y,-18.8,4.4); mano_destra(m,-18,1.05,1.6); mano_sinistra(m,.0,-8.0,1.7)
+    m.info['marchi_lisci']=0
 # ---- segni disegnati sul modulo (piano x-y, davanti = -z), uno per variante
 def s_opus(m): [m.b((-2.0+i*.5,.6,-.92),(.24,h,.04),'u_segno',bordo=False) for i,h in enumerate((.2,.45,.9,.55,1.2,.75,.35,.6,.25))]
 def s_last(m): [m.cil((.62*math.cos(a*D),.6+.62*math.sin(a*D),-.92),.44,.04,'l_rubino' if a==90 else 'l_arg',n=8) for a in range(30,390,60)]
 def s_polaris(m): [m.b((0,.6,-.92-.004*i),(w,h,.04),'p_luce',(0,0,r),bordo=False) for i,(w,h,r) in enumerate(((.16,1.5,0),(.16,1.5,90),(.12,.85,45),(.12,.85,135)))]; [m.b((x,y,-.92),(.12,.12,.04),'l_perla',bordo=False) for x,y in((-2.0,.1),(-1.5,1.0),(1.4,.2),(2.1,1.1))]
 def s_cinder(m): [m.b((0,.12+dy,-.92-.01*i),(w,w,.04),c,(0,0,45),bordo=False) for i,(dy,w,c) in enumerate(((.28,.86,'c_brace_s'),(.22,.58,'c_brace'),(.16,.30,'u_segno')))]; m.b((0,1.05,-.92),(.34,.34,.04),'c_brace_s',(0,0,45),bordo=False); [m.b((s*1.5,.5,-.92),(.26,.26,.04),'c_brace',(0,0,45),bordo=False) for s in(1,-1)]
 def s_hanami(m): [m.cil((.40*math.cos((a+90)*D),.6+.40*math.sin((a+90)*D),-.92),.52,.04-.004*(a%3),'h_rosa',n=8) for a in range(0,360,72)]; m.cil((0,.6,-.95),.28,.04,'h_oro',n=8); m.b((1.7,.9,-.92),(.34,.2,.04),'h_rosa',(0,0,30),bordo=False); m.b((-1.7,.2,-.92),(.34,.2,.04),'h_rosa',(0,0,-40),bordo=False)
+def s_fiend(m):
+    [m.b((s*.95,.78,-.92),(.62,.30,.04),'f_giallo',(0,0,s*-24),bordo=False) for s in(1,-1)]; [m.b((s*.80,.70,-.95),(.26,.24,.04),'f_chiaro',(0,0,s*-24),bordo=False) for s in(1,-1)]
+    m.b((0,.12,-.92),(.72,.22,.04),'f_arancio',bordo=False); [m.b((s*.48,-.02,-.92),(.22,.20,.04),'f_giallo',bordo=False) for s in(1,-1)]; m.b((0,1.18,-.92),(.24,.28,.04),'f_gemma',bordo=False)

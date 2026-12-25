@@ -128,11 +128,13 @@
        "arsenale:aquila_u3",
        "arsenale:rinoceronte_u4",
        "arsenale:katana_u5",
+       "arsenale:orso_u6",
        "arsenale:um_opus",
        "arsenale:um_last_word",
        "arsenale:um_polaris",
        "arsenale:um_cinder",
-       "arsenale:um_hanami"
+       "arsenale:um_hanami",
+       "arsenale:um_fiend"
       ]
      },
      {
@@ -260,7 +262,10 @@
        "arsenale:suppressor",
        "arsenale:kevlar_fabric",
        "arsenale:ballistic_plate",
-       "arsenale:optic_tube"
+       "arsenale:optic_tube",
+       "arsenale:amo_ap",
+       "arsenale:amo_inc",
+       "arsenale:amo_tra"
       ]
      },
      {

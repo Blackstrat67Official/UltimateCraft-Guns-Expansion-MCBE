@@ -3,9 +3,10 @@ import { world, system } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { CHAPTERS } from "./pages.js";
 import { masteryLines } from "./mastery.js";
+import { openSettings } from "./settings.js";
 
 const TITLE = "§u§c§g§e§5", SELECTED = "§0§1", GRID = 20, LIST = 8;
-const PLACE = { home: 0, prev: 1, next: 2, cell: 3, chapter: 23, title: 38, number: 39, cover: 40, intro: 41, picture: 42, square: 43, name: 44, text: 45, statNames: 46, statValues: 47, listTitle: 48, item: 49, moreTitle: 57, more: 58, long: 66, longName: 67, total: 68 };
+const PLACE = { home: 0, prev: 1, next: 2, cell: 3, chapter: 23, title: 38, number: 39, cover: 40, intro: 41, picture: 42, square: 43, name: 44, text: 45, statNames: 46, statValues: 47, listTitle: 48, item: 49, moreTitle: 57, more: 58, long: 66, longName: 67, settings: 68, total: 69 };
 const INTRO = "Every weapon, attachment, grenade, medicine and piece of gear of the Guns Expansion: what it does, how good it is and how to make it.\n\nPick a chapter on the right. Tap a part or an attachment on a page to jump to its own page.";
 const open = new Set(), last = new Map(); // where each player left the book
 export const isManual = (id) => id === "field_manual";
@@ -15,7 +16,7 @@ const pages = (c) => Math.ceil(CHAPTERS[c].entries.length / GRID);
 function build(p, view) {
   const slots = Array.from({ length: PLACE.total }, () => ["", undefined]), chapter = CHAPTERS[view.chapter];
   if (!chapter) {
-    slots[PLACE.cover] = ["Field Manual"]; slots[PLACE.intro] = [INTRO]; CHAPTERS.forEach((c, i) => { slots[PLACE.chapter + i] = [c.name, c.icon]; });
+    slots[PLACE.cover] = ["Field Manual"]; slots[PLACE.intro] = [INTRO]; slots[PLACE.settings] = ["Settings"]; CHAPTERS.forEach((c, i) => { slots[PLACE.chapter + i] = [c.name, c.icon]; });
   } else {
     const first = view.page * GRID;
     /** @type {any} */
@@ -61,7 +62,8 @@ export async function openManual(p) {
     for (let busy = 0; p.isValid;) {
       const answer = await build(p, view).show(p); if (!p.isValid) return;
       if (answer.canceled) { if (answer.cancelationReason !== FormCancelationReason.UserBusy || ++busy > 20) return; await pause(4); continue; }
-      busy = 0; const before = `${view.chapter}/${view.page}`; press(view, answer.selection ?? -1); if (`${view.chapter}/${view.page}` !== before) p.playSound("arsenale.pagina", { volume: .8 });
+      busy = 0; if (view.chapter < 0 && answer.selection === PLACE.settings) { await openSettings(p); await pause(2); continue; }
+      const before = `${view.chapter}/${view.page}`; press(view, answer.selection ?? -1); if (`${view.chapter}/${view.page}` !== before) p.playSound("arsenale.pagina", { volume: .8 });
     }
   } catch (e) { if (p.isValid) console.warn(`[UltimateCraft Guns] manual: ${e}`); } finally { open.delete(p.id); }
 }

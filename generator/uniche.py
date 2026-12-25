@@ -34,7 +34,13 @@ UNICHE={1:{'base':'lupo','nome':"Opus",'crea':opus,'hud':901,'motivo':({'u_avori
   'modulo':'um_hanami','modulo_nome':"Hanami Unique Module",'costo':{'steel_ingot':6,'string':8,'gold':4,'red_dye':4,'quartz':4,'diamond':2},
   'testo':"Turns a Tamahagane Katana into the Hanami.",'corto':"A kill heals you and recharges the dash.",'righe':["Petal Storm: a kill gives back 1.5 hearts","and recharges the dash at once"],'dono':"Petal Storm: every kill gives back a heart and a half and recharges the dash at once. One enemy to the next, like petals in the wind.",
   'dettagli':"Sharper and tougher than the katana, with a shorter wait for the dash.",'segno':s_hanami,'piastra':('h_oro','h_lama','h_oro','h_seta'),
-  'storia':"Named after the days when the cherry trees bloom. They never last long. Neither do the enemies."}}
+  'storia':"Named after the days when the cherry trees bloom. They never last long. Neither do the enemies."},
+ 6:{'base':'orso','nome':"Fiend",'crea':fiend,'hud':906,'motivo':({'f_pietra','f_cappa','f_fuoco','f_braccia'},{'f_pietra':pietra,'f_cappa':cappa,'f_fuoco':fuoco_piedi,'f_braccia':braccia_f}),'marchi':{'west':['FIEND'],'east':['BLACKSTRAT67']},'corti':{'west':'FIEND','east':'No. 67'},
+  'valori':{'damage':1.1,'spread':.75,'recoil':.7,'magazine':4/3,'reload':.9,'aimDot':14,'sound':'fiend','core':{'hits':12,'seconds':5,'radius':3}},
+  'modulo':'um_fiend','modulo_nome':"Fiend Unique Module",'costo':{'coal':16,'gunpowder':16,'titanium_ingot':2,'steel_ingot':4,'redstone_block':1,'diamond':2},
+  'testo':"Turns a Volkov VK-62 into the Fiend.",'corto':"12 hits fill the core: then every shot erupts.",'righe':["Meltdown: 12 hits fill the core. Then, for 5 seconds,","shots burn everything around and use no ammo"],'dono':"Meltdown: every hit warms the core. After 12 it melts: for 5 seconds your shots burn whoever stands near the target and use no ammo.",
+  'dettagli':"40 rounds, harder hits and much less kick than the VK-62.",'segno':s_fiend,'piastra':('f_scuro','f_pietra','f_viola','f_arancio'),
+  'storia':"Stone skin, a hood of embers, a furnace for a heart. It belongs to the one who dreamed up all of this."}}
 _U={}
 import contextlib
 @contextlib.contextmanager

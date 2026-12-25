@@ -1,6 +1,7 @@
 // UltimateCraft: Guns Expansion - hand grenades. Numbers are in GRENADES (scripts/config.js): fuse and duration in seconds, distances in blocks
 import { world, system, ItemStack, EquipmentSlot, EntityDamageCause, GameMode } from "@minecraft/server";
 import { GRENADES, EXPLOSIONS } from "./config.js";
+import { worldRules } from "./settings.js";
 import { perksOf, shieldFromBlast } from "./gear.js";
 
 const NS = "arsenale:", RELEASE = 12; // tick of the animation in which the grenade leaves the hand
@@ -97,7 +98,7 @@ function burst(o, at) { if (o.p.isValid) game.using(o.p, o.id); const centre = a
 /** @param {{ dim: any, g: any, p: any }} o */
 export function explode(o, at) {
   const { dim, g, p } = o; shieldFromBlast(dim, at, g.radius);
-  const options = { breaksBlocks: EXPLOSIONS.breakBlocks || (!!g.breaks && attempt(() => world.gameRules.tntExplodes) !== false), causesFire: EXPLOSIONS.causeFire, allowUnderwater: true };
+  const options = { breaksBlocks: g.kind === "charge" ? (worldRules().openWalls && attempt(() => world.gameRules.tntExplodes) !== false) : worldRules().breakBlocks, causesFire: EXPLOSIONS.causeFire, allowUnderwater: true };
   attempt(() => dim.createExplosion(at, g.radius, p.isValid ? { ...options, source: p } : options));
   attempt(() => dim.spawnParticle("minecraft:huge_explosion_emitter", at)); sound(dim, "esplosione", at, 4, 1.08); game.farAway(dim, at, "arsenale.esplosione_lontana", 1);
   for (let i = 0; i < 16; i++) { // shrapnel: one ray each, to draw the streaks and the marks on the walls

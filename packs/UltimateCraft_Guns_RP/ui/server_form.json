@@ -29341,6 +29341,138 @@
     }
    },
    {
+    "m_opzioni": {
+     "type": "stack_panel",
+     "orientation": "horizontal",
+     "size": [
+      60,
+      14
+     ],
+     "layer": 6,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      51,
+      160
+     ],
+     "collection_name": "form_buttons",
+     "controls": [
+      {
+       "opzioni68": {
+        "type": "panel",
+        "size": [
+         60,
+         14
+        ],
+        "collection_index": 68,
+        "controls": [
+         {
+          "tasto@common.button": {
+           "$pressed_button_name": "button.form_button_click",
+           "size": [
+            60,
+            14
+           ],
+           "layer": 1,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "bindings": [
+            {
+             "binding_type": "collection_details",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not (#form_button_text = ''))",
+             "target_property_name": "#visible"
+            }
+           ],
+           "controls": [
+            {
+             "default": {
+              "type": "image",
+              "texture": "textures/ui/ucge/carta",
+              "size": [
+               "100%",
+               "100%"
+              ],
+              "layer": 1
+             }
+            },
+            {
+             "hover": {
+              "type": "image",
+              "texture": "textures/ui/ucge/carta_sopra",
+              "size": [
+               "100%",
+               "100%"
+              ],
+              "layer": 1
+             }
+            },
+            {
+             "pressed": {
+              "type": "image",
+              "texture": "textures/ui/ucge/carta_sopra",
+              "size": [
+               "100%",
+               "100%"
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "t": {
+           "type": "label",
+           "size": [
+            60,
+            "default"
+           ],
+           "layer": 5,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            3
+           ],
+           "text": "#form_button_text",
+           "localize": false,
+           "shadow": false,
+           "color": [
+            0.27,
+            0.19,
+            0.11
+           ],
+           "text_alignment": "center",
+           "font_scale_factor": 0.8,
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
     "m_cap0": {
      "type": "stack_panel",
      "orientation": "horizontal",

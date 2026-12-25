@@ -39,9 +39,11 @@ for i in ids:
     if f"item.arsenale.{n}.name=" not in lang: err.append(('lang',i))
 geo={g['description']['identifier']:g for p in glob.glob(RP+'/models/**/*.json',recursive=True) for g in J(p)['minecraft:geometry']}
 ani={k:v for p in glob.glob(RP+'/animations/**/*.json',recursive=True) for k,v in J(p)['animations'].items()}
+print('animazioni vuote (il gioco scarta tutto il file)',[k for k,v in ani.items() if not v.get('bones')])
 con=J(RP+'/animation_controllers/arsenale.animation_controllers.json')['animation_controllers']; rc=J(RP+'/render_controllers/arsenale.render_controllers.json')['render_controllers']
 for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
-    d=J(p)['minecraft:attachable']['description']; g=geo[d['geometry']['default']]; b={x['name'] for x in g['bones']}
+    d=J(p)['minecraft:attachable']['description']; g=geo[d['geometry']['default']]; b={x['name'] for q in d['geometry'].values() for x in geo[q]['bones']}
+    err+=[(p,'tex',t) for t in d['textures'].values() if t.startswith('textures/entity') and not os.path.exists(f'{RP}/{t}.png')]
     if d['identifier'] not in ids|varianti: err.append((p,'id'))
     if not os.path.exists(f"{RP}/{d['textures']['default']}.png"): err.append((p,'tex'))
     for k,a in d.get('animations',{}).items():
@@ -122,7 +124,7 @@ for r in RIVESTIMENTI:
 # variabili del giocatore: tutte protette con "??" (in alcune versioni del gioco non esistono), tranne v.is_first_person che fornisce il motore
 for p in glob.glob(RP+'/animations/**/*.json',recursive=True)+glob.glob(RP+'/render_controllers/*.json')+glob.glob(RP+'/animation_controllers/*.json')+glob.glob(RP+'/attachables/**/*.json',recursive=True):
     for m_ in re.finditer(r'(?<![\w.])(?:v|variable)\.(\w+)(?!\w)(\s*\?\?)?',open(p).read()):
-        if m_[1] not in('is_first_person','gira') and not m_[2] and not m_[1].endswith('_layer_visible'): print('variabile non protetta',os.path.basename(p),m_[0]); break
+        if m_[1] not in('is_first_person','gira','fp_melee_spear_use_attachable_rotation_z') and not m_[2] and not m_[1].endswith('_layer_visible'): print('variabile non protetta',os.path.basename(p),m_[0]); break
 
 # niente italiano nei testi visibili
 IT=re.compile(r"\b(Munizioni|Canna|Fucil|Pistol[ae]|Spara|Mossa|Taglia|Ascia|Falce|Mazza|Spada|Armi|Corpo|Cartucce|Impugnatura|pesanti|calibro|versione|animazioni|Modelli)",re.I)

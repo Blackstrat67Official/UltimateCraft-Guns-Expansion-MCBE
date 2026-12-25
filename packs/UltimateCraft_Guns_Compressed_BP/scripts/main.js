@@ -124,6 +124,9 @@ function showHud(p, id, reloading = false) {
 // one-shot: ends by itself. Looping: stays until replaced; its expression also tells the render controller how many arms to show (v.ucge_mani)
 const playOnce = (p, name, controller, blend = 0.1) => attempt(() => p.playAnimation(`animation.arsenale.g.${name}`, { controller: `ucge_${controller}`, blendOutTime: blend }));
 const playLoop = (p, name, controller, expression = "return 0.0;") => attempt(() => p.playAnimation(`animation.arsenale.g.${name}`, { controller: `ucge_${controller}`, blendOutTime: 0.1, stopExpression: expression }));
+/** tells the model of the bow what to show, 0 = ready, 300 = no arrow, 900 = string drawn: a public variable of the player that the game itself writes only for spears */
+const STRING = "v.fp_melee_spear_use_attachable_rotation_z";
+const playString = (p, name, value) => playLoop(p, name, "azione", `${STRING} = ${value}.0; return ${value === 900 ? "0.0" : "q.any_animation_finished"};`);
 function holdPose(p, id) {
   const gun = !!GUNS[id] || id === "motosega", both = gun || MELEE[id].twoHanded;
   playLoop(p, `${id}.presa`, "presa", `v.ucge_mani = ${both ? "2.0" : "1.0"}; v.ucge_zoom = ${GUNS[id] && gunOf(p, id).scope ? "1.0" : "0.0"}; return 0.0;`);
@@ -165,7 +168,7 @@ function startReload(p, id) {
   s.reload = { id, end: now + ticks }; s.held = false; s.spin = 0;
   attempt(() => p.startItemCooldown(reloadCategory(id), ticks));
   const load = s.reload; for (const [t, name] of g.reloadSounds) playClick(p, name, Math.min(ticks, Math.round(pace * t)), () => s.reload === load);
-  playOnce(p, `${id}.ricarica`, "azione"); showHud(p, id, true);
+  if (g.draw) playString(p, `${id}.ricarica`, 0); else playOnce(p, `${id}.ricarica`, "azione"); showHud(p, id, true);
 }
 function finishReload(p) {
   const s = stateOf(p), { id } = s.reload, g = gunOf(p, id); s.reload = undefined;
@@ -465,11 +468,11 @@ const drawn = (s, g) => (s.drawAt < 0 ? 0 : Math.min(1, (system.currentTick - s.
 function startDraw(p, id, tap = false) {
   const s = stateOf(p), g = gunOf(p, id), now = system.currentTick; if (s.reload || now - s.lastShot < g.fireDelay) return;
   if (s.drawAt >= 0) { if (!tap) s.drawTap = 0; return; } if (rounds(p, id) <= 0) { startReload(p, id); return; }
-  s.drawAt = now; s.drawTap = tap ? now + g.draw + 2 : 0; playLoop(p, `${id}.tendi`, "azione"); playSound(p, "arsenale.arco_tendi", .7, Math.max(.7, Math.min(1.5, 14 / g.draw)));
+  s.drawAt = now; s.drawTap = tap ? now + g.draw + 2 : 0; playString(p, `${id}.tendi`, 900); playSound(p, "arsenale.arco_tendi", .7, Math.max(.7, Math.min(1.5, 14 / g.draw)));
 }
 function loose(p, id) {
-  const s = stateOf(p), g = gunOf(p, id), k = drawn(s, g), now = system.currentTick; if (s.drawAt < 0) return; s.drawAt = -1; s.drawTap = 0; playOnce(p, `${id}.sparo`, "azione", .05);
-  if (k < .3 || rounds(p, id) <= 0) { showHud(p, id); return; } // let go too early: the arrow stays on the string
+  const s = stateOf(p), g = gunOf(p, id), k = drawn(s, g), now = system.currentTick; if (s.drawAt < 0) return; s.drawAt = -1; s.drawTap = 0; const early = k < .3 || rounds(p, id) <= 0; playString(p, `${id}.sparo`, early ? 0 : 300);
+  if (early) { showHud(p, id); return; } // let go too early: the arrow stays on the string
   const kind = loadedAmmo(p, id), load = SPECIAL_ROUNDS[kind], head = p.getHeadLocation(), view = p.getViewDirection(), v = p.getVelocity(), set = perksOf(p).set; s.lastShot = now; using(p, id);
   const spread = g.spread * (p.isSneaking ? .25 : 1) * (1 + Math.min(1.2, Math.hypot(v.x, v.z) * 5)) * (1 + (1 - k) * 3) * (set === "exo" ? .7 : 1) * (set === "wraith" && p.isSneaking ? .5 : 1), flight = { ...g.arrow, speed: g.arrow.speed * (.45 + .55 * k) };
   setRounds(p, id, 0); launch(p, { ...g, id, load, item: kind || `muni_${g.ammo}`, damage: g.damage * (.3 + .7 * k) * (load?.damage ?? 1), arrow: flight, pierces: load?.pierce ?? 0 }, add(head, view, .7), scatter(view, spread));
@@ -502,8 +505,15 @@ function strike(o, at, target) { // a bolt: hurts what it hits and can often be 
   arrowEffect(o, where, target); if (o.g.load?.blast || o.g.load?.shock || (target && g.pierces > 0)) return; // spent, or still flying
   if (p.isValid && !endless(p) && Math.random() < g.arrow.recover * (target ? .6 : 1)) attempt(() => dim.spawnItem(new ItemStack(NS + (g.item ?? `muni_${g.ammo}`), 1), where));
 }
+/** the arrow everyone sees: it leaves the bow, a little below the eye, and meets the real one on its way */
+function showArrow(p, g, from, dir) {
+  const { speed, gravity } = g.arrow, head = p.getHeadLocation(), view = p.getViewDirection(), right = normalize(cross(view, { x: 0, y: 1, z: 0 })), aim = p.isSneaking;
+  const start = add(add(add(head, view, 1), right, aim ? .06 : .24), { x: 0, y: aim ? -.16 : -.2, z: 0 }), near = (attempt(() => p.dimension.getEntitiesFromRay(head, view, { maxDistance: 48 })) ?? []).filter((h) => isTarget(h.entity, p)).sort((a, b) => a.distance - b.distance)[0];
+  const ticks = Math.max(3, Math.min(near?.distance ?? 26, 40) / speed), v = add({ x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, add(from, start, -1), 1 / ticks), pace = Math.hypot(v.x, v.y, v.z);
+  const values = { vel: pace * 20, g: -gravity * 400, vita: near && !(g.pierces > 0) ? Math.max(.05, (near.distance - 1) / speed / 20) : 6 }; for (const k of ["freccia", "freccia_coda"]) particle(p.dimension, k, start, normalize(v), values);
+}
 function launch(p, g, from, dir) {
-  const flight = g.blast ?? g.arrow; if (g.arrow) { flying.push({ p, g, flight, dim: p.dimension, at: from, v: { x: dir.x * flight.speed, y: dir.y * flight.speed, z: dir.z * flight.speed }, age: 0, end: strike }); return; }
+  const flight = g.blast ?? g.arrow; if (g.arrow) { flying.push({ p, g, flight, dim: p.dimension, at: from, v: { x: dir.x * flight.speed, y: dir.y * flight.speed, z: dir.z * flight.speed }, age: 0, end: strike }); showArrow(p, g, from, dir); return; }
   if (g.blast.speed > 2.5) for (const k of [1.2, 1.8, 2.4]) particle(p.dimension, "scia", add(p.getHeadLocation(), dir, -k), { x: -dir.x, y: -dir.y, z: -dir.z }); // back blast
   flying.push({ p, g, flight, dim: p.dimension, at: from, v: { x: dir.x * g.blast.speed, y: dir.y * g.blast.speed, z: dir.z * g.blast.speed }, age: 0, end: explode });
 }
@@ -528,7 +538,7 @@ function fly(o) {
   const hit = o.dim.getEntitiesFromRay(o.at, d, { maxDistance: Math.max(.3, reach) }).filter((h) => isTarget(h.entity, o.p) && !o.passed?.has(h.entity.id) && h.distance <= reach + .1).sort((x, y) => x.distance - y.distance)[0];
   if (hit) { o.end(o, add(o.at, d, hit.distance), hit.entity); if (o.g.pierces > 0) { o.g.pierces--; (o.passed ??= new Set()).add(hit.entity.id); o.at = add(o.at, d, hit.distance); return true; } return false; }
   if (b) { o.block = b.block; o.end(o, add(o.at, d, reach)); return false; }
-  if (o.g.arrow) { particle(o.dim, "dardo", o.at, d, { vel: step * 20 }); o.at = add(o.at, d, step); o.v.y -= o.flight.gravity; return true; }
+  if (o.g.arrow) { o.at = add(o.at, d, step); o.v.y -= o.flight.gravity; return true; }
   const rocket = o.g.blast.speed > 2.5;
   particle(o.dim, "proiettile", o.at, d, { vel: step * 20, largo: rocket ? .42 : .16, alto: rocket ? .16 : .1 });
   if (rocket) { particle(o.dim, "vampa", o.at, { x: -d.x, y: -d.y, z: -d.z }); particle(o.dim, "scia", add(o.at, d, step * .5), d); }
@@ -697,7 +707,7 @@ system.runInterval(() => {
       const grenade = GRENADES[id];
       if (MEDICINE[id]) { s.posed = now; holdMedicine(p, id); playOnce(p, "estrai", "azione"); showSupply(p, id); playSound(p, "arsenale.med_benda", .4); return; }
       if (grenade) { s.posed = now; holdGrenade(p); playOnce(p, "estrai", "azione"); showCount(p, id); playSound(p, "arsenale.selettore", .6); return; }
-      if (s.gun || w) { s.posed = now; playOnce(p, "vuota", "mira"); holdPose(p, id); playOnce(p, "estrai", "azione"); } else clearPose(p);
+      if (s.gun || w) { s.posed = now; playOnce(p, "vuota", "mira"); holdPose(p, id); if (s.gun?.draw) playString(p, "estrai", rounds(p, id) > 0 ? 0 : 300); else playOnce(p, "estrai", "azione"); } else clearPose(p);
       if (s.gun) { showHud(p, id); playSound(p, "arsenale.selettore", .8); } else { if (w && id !== "motosega") playSound(p, w.heavy ? "arsenale.fendente_pesante" : id === "coltello" || id === "artiglio" ? "arsenale.estrai_pugnale" : "arsenale.estrai_lama", .5); if (w) showBlade(p, id); else p.onScreenDisplay.setActionBar("ars:000"); }
     }
     s.raw = raw; const g = s.gun; if (s.mark.until && now >= s.mark.until) { s.mark.until = 0; refresh(p); }

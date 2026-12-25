@@ -13,11 +13,6 @@
     }
    }
   },
-  "animation.arsenale.bow55.sparo": {
-   "loop": "hold_on_last_frame",
-   "animation_length": 0.34,
-   "bones": {}
-  },
   "animation.arsenale.bow55.ricarica": {
    "loop": "hold_on_last_frame",
    "animation_length": 0.95,
@@ -559,6 +554,18 @@
        0.0
       ]
      }
+    }
+   }
+  },
+  "animation.arsenale.bow55.vuoto": {
+   "loop": true,
+   "bones": {
+    "freccia": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
     }
    }
   },

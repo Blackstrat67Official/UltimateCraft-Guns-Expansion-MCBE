@@ -13,7 +13,7 @@
    ],
    "part_visibility": [
     {
-     "*": "!(c.is_first_person ?? 0.0) && !q.is_on_ground && q.is_sneaking && (q.vertical_speed < -0.5)"
+     "*": "!(c.is_first_person ?? 0.0) && c.item_slot != 'main_hand' && !q.is_on_ground && q.is_sneaking && (q.vertical_speed < -0.5)"
     }
    ]
   }

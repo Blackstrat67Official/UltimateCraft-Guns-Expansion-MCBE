@@ -158,7 +158,7 @@ NUOVI={
 }
 EQUIP.update(NUOVI); PROIETTILI.update({'wraith_cloak':.15,'mastiff_jacket':.45,'biosafe_suit':.05,'airborne_harness':.25,'exo_frame':.35})
 SET_NUOVI=[("Wraith set",[k for k in NUOVI if k.startswith('wraith')]),("Mastiff set",[k for k in NUOVI if k.startswith('mastiff')]),("Biosafe set",[k for k in NUOVI if k.startswith('biosafe')]),("Airborne set",[k for k in NUOVI if k.startswith('airborne')]),("EX-1 set",[k for k in NUOVI if k.startswith('exo')])]
-APERTO="!(c.is_first_person ?? 0.0) && !q.is_on_ground && q.is_sneaking && (q.vertical_speed < -0.5)"
+APERTO="!(c.is_first_person ?? 0.0) && c.item_slot != 'main_hand' && !q.is_on_ground && q.is_sneaking && (q.vertical_speed < -0.5)"
 def scrivi_vela(RP,J,PNG):
     m=vela(); g=geo_equip(m,'vela'); g['minecraft:geometry'][0]['description'].update(visible_bounds_width=10,visible_bounds_height=12,visible_bounds_offset=[0,4,0]); J(f"{RP}/models/entity/arsenale/equip_vela.geo.json",g); PNG(f"{RP}/textures/entity/arsenale/equip_vela.png",m.tex); p=f"{RP}/attachables/equip/airborne_harness.json"; a=json.load(open(p)); d=a['minecraft:attachable']['description']
     d['geometry']['vela']="geometry.arsenale.equip.vela"; d['textures']['vela']="textures/entity/arsenale/equip_vela"; d['render_controllers'].append("controller.render.arsenale.paracadute"); J(p,a)

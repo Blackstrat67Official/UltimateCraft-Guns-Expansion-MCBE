@@ -403,8 +403,8 @@ def cuoci(m,dens=10,maxW=512):
     d=dens
     while True:
         L=campioni(d); r=[(l[2]+2,l[3]+2) for l in L]; best=None
-        for W in (256,512):
-            if W>maxW: continue
+        for W in (((128,) if d>2 else (256,)) if maxW<256 else (256,512)):   # 128: solo gli oggetti in mano
+            if W>maxW and maxW>=256: continue
             pos,H=impacchetta(r,W)
             if H<=W: best=(W,pos);break
         if best: break

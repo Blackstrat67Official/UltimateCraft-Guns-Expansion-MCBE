@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","render_controllers":{"controller.render.arsenale.in_mano":{"geometry":"Geometry.mano","materials":[{"*":"Material.mano"}],"textures":["Texture.mano"],"part_visibility":[{"*":"c.item_slot == 'main_hand'"}]}}}

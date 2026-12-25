@@ -308,9 +308,9 @@ All brands and model names are fictional.
 
 | | Normal | Compressed |
 |---|---|---|
-| Download | 50.2 MB | 27.0 MB |
-| Installed | 66.7 MB | 47.5 MB |
-| Weapon and gear textures, if all loaded in memory | 361 MB | 202 MB |
+| Download | 51.8 MB | 28.1 MB |
+| Installed | 70.6 MB | 51.0 MB |
+| Weapon and gear textures, if all loaded in memory | 371 MB | 208 MB |
 
 Images use 256-color palettes where the difference can't be seen (full color for the scopes), and model textures are repacked without empty space. It has its own identifiers, so it can be installed next to the normal version, but turn on **only one of the two in a world**: the items are the same. Kill counts, settings and loaded rounds are saved per version and don't move from one to the other.
 

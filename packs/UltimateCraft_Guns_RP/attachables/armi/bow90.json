@@ -23,8 +23,8 @@
     "addosso": "animation.arsenale.bow90.addosso",
     "via": "animation.arsenale.bow90.via",
     "riposo": "animation.arsenale.bow90.riposo",
-    "sparo": "animation.arsenale.bow90.sparo",
     "ricarica": "animation.arsenale.bow90.ricarica",
+    "vuoto": "animation.arsenale.bow90.vuoto",
     "tendi": "animation.arsenale.bow90.tendi",
     "azione": "controller.animation.arsenale.arco"
    },

@@ -23,8 +23,8 @@
     "addosso": "animation.arsenale.bow55.addosso",
     "via": "animation.arsenale.bow55.via",
     "riposo": "animation.arsenale.bow55.riposo",
-    "sparo": "animation.arsenale.bow55.sparo",
     "ricarica": "animation.arsenale.bow55.ricarica",
+    "vuoto": "animation.arsenale.bow55.vuoto",
     "tendi": "animation.arsenale.bow55.tendi",
     "azione": "controller.animation.arsenale.arco"
    },

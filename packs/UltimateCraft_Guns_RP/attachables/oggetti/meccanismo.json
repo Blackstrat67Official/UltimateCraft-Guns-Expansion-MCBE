@@ -1,0 +1,36 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "arsenale:meccanismo",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint"
+   },
+   "textures": {
+    "default": "textures/entity/arsenale/mano/meccanismo",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.arsenale.mano.meccanismo"
+   },
+   "animations": {
+    "fp": "animation.arsenale.oggetto.fp",
+    "tp": "animation.arsenale.oggetto.tp"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "fp": "c.is_first_person"
+     },
+     {
+      "tp": "!c.is_first_person"
+     }
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default"
+   ]
+  }
+ }
+}

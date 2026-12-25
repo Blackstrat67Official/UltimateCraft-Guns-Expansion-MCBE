@@ -1,8 +1,8 @@
-import re, os, shutil, uuid, zipfile, sys
+import re, os, glob, shutil, uuid, zipfile, sys
 from fendenti import *; import suoni; from hud import scrivi_hud, hud_id, hud_granata, hud_medica, hud_detonatore, hud_binocolo, tipo_mirino; from binocoli import BINOCOLI, scrivi_binocoli; import rifornimenti as RIF; from granate import GRANATE, scrivi_granate; from corsa import corsa; import addosso as AD; import uniche as UNI; import munizioni_speciali as MS; from esplosivi import scrivi_esplosivi, PORTATA; from mediche import MEDICHE, scrivi_mediche; import equip_nuovi as EN; from componenti import *; from banchi import scrivi_banchi, modello_banco; from finestra import scrivi_finestra; from equipaggiamento import scrivi_equip, EQUIP, PROIETTILI; from manuale import scrivi_manuale; import modificatori as MO; import ottiche as OT; from rivestimenti import RIVESTIMENTI, rivesti, vestito, bomboletta
-TAGM="q.equipped_item_any_tag('slot.weapon.mainhand', '%s')"; ATT="q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"; USO="query.main_hand_item_use_duration > 0.0"
+TAGM="q.equipped_item_any_tag('slot.weapon.mainhand', '%s')"; ATT="q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"; USO="query.main_hand_item_use_duration > 0.0"; SEGN="c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z"; TESO=f"({USO} || {SEGN} > 500.0)"; VUOTO=f"(!({USO}) && {SEGN} > 200.0 && {SEGN} < 500.0)"   # la corda e' tesa: uso dell'oggetto, oppure il segnale dello script in una variabile pubblica del giocatore che il gioco scrive solo con la lancia in mano
 QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(QUI),'packs'); [shutil.rmtree(f'{OUT}/UltimateCraft_Guns_{k}',ignore_errors=True) for k in('BP','RP')]   # i pacchetti [Compressed] li scrive comprimi.py, da lanciare dopo
-BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[2,8,0]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='2.8.0'
+BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[2,8,1]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='2.8.1'
 def J(p,o): stretto='models' in p or 'varianti' in p; os.makedirs(os.path.dirname(p),exist_ok=True); json.dump(o,open(p,'w'),ensure_ascii=False,indent=None if stretto else 1,separators=(',',':') if stretto else None)
 def PNG(p,a):
     os.makedirs(os.path.dirname(p),exist_ok=True)
@@ -14,6 +14,7 @@ def icona(m,rot,N=64,salta=('mano_d','mano_s','fiamma','ottica'),marg=2,luce=1.2
     t=Tela(N,N,8); t.disegna(m,M4(rot,(-c[0],-c[1],0)),orto=k,salta=salta); im=t.fine().astype(float); im[...,:3]=np.clip(im[...,:3]*luce+8,0,255)
     al=im[...,3]; im[...,3]=np.where(al>90,255,0); im[im[...,3]==0]=0
     return im.astype(np.uint8)
+import oggetti3d as O3; PNG_=PNG; icona,PNG=O3.ascolta(icona,PNG)   # si ricorda i modelli delle icone
 RG=euler(0,0,-32)@euler(12,0,0)@euler(0,112,0); RGp=euler(0,0,-8)@euler(12,0,0)@euler(0,112,0); RM=euler(0,0,-45)@euler(0,70,0)
 item_tex={}; lang=[]; cat_items={g[0]:[] for g in GRUPPI}; snd={}; cfgA={};cfgM={}; modelli={}
 def oggetto(id,comp,cat='equipment'):
@@ -120,7 +121,7 @@ for id in ARMI:
         if not arco: pz['ricarica']["bones"]["fiamma"]=ZERO
         g={'presa':presa_anim(m,P),'ricarica':anim_delta(seq(m,P,A,L),L,False,TP_RIC)}
         A,L=rinculo_g(m,d); g['sparo']=anim_delta(seq(m,P,A,L,passo=.08),L,False,TP_COLPO,'' if arco else ' * (q.is_sneaking ? 0.35 : 1.0)')
-        if arco: A,L=tendi(m,d); pz['tendi']=in_file({k:v for k,v in A.items() if k in ossi},L,"hold_on_last_frame"); g['tendi']=anim_delta(seq(m,P,A,L,passo=.07,morbido=False),L,"hold_on_last_frame",TP_TENDI)
+        if arco: A,L=tendi(m,d); pz.pop('sparo',None); pz['vuoto']={"loop":True,"bones":{"freccia":{"scale":[0.0,0.0,0.0]}}}; pz['tendi']=in_file({k:v for k,v in A.items() if k in ossi},L,"hold_on_last_frame"); g['tendi']=anim_delta(seq(m,P,A,L,passo=.07,morbido=False),L,"hold_on_last_frame",TP_TENDI)
         if not z:
             S=mira_seq(m,P); g['mira']=anim_delta(S,.15,"hold_on_last_frame"); g['mira_via']=anim_delta([(.15-t,x) for t,x in S[::-1]],.15,False)
         g.update(corsa(m,P)[0]); GIOC[id]=g; giocatore(id,g); attaccabile(id,m,ps,pz,'arco' if arco else 'automatica' if d[4] else 'singola',ottica=z)
@@ -222,7 +223,7 @@ st=lambda an,tr,**k:{"animations":an,"transitions":[{a:x} for a,x in tr],**k}
 fz=lambda loop:{"initial_state":"riposo","states":{"riposo":st(["riposo"],[("ricarica",ATT),("sparo",USO)]),"sparo":st(["sparo"],[("ricarica",ATT),("riposo",f"!({USO})" if loop else f"q.all_animations_finished && !({USO})")]),"ricarica":st(["ricarica"],[("riposo",f"!({ATT})")])}}
 J(f"{RP}/animation_controllers/arsenale.animation_controllers.json",{"format_version":"1.10.0","animation_controllers":{
  "controller.animation.arsenale.singola":fz(0),"controller.animation.arsenale.automatica":fz(1),
- "controller.animation.arsenale.arco":{"initial_state":"riposo","states":{"riposo":st(["riposo"],[("ricarica",ATT),("tendi",USO)],blend_transition=.05),"tendi":st(["tendi"],[("ricarica",ATT),("riposo",f"!({USO})")],blend_transition=.06),"ricarica":st(["ricarica"],[("riposo",f"!({ATT})")],blend_transition=.05)}},
+ "controller.animation.arsenale.arco":{"initial_state":"riposo","states":{"riposo":st(["riposo"],[("ricarica",ATT),("vuoto",VUOTO),("tendi",TESO)]),"vuoto":st(["vuoto"],[("ricarica",ATT),("riposo",f"!{VUOTO}")]),"tendi":st(["tendi"],[("ricarica",ATT),("vuoto",VUOTO),("riposo",f"!{TESO}")]),"ricarica":st(["ricarica"],[("riposo",f"!({ATT})")])}},
  "controller.animation.arsenale.granata":{"initial_state":"riposo","states":{"riposo":st(["riposo"],[("ricarica",ATT)]),"ricarica":st(["ricarica"],[("riposo",f"!({ATT})")])}},
  "controller.animation.arsenale.medica":{"initial_state":"riposo","states":{"riposo":st(["riposo"],[("uso",ATT)]),"uso":st([{"uso_fp":"c.is_first_person"},{"uso_tp":"!c.is_first_person"}],[("riposo",f"!({ATT})")])}},
  "controller.animation.arsenale.motosega":{"initial_state":"riposo","states":{"riposo":st(["riposo"],[("taglio",USO)]),"taglio":st(["taglio"],[("riposo",f"!({USO})")])}},
@@ -272,6 +273,14 @@ part('scossa','particles_add',2,{SH:{"direction":rnd(1.0)},"minecraft:particle_i
 part('petalo','particles_alpha',4,{SH:{"direction":rnd(1.0)},"minecraft:particle_initial_speed":"math.random(0.5, 1.6)","minecraft:particle_initial_spin":{"rotation":"math.random(0, 360)","rotation_rate":"math.random(-160, 160)"},"minecraft:particle_lifetime_expression":{"max_lifetime":"math.random(1.2, 2.4)"},"minecraft:particle_motion_dynamic":{"linear_acceleration":["math.cos(v.particle_age * 200) * 0.6",-1.1,"math.sin(v.particle_age * 160) * 0.6"],"linear_drag_coefficient":1.4},FA:{"size":["0.05 + v.particle_random_1 * 0.03"]*2,"facing_camera_mode":"lookat_xyz","uv":UV(0,48)},"minecraft:particle_appearance_lighting":{}})
 part('gelo','particles_alpha',5,{SH:{"direction":rnd(1.0)},"minecraft:particle_initial_speed":"math.random(0.4, 1.4)","minecraft:particle_initial_spin":{"rotation":"math.random(0, 360)","rotation_rate":"math.random(-90, 90)"},"minecraft:particle_lifetime_expression":{"max_lifetime":"math.random(0.5, 1.1)"},"minecraft:particle_motion_dynamic":{"linear_acceleration":[0,-1.4,0],"linear_drag_coefficient":1.5},FA:{"size":["0.05 + v.particle_random_1 * 0.04"]*2,"facing_camera_mode":"lookat_xyz","uv":UV(16,48)}})
 part('brace','particles_add',4,{SH:{"direction":rnd(.8)},"minecraft:particle_initial_speed":"math.random(0.6, 2)","minecraft:particle_lifetime_expression":{"max_lifetime":"math.random(0.4, 1.0)"},"minecraft:particle_motion_dynamic":{"linear_acceleration":[0,1.2,0],"linear_drag_coefficient":1.6},FA:{"size":["0.05 * (1.0 - v.particle_age / v.particle_lifetime * 0.7)"]*2,"facing_camera_mode":"lookat_xyz","uv":UV(32,48)}})
+fr=np.zeros((32,64,4),np.uint8); yy,xx=np.mgrid[0:16,0:64]+.5; ay=np.abs(yy-8)
+def fr_(m,c): fr[:16][m]=(*c,255)
+fr_(ay<1.1,(44,46,50)); fr_((yy>6.9)&(yy<8),(92,96,104)); fr_((xx>4)&(xx<17)&(ay<np.clip((17-xx)*.9,0,5))&(yy<8),(240,126,40)); fr_((xx>4)&(xx<17)&(ay<np.clip((17-xx)*.9,0,5))&(yy>8),(240,240,236)); fr_((xx<3.5)&(ay<1.6),(80,255,120)); fr_((xx>54)&(ay<np.clip((64-xx)*.62,0,4.2)),(206,212,220)); fr_((xx>54)&(ay<.7),(120,126,134))
+yy,xx=np.mgrid[0:16,0:16]+.5; qx,qy=xx-8,yy-8; rr=np.hypot(qx,qy)   # da dietro: tre alette e la cocca
+for g_,c_ in((-90,(240,126,40)),(30,(240,240,236)),(150,(240,240,236))): ux,uy=math.cos(g_*D),math.sin(g_*D); t_=qx*ux+qy*uy; fr[16:,:16][(t_>0)&(t_<7.6)&(np.abs(qx*uy-qy*ux)<1.0)]=(*c_,255)
+fr[16:,:16][rr<2.2]=(80,255,120,255); PNG(f"{RP}/textures/particle/arsenale_freccia.png",fr); VOLO={SH:{"direction":DIR},"minecraft:particle_initial_speed":"v.vel","minecraft:particle_lifetime_expression":{"max_lifetime":"v.vita"},"minecraft:particle_motion_dynamic":{"linear_acceleration":[0,"v.g",0]},"minecraft:particle_motion_collision":{"collision_radius":.05,"coefficient_of_restitution":0,"collision_drag":0,"expire_on_contact":True},"minecraft:particle_appearance_lighting":{}}
+part('freccia','particles_alpha',1,{**VOLO,FA:{"size":[.52,.13],"facing_camera_mode":"lookat_direction","direction":{"mode":"derive_from_velocity","min_speed_threshold":.01},"uv":{"texture_width":64,"texture_height":32,"uv":[0,0],"uv_size":[64,16]}}},'arsenale_freccia')
+part('freccia_coda','particles_alpha',1,{**VOLO,FA:{"size":[.10,.10],"facing_camera_mode":"lookat_xyz","uv":{"texture_width":64,"texture_height":32,"uv":[0,16],"uv_size":[16,16]}}},'arsenale_freccia')
 part('dardo','particles_alpha',1,{SH:{"direction":DIR},"minecraft:particle_initial_speed":"v.vel","minecraft:particle_lifetime_expression":{"max_lifetime":.075},"minecraft:particle_motion_dynamic":{},FA:{"size":[.36,.07],"facing_camera_mode":"lookat_direction","direction":{"mode":"derive_from_velocity","min_speed_threshold":.01},"uv":UV(48,32)},"minecraft:particle_appearance_lighting":{}})
 part('laser','particles_add',1,{SH:{},"minecraft:particle_initial_speed":0,"minecraft:particle_lifetime_expression":{"max_lifetime":.09},FA:{"size":[.045,.045],"facing_camera_mode":"lookat_xyz","uv":UV(0,32)}})
 part('termico','particles_add',1,{SH:{},"minecraft:particle_initial_speed":0,"minecraft:particle_lifetime_expression":{"max_lifetime":.3},FA:{"size":[.34,.34],"facing_camera_mode":"lookat_xyz","uv":UV(16,32)}})
@@ -339,6 +348,7 @@ for k in(1,0):
     c=np.pad(ic[k].astype(float),((12,12),(12,12),(0,0))); q=c[...,3:]/255; im=np.dstack([c[...,:3]*q+im[...,:3]*(1-q),np.maximum(im[...,3],c[...,3])])
 g=np.linspace(0,1,256)[:,None,None]; bg=np.array([58,66,74])*(1-g)+np.array([24,27,31])*g; bg=np.broadcast_to(bg,(256,256,3)); al=im[...,3:]/255; o=(im[...,:3]*1.15*al+bg*(1-al)).clip(0,255)
 for p in(BP,RP): PNG(p+'/pack_icon.png',np.dstack([o,np.full((256,256),255)]).astype(np.uint8))
+_gia={json.load(open(f))['minecraft:attachable']['description']['identifier'][9:] for x in('armi','varianti') for f in glob.glob(f'{RP}/attachables/{x}/*.json')}; _i=[os.path.basename(f)[:-5] for f in glob.glob(BP+'/items/*.json')]; [O3.REG.pop(k) for k in list(O3.REG) if k not in _i]; o3=O3.scrivi_3d(RP,J,PNG_,_gia,EQUIP,A_); print('oggetti 3D in mano',len(o3),'senza modello',[k for k in _i if k not in o3 and k not in _gia])
 scrivi_hud(RP,modelli,J,PNG,tuple(RIVESTIMENTI)); OT.scrivi_ottiche(RP,PNG)
 os.makedirs(os.path.dirname(QUI)+'/dist',exist_ok=True); ARC=f"{os.path.dirname(QUI)}/dist/UltimateCraft-Guns-Expansion-v{ETICHETTA}.mcaddon"
 with zipfile.ZipFile(ARC,'w',zipfile.ZIP_DEFLATED) as z:

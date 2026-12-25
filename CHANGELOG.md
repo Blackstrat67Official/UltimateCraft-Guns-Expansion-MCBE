@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.1
+- Fixed the bows: string, limbs, cams and arrow now move together with the hand that draws, and the arrow leaves the bow when you let go. A bow without arrows shows none.
+- Arrows and crossbow bolts are now visible in flight, from the bow to the target.
+- Every item is now 3D in the hand: ammo, special rounds, attachments, coatings, unique modules, gun parts, materials, the Field Manual and all the armor pieces.
+
 ## 2.8.0
 - New kind of weapon: four compound bows (Falk Kestrel 35, Cordell Buckhorn 55, Norden Longshot 70, Ravelin Ironhorn 90). Hold to draw, let go to shoot; the string, the limbs and the cams really move. They take coatings and count kills.
 - Four kinds of arrows: broadhead, bodkin, shock and explosive.

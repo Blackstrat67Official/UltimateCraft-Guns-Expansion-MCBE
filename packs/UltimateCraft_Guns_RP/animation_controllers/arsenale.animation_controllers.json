@@ -95,10 +95,25 @@
        "ricarica": "q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"
       },
       {
-       "tendi": "query.main_hand_item_use_duration > 0.0"
+       "vuoto": "(!(query.main_hand_item_use_duration > 0.0) && c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z > 200.0 && c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z < 500.0)"
+      },
+      {
+       "tendi": "(query.main_hand_item_use_duration > 0.0 || c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z > 500.0)"
       }
+     ]
+    },
+    "vuoto": {
+     "animations": [
+      "vuoto"
      ],
-     "blend_transition": 0.05
+     "transitions": [
+      {
+       "ricarica": "q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"
+      },
+      {
+       "riposo": "!(!(query.main_hand_item_use_duration > 0.0) && c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z > 200.0 && c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z < 500.0)"
+      }
+     ]
     },
     "tendi": {
      "animations": [
@@ -109,10 +124,12 @@
        "ricarica": "q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"
       },
       {
-       "riposo": "!(query.main_hand_item_use_duration > 0.0)"
+       "vuoto": "(!(query.main_hand_item_use_duration > 0.0) && c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z > 200.0 && c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z < 500.0)"
+      },
+      {
+       "riposo": "!(query.main_hand_item_use_duration > 0.0 || c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z > 500.0)"
       }
-     ],
-     "blend_transition": 0.06
+     ]
     },
     "ricarica": {
      "animations": [
@@ -122,8 +139,7 @@
       {
        "riposo": "!(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)"
       }
-     ],
-     "blend_transition": 0.05
+     ]
     }
    }
   },

@@ -5,21 +5,37 @@
    "identifier": "arsenale:wraith_hood",
    "materials": {
     "default": "armor",
-    "enchanted": "armor_enchanted"
+    "enchanted": "armor_enchanted",
+    "mano": "entity_alphatest"
    },
    "textures": {
     "default": "textures/entity/arsenale/equip_wraith_hood",
-    "enchanted": "textures/misc/enchanted_actor_glint"
+    "enchanted": "textures/misc/enchanted_actor_glint",
+    "mano": "textures/entity/arsenale/mano/wraith_hood"
    },
    "geometry": {
-    "default": "geometry.arsenale.equip.wraith_hood"
+    "default": "geometry.arsenale.equip.wraith_hood",
+    "mano": "geometry.arsenale.mano.wraith_hood"
    },
    "scripts": {
-    "parent_setup": "variable.helmet_layer_visible = 0.0;"
+    "parent_setup": "variable.helmet_layer_visible = 0.0;",
+    "animate": [
+     {
+      "fp": "c.is_first_person && c.item_slot == 'main_hand'"
+     },
+     {
+      "tp": "!c.is_first_person && c.item_slot == 'main_hand'"
+     }
+    ]
    },
    "render_controllers": [
-    "controller.render.arsenale.equip"
-   ]
+    "controller.render.arsenale.equip",
+    "controller.render.arsenale.in_mano"
+   ],
+   "animations": {
+    "fp": "animation.arsenale.oggetto.fp",
+    "tp": "animation.arsenale.oggetto.tp"
+   }
   }
  }
 }

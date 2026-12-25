@@ -14,7 +14,7 @@
    ],
    "part_visibility": [
     {
-     "*": "!(c.is_first_person ?? 0.0)"
+     "*": "!(c.is_first_person ?? 0.0) && c.item_slot != 'main_hand'"
     }
    ]
   }

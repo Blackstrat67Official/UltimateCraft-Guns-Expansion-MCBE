@@ -34,7 +34,8 @@
     "category": "arsenale:ric_lmg7",
     "duration": 0.01,
     "type": "use"
-   }
+   },
+   "minecraft:allow_off_hand": true
   }
  }
 }

@@ -51,7 +51,8 @@
    },
    "minecraft:swing_duration": {
     "value": 0.3
-   }
+   },
+   "minecraft:allow_off_hand": true
   }
  }
 }

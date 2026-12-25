@@ -14,6 +14,18 @@
     }
    }
   },
+  "animation.arsenale.g.braccio_libero": {
+   "loop": true,
+   "bones": {
+    "leftarm": {
+     "rotation": [
+      "(v.is_first_person || !(v.is_holding_left ?? 0.0)) ? 0.0 : 18.0 + (v.tcos0 ?? 0.0) * 0.5 - q.is_riding * 18.0",
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
   "animation.arsenale.g.calma": {
    "loop": true,
    "bones": {

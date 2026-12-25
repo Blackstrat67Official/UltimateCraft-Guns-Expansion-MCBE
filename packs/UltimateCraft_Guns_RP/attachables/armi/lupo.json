@@ -10,15 +10,19 @@
    },
    "textures": {
     "default": "textures/entity/arsenale/lupo",
-    "enchanted": "textures/misc/enchanted_item_glint"
+    "enchanted": "textures/misc/enchanted_item_glint",
+    "fodero": "textures/entity/ucge_addosso/cinghia"
    },
    "geometry": {
-    "default": "geometry.arsenale.lupo"
+    "default": "geometry.arsenale.lupo",
+    "fodero": "geometry.arsenale.fodero.cinghia"
    },
    "animations": {
     "fp": "animation.arsenale.lupo.fp",
     "tp": "animation.arsenale.lupo.tp",
     "ottica": "animation.arsenale.lupo.ottica",
+    "addosso": "animation.arsenale.lupo.addosso",
+    "via": "animation.arsenale.lupo.via",
     "riposo": "animation.arsenale.lupo.riposo",
     "sparo": "animation.arsenale.lupo.sparo",
     "ricarica": "animation.arsenale.lupo.ricarica",
@@ -27,16 +31,25 @@
    "scripts": {
     "animate": [
      {
-      "fp": "c.is_first_person"
+      "fp": "c.is_first_person && c.item_slot != 'off_hand'"
      },
      {
-      "tp": "!c.is_first_person"
+      "tp": "!c.is_first_person && c.item_slot != 'off_hand'"
      },
-     "azione"
+     {
+      "azione": "c.item_slot != 'off_hand'"
+     },
+     {
+      "addosso": "!c.is_first_person && c.item_slot == 'off_hand'"
+     },
+     {
+      "via": "c.is_first_person && c.item_slot == 'off_hand'"
+     }
     ]
    },
    "render_controllers": [
-    "controller.render.arsenale.fuoco"
+    "controller.render.arsenale.fuoco",
+    "controller.render.arsenale.addosso"
    ]
   }
  }

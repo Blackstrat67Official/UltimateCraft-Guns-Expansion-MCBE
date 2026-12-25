@@ -21,6 +21,7 @@ function stateOf(p) {
   if (!s) { s = { weapon: "", raw: "", gun: undefined, held: false, tapped: -999, lastShot: -999, lastKick: -999, reload: undefined, aiming: false, spin: 0, posed: -999, specials: {}, rounds: {}, combo: 0, lastSwing: -999, burst: -999, lastHit: -999, skin: 0, tailAt: -999, place: "aperto", placeAt: -999, casingAt: -999, charging: -999, flameAt: -999, running: false, runAt: 0, ownSight: undefined, mark: { kind: 0, until: 0 }, heat: 0, open: 0, openAt: 0, used: "", usedAt: -999 }; states.set(p.id, s); }
   return s;
 }
+const itemAt = (p, slot) => p.getComponent("minecraft:equippable")?.getEquipment(slot)?.typeId ?? "";
 const heldItem = (p) => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId ?? "";
 const heldWeapon = (p) => parse(heldItem(p)).id;
 /** values of the gun in hand, attachments included */
@@ -55,6 +56,8 @@ function takeAmmo(p, type, amount) {
 }
 /** invisible marks that tell ui/hud_screen.json what to draw at the centre. Crosshair: 7 = grenades, 8 = melee, the others are in GUNS; open = 0..3 */
 const crosshair = (n, open = 0) => `§0§${n.toString(16)}§${open}§r`;
+/** view through a scope: 1..6, an image of the HUD as tall as the screen */
+const scopeView = (n) => `§2§${n}§2§r`;
 const markOf = (p) => { const m = stateOf(p).mark; return system.currentTick < m.until ? `§1§${m.kind}§1§r` : ""; };
 const showBlade = (p, id) => attempt(() => p.onScreenDisplay.setActionBar(`ars:${hudOf(id, stateOf(p).skin)}${crosshair(8)}${markOf(p)}`));
 function refresh(p) { const s = stateOf(p), id = s.weapon; if (GUNS[id]) showHud(p, id, !!s.reload); else if (MELEE[id]) showBlade(p, id); else if (GRENADES[id]) showCount(p, id); else if (isDetonator(id)) showDetonator(p); }
@@ -67,8 +70,9 @@ function hitMark(p, kind) {
 function showHud(p, id, reloading = false) {
   // the "ars:NNN..." text is caught by ui/hud_screen.json, which draws the weapon icon and the counter in the top right corner
   const g = gunOf(p, id), n = rounds(p, id), infinite = isCreative(p), r = infinite ? "∞" : reserve(p, g.ammo);
+  const aiming = p.isSneaking && !reloading && !g.openAim, sight = !aiming ? crosshair(g.crosshair, stateOf(p).open) : g.scope ? scopeView(g.view) : crosshair(g.aimDot);
   const color = reloading ? "§6" : n === 0 ? "§c" : n <= g.magazine * 0.25 ? "§e" : "§f";
-  p.onScreenDisplay.setActionBar(`ars:${hudOf(id, stateOf(p).skin)}${color}${n}§7 / ${r}${!infinite && r === 0 ? `\n§c${AMMO[g.ammo]}` : ""}${p.isSneaking && !reloading && !g.openAim ? "" : crosshair(g.crosshair, stateOf(p).open)}${markOf(p)}`); // no crosshair over the sights
+  p.onScreenDisplay.setActionBar(`ars:${hudOf(id, stateOf(p).skin)}${color}${n}§7 / ${r}${!infinite && r === 0 ? `\n§c${AMMO[g.ammo]}` : ""}${sight}${markOf(p)}`);
 }
 
 // ---------------------------------------------------------------- player animations
@@ -81,6 +85,12 @@ function holdPose(p, id) {
   playLoop(p, gun ? "calma" : "calma_mischia", "calma");
   if (both) playLoop(p, id === "tempesta" ? "terza_pesante" : id === "motosega" ? "terza_motosega" : gun ? "terza_arma" : "terza_due_mani", "terza");
   else playOnce(p, "vuota", "terza");
+}
+/** a weapon in the off hand is worn on the back or on the leg: the left arm, that the game raises to hold it, goes back down */
+function wearOffhand(p, s, id, now) {
+  const off = parse(itemAt(p, EquipmentSlot.Offhand)).id, busy = GUNS[id] || MELEE[id]?.twoHanded || MEDICINE[id] || isCharge(id) || isDetonator(id), worn = !!(GUNS[off] || MELEE[off]) && !busy;
+  if (worn && (!s.worn || now - s.wornAt >= 100)) { s.wornAt = now; playLoop(p, "braccio_libero", "braccio"); } else if (!worn && s.worn) playOnce(p, "vuota", "braccio");
+  s.worn = worn;
 }
 /** both arms: the left one waits out of sight until it pulls the ring */
 function holdGrenade(p) { playLoop(p, "granata.presa", "presa", "v.ucge_mani = 2.0; v.ucge_zoom = 0.0; return 0.0;"); playLoop(p, "calma_mischia", "calma"); playOnce(p, "vuota", "terza"); }
@@ -525,6 +535,7 @@ system.runInterval(() => {
     const s = stateOf(p), raw = heldItem(p), { id, code, skin } = parse(raw), w = MELEE[id];
     const own = !!(GUNS[id] || w || isThrown(id)); // the crosshair of the game leaves its place to the one of the weapon
     if (own !== s.ownSight) { s.ownSight = own; attempt(() => p.onScreenDisplay.setHudVisibility(own ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Crosshair])); }
+    if (now % 5 === 0) wearOffhand(p, s, id, now);
     if (raw !== s.raw && (raw.startsWith(NS) || s.weapon)) {
       if (GUNS[s.weapon]) { p.setDynamicProperty(`colpi_${s.weapon}`, rounds(p, s.weapon)); attempt(() => p.startItemCooldown(reloadCategory(s.weapon), 0)); }
       s.raw = raw; s.weapon = id; s.skin = skin; s.gun = GUNS[id] ? improve(statsOf(id, code), rankOf(p, id)) : undefined; s.heat = s.open = 0; s.held = false; s.tapped = s.burst = -999; s.reload = undefined; s.spin = 0; s.combo = 0; if (s.aiming) stopAiming(p, s);

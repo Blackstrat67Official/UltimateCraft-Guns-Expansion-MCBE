@@ -62,7 +62,8 @@
       "speed": 8
      }
     ]
-   }
+   },
+   "minecraft:allow_off_hand": true
   }
  }
 }

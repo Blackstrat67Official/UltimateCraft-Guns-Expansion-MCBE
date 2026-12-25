@@ -6,17 +6,14 @@
    "materials": {
     "default": "entity_alphatest",
     "enchanted": "entity_alphatest_glint",
-    "luce": "entity_emissive_alpha",
-    "ottica": "entity_alphablend"
+    "luce": "entity_emissive_alpha"
    },
    "textures": {
     "default": "textures/entity/arsenale/tuono",
-    "enchanted": "textures/misc/enchanted_item_glint",
-    "ottica": "textures/entity/ucge_ottiche/mildot"
+    "enchanted": "textures/misc/enchanted_item_glint"
    },
    "geometry": {
-    "default": "geometry.arsenale.tuono",
-    "ottica": "geometry.arsenale.ottica_mildot"
+    "default": "geometry.arsenale.tuono"
    },
    "animations": {
     "fp": "animation.arsenale.tuono.fp",
@@ -42,8 +39,7 @@
     ]
    },
    "render_controllers": [
-    "controller.render.arsenale.ottica",
-    "controller.render.arsenale.vista_ottica"
+    "controller.render.arsenale.ottica"
    ]
   }
  }

@@ -20,6 +20,13 @@
       0.84,
       0.84
      ]
+    },
+    "fodero": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
     }
    }
   },
@@ -41,6 +48,68 @@
       0.8,
       0.8,
       0.8
+     ]
+    },
+    "fodero": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "animation.arsenale.p9b.addosso": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      100.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      "-3.322 - (q.is_item_name_any('slot.armor.legs', 'minecraft:leather_leggings', 'minecraft:chainmail_leggings', 'minecraft:iron_leggings', 'minecraft:golden_leggings', 'minecraft:diamond_leggings', 'minecraft:netherite_leggings', 'minecraft:copper_leggings') ? 0.3 : (q.is_item_name_any('slot.armor.legs', 'arsenale:combat_pants', 'arsenale:wraith_pants') ? 0.35 : (q.is_item_name_any('slot.armor.legs', 'arsenale:bulwark_legs', 'arsenale:mastiff_legs', 'arsenale:airborne_pants') ? 0.75 : 0.0))) * 1.1",
+      -2.4188,
+      -0.2
+     ],
+     "scale": [
+      0.8,
+      0.8,
+      0.8
+     ]
+    },
+    "fiamma": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "fodero": {
+     "scale": [
+      "1.0 + (q.is_item_name_any('slot.armor.legs', 'minecraft:leather_leggings', 'minecraft:chainmail_leggings', 'minecraft:iron_leggings', 'minecraft:golden_leggings', 'minecraft:diamond_leggings', 'minecraft:netherite_leggings', 'minecraft:copper_leggings') ? 0.3 : (q.is_item_name_any('slot.armor.legs', 'arsenale:combat_pants', 'arsenale:wraith_pants') ? 0.35 : (q.is_item_name_any('slot.armor.legs', 'arsenale:bulwark_legs', 'arsenale:mastiff_legs', 'arsenale:airborne_pants') ? 0.75 : 0.0))) / 2.35",
+      1.0,
+      "1.0 + (q.is_item_name_any('slot.armor.legs', 'minecraft:leather_leggings', 'minecraft:chainmail_leggings', 'minecraft:iron_leggings', 'minecraft:golden_leggings', 'minecraft:diamond_leggings', 'minecraft:netherite_leggings', 'minecraft:copper_leggings') ? 0.3 : (q.is_item_name_any('slot.armor.legs', 'arsenale:combat_pants', 'arsenale:wraith_pants') ? 0.35 : (q.is_item_name_any('slot.armor.legs', 'arsenale:bulwark_legs', 'arsenale:mastiff_legs', 'arsenale:airborne_pants') ? 0.75 : 0.0))) / 2.35"
+     ]
+    }
+   }
+  },
+  "animation.arsenale.p9b.via": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "fodero": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
      ]
     }
    }

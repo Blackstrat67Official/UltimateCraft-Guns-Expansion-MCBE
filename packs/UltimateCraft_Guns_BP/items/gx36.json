@@ -34,7 +34,8 @@
     "category": "arsenale:ric_gx36",
     "duration": 0.01,
     "type": "use"
-   }
+   },
+   "minecraft:allow_off_hand": true
   }
  }
 }

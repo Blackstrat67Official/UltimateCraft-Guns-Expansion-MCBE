@@ -10,14 +10,18 @@
    },
    "textures": {
     "default": "textures/entity/arsenale/vipera",
-    "enchanted": "textures/misc/enchanted_item_glint"
+    "enchanted": "textures/misc/enchanted_item_glint",
+    "fodero": "textures/entity/ucge_addosso/vipera"
    },
    "geometry": {
-    "default": "geometry.arsenale.vipera"
+    "default": "geometry.arsenale.vipera",
+    "fodero": "geometry.arsenale.fodero.vipera"
    },
    "animations": {
     "fp": "animation.arsenale.vipera.fp",
     "tp": "animation.arsenale.vipera.tp",
+    "addosso": "animation.arsenale.vipera.addosso",
+    "via": "animation.arsenale.vipera.via",
     "riposo": "animation.arsenale.vipera.riposo",
     "sparo": "animation.arsenale.vipera.sparo",
     "ricarica": "animation.arsenale.vipera.ricarica",
@@ -26,16 +30,25 @@
    "scripts": {
     "animate": [
      {
-      "fp": "c.is_first_person"
+      "fp": "c.is_first_person && c.item_slot != 'off_hand'"
      },
      {
-      "tp": "!c.is_first_person"
+      "tp": "!c.is_first_person && c.item_slot != 'off_hand'"
      },
-     "azione"
+     {
+      "azione": "c.item_slot != 'off_hand'"
+     },
+     {
+      "addosso": "!c.is_first_person && c.item_slot == 'off_hand'"
+     },
+     {
+      "via": "c.is_first_person && c.item_slot == 'off_hand'"
+     }
     ]
    },
    "render_controllers": [
-    "controller.render.arsenale.fuoco"
+    "controller.render.arsenale.fuoco",
+    "controller.render.arsenale.addosso"
    ]
   }
  }

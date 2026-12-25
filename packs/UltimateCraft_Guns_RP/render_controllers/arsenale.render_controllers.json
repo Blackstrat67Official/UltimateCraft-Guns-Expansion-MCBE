@@ -26,6 +26,17 @@
     }
    ]
   },
+  "controller.render.arsenale.addosso": {
+   "geometry": "Geometry.fodero",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.fodero"
+   ]
+  },
   "controller.render.arsenale.ottica": {
    "geometry": "Geometry.default",
    "materials": [

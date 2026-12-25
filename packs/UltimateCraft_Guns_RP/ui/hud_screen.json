@@ -71,6 +71,130 @@
   "texture": "$tex",
   "visible": "(not (($atext - $segno) = $atext))"
  },
+ "ars_vista": {
+  "type": "image",
+  "size": [
+   "100%",
+   "100%"
+  ],
+  "$segno|default": "§2§1§2§r",
+  "$tex|default": "textures/ui/arsenale/ottica_1",
+  "texture": "$tex",
+  "bilinear": true,
+  "propagate_alpha": true,
+  "visible": "(not (($atext - $segno) = $atext))",
+  "controls": [
+   {
+    "sinistra": {
+     "type": "image",
+     "size": [
+      "200%",
+      "100%"
+     ],
+     "texture": "textures/ui/arsenale/nero",
+     "anchor_from": "left_middle",
+     "anchor_to": "right_middle"
+    }
+   },
+   {
+    "destra": {
+     "type": "image",
+     "size": [
+      "200%",
+      "100%"
+     ],
+     "texture": "textures/ui/arsenale/nero",
+     "anchor_from": "right_middle",
+     "anchor_to": "left_middle"
+    }
+   },
+   {
+    "sopra": {
+     "type": "image",
+     "size": [
+      "500%",
+      "40%"
+     ],
+     "texture": "textures/ui/arsenale/nero",
+     "anchor_from": "top_middle",
+     "anchor_to": "bottom_middle"
+    }
+   },
+   {
+    "sotto": {
+     "type": "image",
+     "size": [
+      "500%",
+      "40%"
+     ],
+     "texture": "textures/ui/arsenale/nero",
+     "anchor_from": "bottom_middle",
+     "anchor_to": "top_middle"
+    }
+   }
+  ]
+ },
+ "ars_viste": {
+  "type": "panel",
+  "size": [
+   "100%y",
+   "100%"
+  ],
+  "anchor_from": "center",
+  "anchor_to": "center",
+  "layer": 0,
+  "alpha": "@hud.ars_svanisci",
+  "propagate_alpha": true,
+  "$atext": "$actionbar_text",
+  "controls": [
+   {
+    "v1@hud.ars_vista": {
+     "$segno": "§2§1§2§r",
+     "$tex": "textures/ui/arsenale/ottica_1"
+    }
+   },
+   {
+    "v2@hud.ars_vista": {
+     "$segno": "§2§2§2§r",
+     "$tex": "textures/ui/arsenale/ottica_2"
+    }
+   },
+   {
+    "v3@hud.ars_vista": {
+     "$segno": "§2§3§2§r",
+     "$tex": "textures/ui/arsenale/ottica_3"
+    }
+   },
+   {
+    "v4@hud.ars_vista": {
+     "$segno": "§2§4§2§r",
+     "$tex": "textures/ui/arsenale/ottica_4"
+    }
+   },
+   {
+    "v5@hud.ars_vista": {
+     "$segno": "§2§5§2§r",
+     "$tex": "textures/ui/arsenale/ottica_5"
+    }
+   },
+   {
+    "v6@hud.ars_vista": {
+     "$segno": "§2§6§2§r",
+     "$tex": "textures/ui/arsenale/ottica_6"
+    }
+   }
+  ]
+ },
+ "ars_fabbrica_viste": {
+  "type": "panel",
+  "layer": 0,
+  "factory": {
+   "name": "hud_actionbar_text_factory",
+   "control_ids": {
+    "hud_actionbar_text": "hud_actionbar_text@hud.ars_viste"
+   }
+  }
+ },
  "ars_hud": {
   "type": "panel",
   "size": [
@@ -2122,6 +2246,18 @@
        }
       },
       {
+       "m12_0@hud.ars_mirino": {
+        "$segno": "§0§c§0§r",
+        "$tex": "textures/ui/arsenale/mirino_12_0"
+       }
+      },
+      {
+       "m13_0@hud.ars_mirino": {
+        "$segno": "§0§d§0§r",
+        "$tex": "textures/ui/arsenale/mirino_13_0"
+       }
+      },
+      {
        "c1@hud.ars_mirino": {
         "$segno": "§1§1§1§r",
         "$tex": "textures/ui/arsenale/colpo_1"
@@ -2159,6 +2295,9 @@
     "array_name": "controls",
     "operation": "insert_front",
     "value": [
+     {
+      "ars_fabbrica_viste@hud.ars_fabbrica_viste": {}
+     },
      {
       "ars_fabbrica@hud.ars_fabbrica": {}
      }

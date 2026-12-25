@@ -174,6 +174,7 @@ def tutti(c):
         return y*np.minimum(1,t/.25)*np.minimum(1,(d-t)/.5)
     M('gran_fuoco',[brace(1),brace(2)],-22)
     t=t_(1.1); n=rum(1.1); S('paracadute',pb(n,1300)*(np.exp(-((t-.07)/.03)**2)*2.2+np.exp(-((t-.3)/.05)**2)*3)+grave(58,1.1,.5)*0+bp(n,300,2600)*np.exp(-((t-.42)/.2)**2)*.6,-16)
+    S('detonatore',mett([(0,mecc('selettore',1,1.1)*.8),*[(.07+i*.055,np.sin(2*np.pi*f*t_(.05))*np.minimum(1,(.05-t_(.05))/.012)*.7) for i,f in enumerate((1450,1950,2600))]]),-19)
     # segno di colpo, gradi, bersaglio
     def tic(f,d,g=1): t=t_(d); return (np.sin(2*np.pi*f*t)+.45*np.sin(2*np.pi*f*2.4*t))*np.exp(-t/(d*.18))*g+pa(rum(d),4200)*np.exp(-t/.0012)*.5*g
     S('segno_colpo',tic(1750,.07),-24); S('segno_testa',mett([(0,tic(2600,.10)),(.018,metallo(.32,((3400,1,.09),(5150,.6,.06),(7900,.3,.03)),.2)*.7)]),-21)

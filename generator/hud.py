@@ -9,6 +9,7 @@ def figura(m,W=128,H=64,chiara=False):   # chiara: contorno e luce in piu' per l
     o=np.zeros((H,W,4),np.uint8); o[bordo>0]=(136,142,150,235) if chiara else (12,12,14,215); o[al>0]=np.dstack([im[...,:3],np.full((H,W),255)])[al>0]; return o
 from granate import GRANATE
 from mediche import MEDICHE
+hud_detonatore=lambda:f"{len(IDS)+len(GRANATE)+len(MEDICHE)+1:03d}"
 hud_medica=lambda k:f"{len(IDS)+len(GRANATE)+list(MEDICHE).index(k)+1:03d}"
 hud_granata=lambda k:f"{len(IDS)+list(GRANATE).index(k)+1:03d}"
 # ---- puntatori: uno per tipo di arma. Lo script aggiunge in fondo al testo un segno invisibile (codici di colore senza lettere)
@@ -39,8 +40,9 @@ def segno(k):
     return o
 def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
     from rivestimenti import vestito, RIVESTIMENTI
-    TUTTI=[hud_id(i,r) for r in(0,*SKIN) for i in IDS]+[hud_granata(k) for k in GRANATE]+[hud_medica(k) for k in MEDICHE]
+    TUTTI=[hud_id(i,r) for r in(0,*SKIN) for i in IDS]+[hud_granata(k) for k in GRANATE]+[hud_medica(k) for k in MEDICHE]+[hud_detonatore()]
     for k in GRANATE: PNG(f"{RP}/textures/ui/arsenale/{hud_granata(k)}.png",figura(modelli[k]))
+    PNG(f"{RP}/textures/ui/arsenale/{hud_detonatore()}.png",figura(modelli['detonator']))
     for k in MEDICHE: PNG(f"{RP}/textures/ui/arsenale/{hud_medica(k)}.png",figura(modelli[k]))
     for i in IDS:
         PNG(f"{RP}/textures/ui/arsenale/{hud_id(i)}.png",figura(modelli[i]))

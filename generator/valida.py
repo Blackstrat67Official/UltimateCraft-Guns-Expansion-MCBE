@@ -95,7 +95,7 @@ for g_ in re.findall(r'"sound": "(\w+)", "tail": "(\w+)", "quiet": "(\w+)"',cf):
 import manuale as LIB; from hud import hud_granata; from granate import GRANATE
 pl=dict((a,int(b)) for a,b in re.findall(r'(\w+): (\d+)',re.search(r'PLACE = \{([^}]*)\}',open(BP+'/scripts/manual.js').read())[1])); print('libro: posti uguali',pl==LIB.P)
 pg=open(BP+'/scripts/pages.js').read(); [print('figura del libro mancante',t) for t in set(re.findall(r'"(textures/[^"]+)"',pg)) if ('arsenale' in t or 'ucge' in t) and not os.path.exists(f'{RP}/{t}.png')]
-for k in GRANATE:
+for k in [x for x in GRANATE if GRANATE[x][4]['kind']!='charge']:
     for q in(f'{BP}/entities/{k}_lanciata.json',f'{RP}/entity/{k}_lanciata.entity.json',f'{RP}/textures/ui/arsenale/{hud_granata(k)}.png',f'{RP}/textures/entity/arsenale/{k}.png',f'{RP}/attachables/armi/{k}.json'):
         if not os.path.exists(q): print('granata: manca',q)
     if f'geometry.arsenale.{k}_lanciata' not in geo: print('granata: modello in volo mancante',k)
@@ -104,7 +104,10 @@ for k in MEDICHE:
     for q in(f'{RP}/textures/ui/arsenale/{hud_medica(k)}.png',f'{RP}/textures/entity/arsenale/{k}.png',f'{RP}/attachables/armi/{k}.json'):
         if not os.path.exists(q): print('oggetto curativo: manca',q)
     if f'animation.arsenale.g.{k}.uso' not in ani: print('manca',k,'uso')
-for k in [*ARMI,*MEDICHE,'granata']: [print('manca',k,x) for x in('corsa_su','corsa','corsa_via') if f'animation.arsenale.g.{k}.{x}' not in ani]
+from hud import hud_detonatore
+for q in(f'{RP}/textures/ui/arsenale/{hud_detonatore()}.png',f'{RP}/textures/entity/arsenale/charge.png',f'{BP}/entities/charge.json',f'{RP}/entity/charge.entity.json',f'{RP}/models/entity/arsenale/charge.geo.json'):
+    if not os.path.exists(q): print('carica: manca',q)
+for k in [*ARMI,*MEDICHE,'granata','gr_sticky','detonator']: [print('manca',k,x) for x in('corsa_su','corsa','corsa_via') if f'animation.arsenale.g.{k}.{x}' not in ani]
 # rivestimenti: icone, nomi, figure del banco
 it=J(RP+'/textures/item_texture.json')['texture_data']
 for r in RIVESTIMENTI:

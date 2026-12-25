@@ -139,9 +139,9 @@ TP_M={'med_bandage':{'rightarm':[(0,(0,0,0)),(.15,(-50,-38,0)),(.3,(-68,-44,0)),
  'med_pills':{'rightarm':[(0,(0,0,0)),(.1,(-52,-30,0)),(.24,(-52,-30,0)),(.36,(-104,-34,0)),(.6,(-108,-34,0)),(.7,(-52,-30,0)),(.9,(-52,-30,0)),(1,(0,0,0))],'leftarm':[(0,(0,0,0)),(.1,(-56,34,0)),(.26,(-40,10,0)),(.66,(-40,10,0)),(.76,(-56,34,0)),(.9,(-56,34,0)),(1,(0,0,0))]},
  'med_adrenaline':{'rightarm':[(0,(0,0,0)),(.14,(-60,-24,0)),(.34,(-92,-6,0)),(.46,(-26,-14,0)),(.7,(-26,-14,0)),(1,(0,0,0))],'leftarm':[(0,(0,0,0)),(.12,(-58,34,0)),(.3,(-30,0,0)),(1,(0,0,0))]},
  'med_antitoxin':{'rightarm':[(0,(0,0,0)),(.2,(-70,-20,0)),(.42,(-58,-40,0)),(.75,(-58,-40,0)),(1,(0,0,0))],'leftarm':[(0,(0,0,0)),(.3,(-60,32,0)),(.8,(-60,32,0)),(1,(0,0,0))]}}
-def anima(k,m):
+def anima(k,m,u=None,TPk=None):
     """posa base delle braccia, animazione del giocatore, animazione dei pezzi in prima e terza persona"""
-    u=uso(k,m); P=pose_m(); G0,Fd,Fs=u.mani(0); C0=canali(G0,Fd,Fs,P['fp']); S=[]; X=[]; B={}
+    u=u or uso(k,m); P=pose_m(); G0,Fd,Fs=u.mani(0); C0=canali(G0,Fd,Fs,P['fp']); S=[]; X=[]; B={}
     def a_(x,prev):
         G,Fd,Fs=u.mani(x); C=canali(G,Fd,Fs,P['fp'])
         for b in C: C[b]['rot']=vicino(C[b]['rot'],prev[b]['rot'])
@@ -172,7 +172,7 @@ def anima(k,m):
         for c in o: o[c]=dict(sorted(o[c].items(),key=lambda z:float(z[0])))
         if k=='med_antitoxin' and b=='liquido': o={'scale':{f(x*u.L):[1.,r4(1-.96*morbido(x,.46,.68)),1.] for x in X}}
         B[b]=o
-    TPk=TP_M.get(k,TP_M['borsa']); parti={'uso_fp':{"loop":"hold_on_last_frame","animation_length":u.L,"bones":B},'uso_tp':{"loop":"hold_on_last_frame","animation_length":u.L,"bones":{b:{"scale":[0.,0.,0.]} for b,Q in u.pezzi.items() if Q[0][1]=='via'} or {"corpo":{"rotation":[0.,0.,0.]}}}}
+    TPk=TPk or TP_M.get(k,TP_M['borsa']); parti={'uso_fp':{"loop":"hold_on_last_frame","animation_length":u.L,"bones":B},'uso_tp':{"loop":"hold_on_last_frame","animation_length":u.L,"bones":{b:{"scale":[0.,0.,0.]} for b,Q in u.pezzi.items() if Q[0][1]=='via'} or {"corpo":{"rotation":[0.,0.,0.]}}}}
     return C0,anim_delta(S,u.L,False,TPk),parti,S,u
 def visibile(m):
     """copia senza i pezzi nascosti a riposo, per icone e riquadro"""

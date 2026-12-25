@@ -5,6 +5,7 @@ import { parse, statsOf, hudOf } from "./mods.js";
 import { registerBenches, pointsAtBench } from "./benches.js";
 import { perksOf, shieldFromBlast } from "./gear.js";
 import { setupGrenades, throwGrenade, countGrenades, burnGround } from "./grenades.js";
+import { setupCharges, placeCharge, showCharges, isDetonator, detonate, showDetonator, pointCharges } from "./charges.js";
 import { setupMedicine, useMedicine, isHealing, showSupply } from "./medicine.js";
 import { improve, addKill, rankOf } from "./mastery.js";
 import { openManual, isManual } from "./manual.js";
@@ -56,7 +57,7 @@ function takeAmmo(p, type, amount) {
 const crosshair = (n, open = 0) => `§0§${n.toString(16)}§${open}§r`;
 const markOf = (p) => { const m = stateOf(p).mark; return system.currentTick < m.until ? `§1§${m.kind}§1§r` : ""; };
 const showBlade = (p, id) => attempt(() => p.onScreenDisplay.setActionBar(`ars:${hudOf(id, stateOf(p).skin)}${crosshair(8)}${markOf(p)}`));
-function refresh(p) { const s = stateOf(p), id = s.weapon; if (GUNS[id]) showHud(p, id, !!s.reload); else if (MELEE[id]) showBlade(p, id); else if (GRENADES[id]) showCount(p, id); }
+function refresh(p) { const s = stateOf(p), id = s.weapon; if (GUNS[id]) showHud(p, id, !!s.reload); else if (MELEE[id]) showBlade(p, id); else if (GRENADES[id]) showCount(p, id); else if (isDetonator(id)) showDetonator(p); }
 /** X on the crosshair: 1 hit, 2 head, 3 kill */
 function hitMark(p, kind) {
   if (p?.typeId !== "minecraft:player" || !p.isValid) return; const s = stateOf(p), now = system.currentTick; if (now < s.mark.until && kind < s.mark.kind) return;
@@ -91,7 +92,8 @@ function sprint(p, s, name, free) {
   else if (!run && s.running) { s.running = false; playOnce(p, `${name}.corsa_via`, "corsa"); }
   else if (run && (now - s.runAt - 5) % 240 === 0) playLoop(p, `${name}.corsa`, "corsa"); // 240 ticks = 20 whole cycles, so a repeat does not show
 }
-const showCount = (p, id) => { const n = isCreative(p) ? "∞" : countGrenades(p, id); attempt(() => p.onScreenDisplay.setActionBar(`ars:${String(GRENADES[id].hud).padStart(3, "0")}§f${n}${crosshair(7)}${markOf(p)}`)); };
+const isCharge = (id) => GRENADES[id]?.kind === "charge", isThrown = (id) => !!GRENADES[id] && !isCharge(id);
+const showCount = (p, id) => { if (isCharge(id)) { showCharges(p, markOf(p)); return; } const n = isCreative(p) ? "∞" : countGrenades(p, id); attempt(() => p.onScreenDisplay.setActionBar(`ars:${String(GRENADES[id].hud).padStart(3, "0")}§f${n}${crosshair(7)}${markOf(p)}`)); };
 function clearPose(p) { for (const c of ["presa", "calma", "terza", "mira", "azione", "corsa"]) playLoop(p, "vuota", c, "v.ucge_mani = 0.0; v.ucge_zoom = 0.0; return q.any_animation_finished;"); }
 
 // ---------------------------------------------------------------- reloading
@@ -444,6 +446,8 @@ function chainsaw(p, now) {
 function press(p, itemId, holding) {
   const { id } = parse(itemId); if (!id) return; const s = stateOf(p), g = GUNS[id];
   if (pointsAtBench(p)) return; // the tap opens the bench
+  if (isCharge(id)) { if (placeCharge(p)) stateOf(p).lastShot = system.currentTick; return; }
+  if (isDetonator(id)) { if (detonate(p)) stateOf(p).lastShot = system.currentTick; return; }
   if (GRENADES[id]) { if (throwGrenade(p, id)) { s.lastShot = system.currentTick; using(p, id); } return; }
   if (MEDICINE[id]) { useMedicine(p, id); return; }
   if (isManual(id)) { if (!holding) openManual(p); return; }
@@ -465,8 +469,8 @@ function shootClose(p, id) {
   if (!g.spinUp) fire(p, id);
 }
 world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
-  const p = ev.player, { id } = parse(ev.itemStack?.typeId); if ((!GUNS[id] && !GRENADES[id] && !MEDICINE[id]) || !isTarget(ev.target, p)) return;
-  ev.cancel = true; if (MEDICINE[id]) { system.run(() => { if (p.isValid) useMedicine(p, id); }); return; } if (GRENADES[id]) { system.run(() => { if (p.isValid) throwGrenade(p, id); }); return; }
+  const p = ev.player, { id } = parse(ev.itemStack?.typeId); if ((!GUNS[id] && !GRENADES[id] && !MEDICINE[id] && !isDetonator(id)) || !isTarget(ev.target, p)) return;
+  ev.cancel = true; if (MEDICINE[id]) { system.run(() => { if (p.isValid) useMedicine(p, id); }); return; } if (GRENADES[id] || isDetonator(id)) { system.run(() => { if (!p.isValid) return; if (isDetonator(id)) detonate(p); else if (isCharge(id)) placeCharge(p); else throwGrenade(p, id); }); return; }
   system.run(() => { if (p.isValid && heldWeapon(p) === id) shootClose(p, id); }); // no trading or milking with a gun in hand
 });
 world.afterEvents.playerSwingStart.subscribe((ev) => {
@@ -519,13 +523,14 @@ system.runInterval(() => {
   const now = system.currentTick;
   for (const p of world.getAllPlayers()) attempt(() => {
     const s = stateOf(p), raw = heldItem(p), { id, code, skin } = parse(raw), w = MELEE[id];
-    const own = !!(GUNS[id] || w || GRENADES[id]); // the crosshair of the game leaves its place to the one of the weapon
+    const own = !!(GUNS[id] || w || isThrown(id)); // the crosshair of the game leaves its place to the one of the weapon
     if (own !== s.ownSight) { s.ownSight = own; attempt(() => p.onScreenDisplay.setHudVisibility(own ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Crosshair])); }
     if (raw !== s.raw && (raw.startsWith(NS) || s.weapon)) {
       if (GUNS[s.weapon]) { p.setDynamicProperty(`colpi_${s.weapon}`, rounds(p, s.weapon)); attempt(() => p.startItemCooldown(reloadCategory(s.weapon), 0)); }
       s.raw = raw; s.weapon = id; s.skin = skin; s.gun = GUNS[id] ? improve(statsOf(id, code), rankOf(p, id)) : undefined; s.heat = s.open = 0; s.held = false; s.tapped = s.burst = -999; s.reload = undefined; s.spin = 0; s.combo = 0; if (s.aiming) stopAiming(p, s);
       if (s.gun) emptyExtraRounds(p, id, s.gun);
       if (s.running) { s.running = false; playOnce(p, "vuota", "corsa"); }
+      if (isCharge(id) || isDetonator(id)) { s.posed = now; holdMedicine(p, id); playOnce(p, "estrai", "azione"); refresh(p); playSound(p, isCharge(id) ? "arsenale.gran_adesiva" : "arsenale.selettore", .4); return; }
       const grenade = GRENADES[id];
       if (MEDICINE[id]) { s.posed = now; holdMedicine(p, id); playOnce(p, "estrai", "azione"); showSupply(p, id); playSound(p, "arsenale.med_benda", .4); return; }
       if (grenade) { s.posed = now; holdGrenade(p); playOnce(p, "estrai", "azione"); showCount(p, id); playSound(p, "arsenale.selettore", .6); return; }
@@ -534,6 +539,9 @@ system.runInterval(() => {
     }
     s.raw = raw; const g = s.gun; if (s.mark.until && now >= s.mark.until) { s.mark.until = 0; refresh(p); }
     if (MEDICINE[id]) { sprint(p, s, id, !isHealing(p)); if (now - s.posed >= 100) { s.posed = now; holdMedicine(p, id); } if (now % 20 === 0 && !isHealing(p)) showSupply(p, id); return; }
+    if (isCharge(id) || isDetonator(id)) {
+      sprint(p, s, id, now - s.lastShot > 24); if (now - s.posed >= 100) { s.posed = now; holdMedicine(p, id); } if (now % 20 === 0 && now - s.lastShot > 24) refresh(p); if (isDetonator(id) && now % 2 === 0) pointCharges(p); return;
+    }
     if (GRENADES[id]) { sprint(p, s, "granata", now - s.lastShot > 24); if (now - s.posed >= 100) { s.posed = now; holdGrenade(p); } if (now % 20 === 0) showCount(p, id); return; }
     if (!g && !w) return;
     const pressed = s.held || now - s.tapped < 5 || now < s.burst; // some devices repeat the tap instead of holding it
@@ -554,7 +562,8 @@ system.runInterval(() => {
   if (now % 200 === 0) { for (const [k, r] of ratios) if (now - r.t > 100) ratios.delete(k); for (const [k, b] of blame) if (now - b.t > 200) blame.delete(k); }
 });
 setupMedicine({ playSound, playOnce, isCreative, held: heldWeapon });
-setupGrenades({ playSound, hurt, isTarget, particle, farAway, throughVest, isCreative, playOnce, showCount });
+setupGrenades({ playSound, hurt, isTarget, particle, farAway, throughVest, isCreative, playOnce, showCount, using });
+setupCharges({ playSound, playOnce, particle, isCreative, count: countGrenades, held: heldWeapon, using });
 // titanium hides in iron ore: no new ore to generate, so it works in worlds that already exist
 world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation, itemStackBeforeBreak: tool, dimension }) => {
   const chance = TITANIUM[brokenBlockPermutation.type.id]; if (!chance || isCreative(player) || Math.random() >= chance) return;
@@ -577,7 +586,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
       const give = (t, n = 1) => { const left = p.getComponent("minecraft:inventory").container.addItem(new ItemStack(NS + t, n)); if (left) p.dimension.spawnItem(left, p.location); };
       if (category === "benches") return ["parts_bench", "assembly_bench", "mod_bench", "range_target"].forEach((k) => give(k));
       if (category === "attachments") return Object.keys(MODS).forEach((k) => give(k));
-      if (category === "grenades") return Object.keys(GRENADES).forEach((k) => give(k, 16));
+      if (category === "grenades") { Object.keys(GRENADES).forEach((k) => give(k, 16)); give("detonator", 1); return; }
       if (category === "medical") return Object.keys(MEDICINE).forEach((k) => give(k, 16));
       if (category === "materials") return MATERIALS.forEach((k) => give(k, 64));
       if (category === "manual") return give("field_manual");

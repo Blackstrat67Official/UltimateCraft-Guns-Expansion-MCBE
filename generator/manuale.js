@@ -2,6 +2,7 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { CHAPTERS } from "./pages.js";
+import { masteryLines } from "./mastery.js";
 
 const TITLE = "§u§c§g§e§5", SELECTED = "§0§1", GRID = 20, LIST = 8;
 const PLACE = { home: 0, prev: 1, next: 2, cell: 3, chapter: 23, title: 38, number: 39, cover: 40, intro: 41, picture: 42, square: 43, name: 44, text: 45, statNames: 46, statValues: 47, listTitle: 48, item: 49, moreTitle: 57, more: 58, long: 66, longName: 67, total: 68 };
@@ -11,13 +12,13 @@ export const isManual = (id) => id === "field_manual";
 const bar = (v) => { const n = Math.max(1, Math.min(22, Math.round(v * 22))); return `§4${"|".repeat(n)}§8${".".repeat(22 - n)}`; };
 const pages = (c) => Math.ceil(CHAPTERS[c].entries.length / GRID);
 
-function build(view) {
+function build(p, view) {
   const slots = Array.from({ length: PLACE.total }, () => ["", undefined]), chapter = CHAPTERS[view.chapter];
   if (!chapter) {
     slots[PLACE.cover] = ["Field Manual"]; slots[PLACE.intro] = [INTRO]; CHAPTERS.forEach((c, i) => { slots[PLACE.chapter + i] = [c.name, c.icon]; });
   } else {
     const first = view.page * GRID, entry = chapter.entries[view.entry];
-    slots[PLACE.home] = ["Contents"]; slots[PLACE.prev] = ["<"]; slots[PLACE.next] = [">"]; slots[PLACE.title] = [chapter.name]; slots[PLACE.number] = [pages(view.chapter) > 1 ? `${view.page + 1}/${pages(view.chapter)}` : ""];
+    slots[PLACE.home] = ["Contents"]; slots[PLACE.prev] = ["<"]; slots[PLACE.next] = [">"]; slots[PLACE.title] = [chapter.name]; slots[PLACE.number] = [pages(view.chapter) > 1 ? `${view.page + 1}/${pages(view.chapter)}` : masteryLines(p, entry.icon.split("/").pop())];
     chapter.entries.slice(first, first + GRID).forEach((e, i) => { slots[PLACE.cell + i] = [e.name + (first + i === view.entry ? SELECTED : ""), e.icon]; });
     if (entry.long) { slots[PLACE.longName] = [entry.name]; slots[PLACE.long] = [entry.long]; }
     else {
@@ -56,7 +57,7 @@ export async function openManual(p) {
   try {
     p.playSound("arsenale.pagina", { volume: .8 });
     for (let busy = 0; p.isValid;) {
-      const answer = await build(view).show(p); if (!p.isValid) return;
+      const answer = await build(p, view).show(p); if (!p.isValid) return;
       if (answer.canceled) { if (answer.cancelationReason !== FormCancelationReason.UserBusy || ++busy > 20) return; await pause(4); continue; }
       busy = 0; const before = `${view.chapter}/${view.page}`; press(view, answer.selection ?? -1); if (`${view.chapter}/${view.page}` !== before) p.playSound("arsenale.pagina", { volume: .8 });
     }

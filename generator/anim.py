@@ -11,7 +11,7 @@ def pose(m):
     """fp/mira: posa dell'arma nello spazio della camera, convertita sul bone della mano; tp: posa nella mano in terza persona"""
     I=m.info; c=I['classe']; id=I['id']; P={}; s,t=scale(id,c); g=(s-.62)
     if c=='pistola':
-        P['fp']=cam2arma((3,6,2),(3.9,-4.1-(s-.78)*2.2,-9.8-(s-.78)*6),s); P['mira']=cam2arma((0,0,0),(0,-I['mira']*s,-10.6),s); P['tp']=tp((0,-3.6,-2.2-(t-.66)*1.5),s=t)
+        P['fp']=cam2arma((3,6,2),(3.9,-4.1-(s-.78)*2.2,-9.8-(s-.78)*6),s); P['mira']=cam2arma((0,0,0),(0,-I['mira']*s,-10.6),s); P['tp']=tp((0,-3.6,-1.45-(t-.66)*1.5),s=t)
     elif c=='pesante':
         P['fp']=cam2arma((4,17,1),(6.9,-3.6,-12.0),s); P['mira']=cam2arma((2,11,0),(5.6,-3.2,-12.0),s); P['tp']=tp((0,-3.2,-.6),(-46,0,0),s=t)
     elif c=='lunga':

@@ -19,10 +19,11 @@ def braccio(h,d,lato,sc=None,rollio=0):
     if x[0]<0: x=-x
     z=np.cross(x,y); R=np.stack([x,y,z],1)@euler(0,rollio,0); sc=sc if sc is not None else SC if lato>0 else SCS; loc=np.array([lato*1.0,-9.4,0])*sc
     return M4v(R,np.array(h)-R@loc,sc)
+PRESA_P={'sceriffo':-.75,'mastino':-.75,'titano':-.70}   # altezza della mano sul calcio: il taglio tra pollice e indice arriva sotto il castello
 def presa(m):
     """punti di presa e direzioni, spazio arma / camera"""
     I=m.info; c=I['classe']; id=I['id']
-    if c=='pistola': return dict(d=(.1,-2.0,.35),dd=(-.30,.34,-.89),s=(-.55,-2.35,-.1),ds=(.52,.36,-.78))
+    if c=='pistola': y=PRESA_P.get(id,-1.0); return dict(d=(.1,y,.40),dd=(-.30,.24,-.92),s=(-.55,y-.40,-.1),ds=(.52,.28,-.81))
     if c=='mischia': return dict(d=(0,-.2,0),dd=(-.42,.42,-.80),s=None,ds=None)
     p=m.pivot['mano_s']; s=(0,p[1]+.55,p[2]+.2)
     if id=='tempesta': return dict(d=(0,-1.6,.2),dd=(-.32,.30,-.9),s=(-2.6,-4.2,-6.0),ds=(.40,.66,-.64))

@@ -25,6 +25,10 @@ def sparo(m,d):
     if 'canne_rot' in ossi: A={k_:v for k_,v in A.items()}; A['canne_rot']={'rot':[(0,(0,0,0)),(.05,(0,0,60))]}; dur=.05
     return A,round(dur,3)
 def ricarica(m,d):
+    A,T=ricarica_(m,d)
+    if m.info['classe']=='pistola' and 'mano_s' in A: A['mano_s']['pos']=[(t,(v[0],v[1]-.95,v[2]) if any(v) else v) for t,v in A['mano_s']['pos']]   # la mano sinistra parte da piu' in alto
+    return A,T
+def ricarica_(m,d):
     T=d[6]; I=m.info; ossi={x.bone for x in m.cubi}; k=lambda *L:[(round(t*T,3),v) for t,v in L]; z=(0,0,0); A={}
     if I['id']=='xb4':   # la mano sinistra tende la corda, poi appoggia il dardo nella guida
         h=np.array(m.pivot['mano_s'])+np.array([0,.6,0]); g=lambda x,y,z:tuple(np.array([x,y,z])-h)

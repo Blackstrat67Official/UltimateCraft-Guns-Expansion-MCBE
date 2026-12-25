@@ -47,7 +47,11 @@ VOCI={
 'rinoceronte':('nova',.96,.75,1.0,(48,1.1),.95,None,-11.3),'doppietta':('model12',.86,.85,1.2,(44,1.2),.9,('nova',.86,.35),-10.8),'bufalo':('daly',1.05,.6,.9,(52,.9),1.0,None,-11.6),'ks12':('mossberg',1.0,.62,.95,(50,1.0),.95,None,-11.5),
 'martello_mg':('mosin',1.08,.42,.9,(56,.9),.95,('ak',1.0,.5),-11.8),'stub12':('model12',1.02,.7,1.05,(50,1.1),1.0,('daly',.98,.4),-11.2),'p9b':('ppq',1.1,.34,.4,(84,.4),1.1,('m45',1.1,.3),-13.8),'c9':('m45',1.1,.4,.5,(72,.5),1.1,('ppq',.94,.4),-13.6),'hr50':('ak',.82,.7,1.05,(46,1.05),1.0,('m1917',.9,.5),-11),'lmg7':('sks',1.04,.4,.7,(60,.7),1.05,('ar15',.98,.4),-12.2),
 'tempesta':('ar15',1.12,.2,.5,(74,.7),1.0,None,-13),
+'opus':('ar15',.93,.55,.55,(62,.6),.95,('sks',1.16,.22),-12.8),
 }
+# armi uniche: allo sparo si aggiunge una risonanza (Hz, forza, durata), come di ceramica
+RISONANZA={'opus':((1174.7,.050,.16),(1760.,.034,.12),(2637.,.018,.08))}
+def campana(d,modi,att=.002): t=t_(d); return sum(a*np.sin(2*np.pi*f*t)*np.exp(-t/q) for f,a,q in modi)*(1-np.exp(-t/att))
 # armi silenziate di serie o con il silenziatore: registrazioni di una pistola silenziata, piu' gravi per i calibri maggiori
 SIL={'pistola':(1.0,.3,(120,.18),1.0,-19),'mitra':(1.06,.26,(110,.2),.9,-19.5),'fucile':(.88,.36,(92,.32),.95,-18),'grosso':(.74,.45,(74,.45),.85,-17),'pompa':(.62,.5,(62,.6),.75,-16)}
 def grave(f,d,g):   # colpo di pressione: seno breve che scende, saturato: le armoniche si sentono anche dalle casse piccole
@@ -116,7 +120,7 @@ def tutti(c):
     def S(ev,x,liv=-16,i=None,**k): n=ev+(f'_{i}' if i else ''); salva(n,x,c,liv,**k); E.setdefault(ev,[]).append(n)
     for id,(nome,v,dur,corpo,sub,luce,strato,liv) in VOCI.items():
         q=quante(nome); 
-        for i in range(3): k=i%q+1; S('sparo_'+id,sparo(nome,k,v*(1+(i-1)*.012),dur,corpo,sub,luce,strato),liv,i+1)
+        for i in range(3): k=i%q+1; x=sparo(nome,k,v*(1+(i-1)*.012),dur,corpo,sub,luce,strato); S('sparo_'+id,x+(lungo(campana(dur,RISONANZA[id]),len(x))*np.abs(x).max() if id in RISONANZA else 0),liv,i+1)
     for cl,(v,dur,sub,luce,liv) in SIL.items():
         for i in range(3): S('sparo_sil_'+cl,silenziato(i+1,v,dur,sub,luce)+lungo(mecc('sm_scarrella',2,1.25),int(dur*SR))*.10,liv,i+1)
     for i in(1,2):   # lanciagranate e razzo: tonfo della carica, piu' il soffio del motore
@@ -138,6 +142,7 @@ def tutti(c):
     M('cartuccia',[mecc('po_cartuccia',k)[:int(.5*SR)] for k in(1,2,3)],-20.5); M('cartuccia_leva',[mecc('le_cartuccia',k)[:int(.5*SR)] for k in(1,2)],-20.5)
     M('tamburo_apri',[mecc('tm_apri')],-21); M('tamburo_espelli',[mett([(0,mecc('tm_espelli')),(.12,bossolo(11)*.28),(.19,bossolo(12)*.22)])],-22); M('tamburo_colpi',[mecc('tm_colpi',1),mecc('tm_colpi',2)],-22); M('tamburo_chiudi',[mett([(0,mecc('tm_gira')[:int(.35*SR)]*.4),(.3,mecc('tm_chiudi'))])],-20)
     M('canne_apri',[mett([(0,mecc('po_apri',1,.8,basso=.5)),(.16,bossolo(21,1)*.16)])],-19); M('canne_chiudi',[mecc('po_chiudi',1,.72,basso=.7)],-17); M('nastro_dentro',[mett([(0,mecc('gr_dentro',1,.8,basso=.4)),(.2,mecc('ak_dentro',1,.75,basso=.5))])],-17.5); M('razzo_dentro',[mett([(0,mecc('po_pompa',1,.6,basso=.6)),(.55,mecc('ak_dentro',1,.62,basso=.6))])],-17)
+    M('dono',[mett([(0,campana(1.3,((880.,.6,.32),(1760.,.22,.2),(2640.,.1,.12)))),(.11,campana(1.3,((1318.5,.55,.36),(2637.,.18,.2))))])],-22)
     M('vuoto',[mecc('pi_vuoto'),mecc('ar_vuoto')],-23); M('selettore',[mecc('selettore',1),mecc('selettore',2)],-24)
     M('bossolo',[bossolo(s) for s in(1,2,3,4)],-28); M('bossolo_cal12',[pb(bossolo(s,1),5200) for s in(5,6,7)],-28)
     M('fendente',[pa(mecc('fend_leggero',k,.82+.05*k,.8),170) for k in range(1,5)],-21); M('fendente_pesante',[pa(mecc('fend_pesante',k,.72,.8),150,4) for k in range(1,5)],-19); M('estrai_lama',[mecc('estrai_lama',1),mecc('estrai_lama',2)],-21); M('estrai_pugnale',[mecc('estrai_pugnale',1),mecc('estrai_pugnale',2)],-23)

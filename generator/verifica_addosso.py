@@ -27,7 +27,7 @@ def disegni(nome,ind):
 import os; T=[]
 for a in A[1:]:
     n,*eq=a.split('+'); W,H=300,460; r=[]; ind=['arsenale:'+x for x in eq]; D_=disegni(n,ind); om=omino(); E=[modello_equip(x) for x in eq]
-    for rx,ry in(((8,232),(6,310)) if re.sub(r'_[ms]\d+.*','',n) in AD.FIANCO else ((8,28),(6,205))):
+    for rx,ry in(((8,232),(6,310)) if re.sub(r'_[msu]\d+.*','',n) in AD.FIANCO else ((8,28),(6,205))):
         V=M4(euler(rx,0,0)@euler(0,ry,0))@M4(None,(0,-16,0)); t=Tela(W,H,2); [t.disegna(x,V,orto=12.5) for x in [om]+E]; [t.disegna(m,V@b,orto=12.5) for m,b in D_]; r.append(t.fine((118,134,150))[...,::-1].copy())
     T.append(np.hstack(r))
 c=min(4,len(T)); T+=[np.full_like(T[0],(150,134,118))]*(-len(T)%c); cv2.imwrite(A[0],np.vstack([np.hstack(T[i:i+c]) for i in range(0,len(T),c)]))

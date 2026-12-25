@@ -22,7 +22,8 @@ export function addKill(p, weapon) {
   return true;
 }
 /** two short lines for the Field Manual */
-export function masteryLines(p, weapon) {
+export function masteryLines(p, item) {
+  const weapon = item.replace(/_u\d+$/, ""); // unique weapons share the count of their weapon
   if (!GUNS[weapon] && !MELEE[weapon]) return ""; const kills = killsWith(p, weapon), rank = rankFor(kills), next = MASTERY.kills[rank];
   return `§4${rank ? MASTERY.names[rank - 1] : "No rank yet"}§r\n${next ? `${kills} / ${next} kills` : `${kills} kills`}`;
 }

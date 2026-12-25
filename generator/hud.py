@@ -13,7 +13,7 @@ hud_detonatore=lambda:f"{len(IDS)+len(GRANATE)+len(MEDICHE)+1:03d}"
 hud_medica=lambda k:f"{len(IDS)+len(GRANATE)+list(MEDICHE).index(k)+1:03d}"
 hud_granata=lambda k:f"{len(IDS)+list(GRANATE).index(k)+1:03d}"
 # ---- puntatori: uno per tipo di arma. Lo script aggiunge in fondo al testo un segno invisibile (codici di colore senza lettere)
-MIRINI=['pistola','mitraglietta','fucile','cecchino','pompa','pesante','lancio','mischia','fiamme','balestra','railgun','mira','mira_rossa']
+MIRINI=['pistola','mitraglietta','fucile','cecchino','pompa','pesante','lancio','mischia','fiamme','balestra','railgun','mira','mira_rossa','mira_ambra']
 segno_mirino=lambda n,l=0:f"§0§{n:x}§{l}§r"; segno_colpo=lambda k:f"§1§{k}§1§r"; segno_vista=lambda k:f"§2§{k}§2§r"; APERTURE=4
 def tipo_mirino(id):
     if id in ARMI_MISCHIA: return 8
@@ -21,7 +21,9 @@ def tipo_mirino(id):
 def mirino(n,l=0):
     """96 pixel per 48 unita' dello schermo: linee bianche da una unita' con contorno scuro. l = quanto e' aperto (0 fermo, 3 in corsa o a raffica)"""
     if n>11:   # in mira: solo un puntino, bianco con le tacche dell'arma e rosso con i mirini a punto
-        y,x=np.mgrid[0:96,0:96]-47.5; r=np.hypot(x,y); s=lambda q:np.clip(q-r+.5,0,1); a=np.maximum(s(3.6)*.55,s(2.3)); c=s(2.3)[...,None]; return np.dstack([(np.array([14,16,20])*(1-c)+np.array([250,250,250] if n==12 else [255,40,32])*c),a*250]).astype(np.uint8)
+        y,x=np.mgrid[0:96,0:96]-47.5; r=np.hypot(x,y); s=lambda q:np.clip(q-r+.5,0,1); a=np.maximum(s(3.6)*.55,s(2.3)); c=s(2.3)[...,None]
+        if n==14: t=(np.minimum(abs(x),abs(y))<.95)&(np.maximum(abs(x),abs(y))>7)&(np.maximum(abs(x),abs(y))<11.5); c=np.maximum(c,t[...,None]); a=np.maximum(a,np.maximum(t,cv2.dilate(t.astype(np.uint8),np.ones((3,3),np.uint8))*.55))
+        return np.dstack([(np.array([14,16,20])*(1-c)+np.array([250,250,250] if n==12 else [255,40,32] if n==13 else [255,176,70])*c),a*250]).astype(np.uint8)
     e=[0,3,6,10][l]; y,x=np.mgrid[0:96,0:96]-47.5; ax,ay=abs(x),abs(y); r=np.hypot(x,y); ang=np.abs(np.degrees(np.arctan2(y,x))); L=lambda a,b,s=1:((ax<s)&(ay>a+e)&(ay<b+e))|((ay<s)&(ax>a+e)&(ax<b+e)); P=(ax<1)&(ay<1); PP=r<2.2; anello=lambda q,s=1:abs(r-q-e)<s
     k=e*.7; m={1:PP|L(6,11),2:P|(L(8,15)&(y>-4)),3:P|L(7,17),4:P|L(5,16,.6)|L(16,28,1.6),5:P|(anello(17,1.05)&(abs(ax-ay)>5+e*.3)),
        6:P|((abs(np.maximum(ax,ay)-16-e)<1)&(np.minimum(ax,ay)>8.5+e))|((ay<1)&(ax>19+e)&(ax<25+e)),7:P|(anello(20,1)&(y<0)&(ax<13+k))|((abs(y-8-e)<1)&(ax<9))|((abs(y-15-e)<1)&(ax<6))|((abs(y-22-e)<1)&(ax<3.2)),
@@ -41,8 +43,9 @@ def segno(k):
     for q,c in((m,col),(t,(250,250,250))): bb=cv2.dilate(q.astype(np.uint8),np.ones((3,3),np.uint8)); o[bb>0]=(16,10,10,170); o[q]=(*c,250)
     return o
 def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
-    from rivestimenti import vestito, RIVESTIMENTI
-    TUTTI=[hud_id(i,r) for r in(0,*SKIN) for i in IDS]+[hud_granata(k) for k in GRANATE]+[hud_medica(k) for k in MEDICHE]+[hud_detonatore()]
+    from rivestimenti import vestito, RIVESTIMENTI; from uniche import UNICHE
+    TUTTI=[hud_id(i,r) for r in(0,*SKIN) for i in IDS]+[hud_granata(k) for k in GRANATE]+[hud_medica(k) for k in MEDICHE]+[hud_detonatore()]+[str(u['hud']) for u in UNICHE.values()]
+    for n,u in UNICHE.items(): PNG(f"{RP}/textures/ui/arsenale/{u['hud']}.png",figura(modelli[f"{u['base']}_u{n}"]))
     for k in GRANATE: PNG(f"{RP}/textures/ui/arsenale/{hud_granata(k)}.png",figura(modelli[k]))
     PNG(f"{RP}/textures/ui/arsenale/{hud_detonatore()}.png",figura(modelli['detonator']))
     for k in MEDICHE: PNG(f"{RP}/textures/ui/arsenale/{hud_medica(k)}.png",figura(modelli[k]))
@@ -50,7 +53,7 @@ def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
         PNG(f"{RP}/textures/ui/arsenale/{hud_id(i)}.png",figura(modelli[i]))
         for r in SKIN:
             with vestito(modelli[i],r) as m: PNG(f"{RP}/textures/ui/arsenale/{hud_id(i,r)}.png",figura(m,chiara=bool(RIVESTIMENTI[r].get('scura'))))
-    MM=[(n,l) for n in range(1,len(MIRINI)+1) for l in range(1 if n in(8,12,13) else APERTURE)]
+    MM=[(n,l) for n in range(1,len(MIRINI)+1) for l in range(1 if n in(8,12,13,14) else APERTURE)]
     for n,l in MM: PNG(f"{RP}/textures/ui/arsenale/mirino_{n}_{l}.png",mirino(n,l))
     for k in(1,2,3): PNG(f"{RP}/textures/ui/arsenale/colpo_{k}.png",segno(k))
     J(f"{RP}/ui/hud_screen.json",{"namespace":"hud",

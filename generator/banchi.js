@@ -3,7 +3,7 @@
 import { system, world, ItemStack } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { BENCHES, MATERIALS } from "./recipes.js";
-import { GUNS, MELEE, MODS, AMMO, SKINS } from "./config.js";
+import { GUNS, MELEE, MODS, AMMO, SKINS, UNIQUES } from "./config.js";
 import { parse, itemOf, fits as modFits, hasSlot, mounted, withMod, statsOf, bars, nameOf, SLOTS, SKIN_SLOT } from "./mods.js";
 
 const TITLE = "§u§c§g§e", SELECTED = "§0§1", READY = "§0§2", LOCKED = "§0§3"; // invisible marks read by the window
@@ -62,8 +62,9 @@ function buildForm(p, bench, view) {
   return form;
 }
 // ---------------------------------------------------------------- attachments and coatings
-// the same places of the window, used differently: first two rows = weapons carried, last two = attachments that fit and coatings
-const WEAPON_CELLS = 10;
+// the same places of the window, used differently: first two rows = weapons carried, last two = attachments that fit, coatings and unique modules
+// a unique module turns the plain weapon into another one, that takes nothing else; taking it off gives the plain weapon back
+const WEAPON_CELLS = 10, UNIQUE_SLOT = 5;
 function carriedWeapons(p) {
   const c = container(p), list = []; if (!c) return list;
   for (let i = 0; i < c.size && list.length < WEAPON_CELLS; i++) { const w = parse(c.getItem(i)?.typeId); if (GUNS[w.id] || MELEE[w.id]) list.push({ slot: i, ...w }); }
@@ -71,41 +72,43 @@ function carriedWeapons(p) {
 }
 const has = (p, id) => count(p, { items: [`arsenale:${id}`] }) > 0;
 /** @returns {{ item: string, name: string, slot: number, value: number }[]} what the player carries that goes on this weapon */
-function carriedPieces(p, id) {
+function carriedPieces(p, { id, unique }) {
+  if (unique) return []; const modules = Object.entries(UNIQUES).filter(([, u]) => u.weapon === id && has(p, u.module)).map(([n, u]) => ({ item: u.module, name: u.moduleName, slot: UNIQUE_SLOT, value: Number(n) }));
   const coats = Object.entries(SKINS).filter(([, s]) => has(p, s.item)).map(([n, s]) => ({ item: s.item, name: s.name, slot: SKIN_SLOT, value: Number(n) }));
   const mods = Object.keys(MODS).filter((k) => modFits(id, k) && has(p, k)).map((k) => ({ item: k, name: MODS[k].name, slot: MODS[k].slot, value: MODS[k].index }));
-  return [...coats, ...mods].slice(0, CELLS - WEAPON_CELLS);
+  return [...modules, ...coats, ...mods].slice(0, CELLS - WEAPON_CELLS);
 }
 /** what is on the weapon now, one place per slot */
-const wornBy = (w) => [...(GUNS[w.id] ? mounted(w.id, w.code) : ["", "", "", ""]), w.skin ? SKINS[w.skin].item : ""];
-const takes = (id, slot) => slot === SKIN_SLOT || (!!GUNS[id] && hasSlot(id, slot));
-const iconOf = (w) => `textures/items/arsenale/${w.id}${w.code === "0000" ? "" : "_mod"}${w.skin ? `_s${w.skin}` : ""}`;
+const wornBy = (w) => w.unique ? ["", "", "", "", UNIQUES[w.unique].module] : [...(GUNS[w.id] ? mounted(w.id, w.code) : ["", "", "", ""]), w.skin ? SKINS[w.skin].item : ""];
+const takes = ({ id, unique }, slot) => unique ? slot === SKIN_SLOT : slot === SKIN_SLOT || (!!GUNS[id] && hasSlot(id, slot));
+const iconOf = (w) => `textures/items/arsenale/${w.id}${w.unique ? `_u${w.unique}` : (w.code === "0000" ? "" : "_mod") + (w.skin ? `_s${w.skin}` : "")}`;
+const labelOf = (w) => nameOf(w.id, w.skin, w.unique);
 const pieceName = (item) => MODS[item]?.name ?? Object.values(SKINS).find((s) => s.item === item)?.name ?? "";
-const describe = (w) => { if (!GUNS[w.id]) return "A melee weapon takes a coating only."; const g = statsOf(w.id, w.code); return `${g.magazine} rounds, ${AMMO[g.ammo]}`; };
+const describe = (w) => { if (w.unique) return UNIQUES[w.unique].short; if (!GUNS[w.id]) return "A melee weapon takes a coating only."; const g = statsOf(w.id, w.code); return `${g.magazine} rounds, ${AMMO[g.ammo]}`; };
 const meleeBars = (id) => [["Damage", MELEE[id].damage / 14], ["Special", Math.max(.1, 1 - MELEE[id].cooldown / 10)]];
 function buildInstallForm(p, bench, view) {
   const weapons = carriedWeapons(p); view.cell = Math.max(0, Math.min(view.cell, weapons.length - 1)); const w = weapons[view.cell];
   const slots = Array.from({ length: SLOT.total }, () => ["", undefined]);
   bench.tabs.forEach((t, i) => { slots[SLOT.tab + i] = [t.name + (i === view.tab ? SELECTED : ""), t.icon]; });
   slots[SLOT.category] = ["Your weapons"]; slots[SLOT.message] = [w ? view.message : "Carry a weapon to modify it here."];
-  weapons.forEach((g, i) => { slots[SLOT.cell + i] = [nameOf(g.id, g.skin) + (i === view.cell ? SELECTED : ""), iconOf(g)]; });
+  weapons.forEach((g, i) => { slots[SLOT.cell + i] = [labelOf(g) + (i === view.cell ? SELECTED : ""), iconOf(g)]; });
   if (w) {
-    const list = GUNS[w.id] ? bars(statsOf(w.id, w.code)) : meleeBars(w.id);
-    slots[SLOT.about] = ["Attachments and coatings"]; slots[SLOT.result] = [nameOf(w.id, w.skin), `textures/ui/ucge/${w.id}${w.skin ? `_s${w.skin}` : ""}`]; slots[SLOT.name] = [nameOf(w.id, w.skin)];
-    carriedPieces(p, w.id).forEach((k, i) => { slots[SLOT.cell + WEAPON_CELLS + i] = [k.name, `textures/items/arsenale/${k.item}`]; });
-    wornBy(w).forEach((k, i) => { slots[SLOT.cost + i] = [SLOTS[i] + (takes(w.id, i) ? "" : LOCKED), k ? `textures/items/arsenale/${k}` : undefined]; });
+    const list = GUNS[w.id] ? bars(statsOf(w.id, w.code, w.unique)) : meleeBars(w.id);
+    slots[SLOT.about] = [w.unique ? "Nothing fits this one" : "Pieces you carry"]; slots[SLOT.result] = [labelOf(w), `textures/ui/ucge/${w.id}${w.unique ? `_u${w.unique}` : w.skin ? `_s${w.skin}` : ""}`]; slots[SLOT.name] = [labelOf(w)];
+    carriedPieces(p, w).forEach((k, i) => { slots[SLOT.cell + WEAPON_CELLS + i] = [k.name, `textures/items/arsenale/${k.item}`]; });
+    wornBy(w).forEach((k, i) => { slots[SLOT.cost + i] = [(w.unique && i === SKIN_SLOT ? "Module" : SLOTS[i]) + (takes(w, i) ? "" : LOCKED), k ? `textures/items/arsenale/${k}` : undefined]; });
     slots[SLOT.statNames] = [list.map((s) => s[0]).join("\n")]; slots[SLOT.statValues] = [list.map((s) => bar(s[1])).join("\n")];
   }
-  const form = new ActionFormData().title(TITLE + bench.install).body(`${bench.name}${w ? `: ${nameOf(w.id, w.skin)}` : ""}`);
+  const form = new ActionFormData().title(TITLE + bench.install).body(`${bench.name}${w ? `: ${labelOf(w)}` : ""}`);
   for (const [label, icon] of slots) form.button(label, icon);
   return form;
 }
 /** changes one slot of a weapon: a different item takes its place, with the same name, wear and enchantments */
-function change(p, w, slot, value) {
+function change(p, w, slot, value, unique = 0) {
   const c = container(p), old = c.getItem(w.slot); if (!old || parse(old.typeId).id !== w.id) return false;
   const code = slot === SKIN_SLOT ? w.code : withMod(w.code, slot, value), skin = slot === SKIN_SLOT ? value : w.skin;
-  const fresh = new ItemStack(itemOf(w.id, code, skin), 1); if (old.nameTag) fresh.nameTag = old.nameTag;
-  if (GUNS[w.id]) fresh.setLore(mounted(w.id, code).filter(Boolean).map((k) => `§7${MODS[k].name}`)); else fresh.setLore(old.getLore());
+  const fresh = new ItemStack(itemOf(w.id, code, skin, unique), 1); if (old.nameTag) fresh.nameTag = old.nameTag;
+  if (unique) fresh.setLore(["§6Unique weapon", ...UNIQUES[unique].lore.map((x) => `§7${x}`)]); else if (GUNS[w.id]) fresh.setLore(mounted(w.id, code).filter(Boolean).map((k) => `§7${MODS[k].name}`)); else fresh.setLore(old.getLore());
   const wear = old.getComponent("minecraft:durability"), wearNow = fresh.getComponent("minecraft:durability"); if (wear && wearNow) wearNow.damage = wear.damage;
   const spells = old.getComponent("minecraft:enchantable")?.getEnchantments() ?? []; if (spells.length) fresh.getComponent("minecraft:enchantable")?.addEnchantments(spells);
   fresh.keepOnDeath = old.keepOnDeath; fresh.lockMode = old.lockMode; c.setItem(w.slot, fresh); return true;
@@ -116,7 +119,11 @@ function pressInstall(p, view, n) {
   if (cell >= 0 && cell < WEAPON_CELLS) { if (weapons[cell]) { view.cell = cell; return describe(weapons[cell]); } return view.message; }
   if (!w) return "";
   if (cell >= WEAPON_CELLS && cell < CELLS) {
-    const k = carriedPieces(p, w.id)[cell - WEAPON_CELLS]; if (!k) return view.message;
+    const k = carriedPieces(p, w)[cell - WEAPON_CELLS]; if (!k) return view.message;
+    if (k.slot === UNIQUE_SLOT) { // what was on the plain weapon goes back to the inventory
+      const worn = wornBy(w).filter(Boolean); if (!change(p, w, SKIN_SLOT, 0, k.value)) return "";
+      take(p, { items: [`arsenale:${k.item}`] }, 1); for (const x of worn) give(p, `arsenale:${x}`, 1); return `§2Unique weapon ready: ${UNIQUES[k.value].name}`;
+    }
     const old = wornBy(w)[k.slot]; if (old === k.item) return `${k.name} is already on this weapon.`;
     if (!change(p, w, k.slot, k.value)) return "";
     take(p, { items: [`arsenale:${k.item}`] }, 1); if (old) give(p, `arsenale:${old}`, 1);
@@ -124,9 +131,9 @@ function pressInstall(p, view, n) {
   }
   const slot = n - SLOT.cost;
   if (slot >= 0 && slot < SLOTS.length) {
-    const k = wornBy(w)[slot];
-    if (!k) return slot === SKIN_SLOT ? "Skin: factory finish. Tap a coating on the left." : takes(w.id, slot) ? `${SLOTS[slot]}: empty. Tap an attachment on the left.` : `This weapon has no ${SLOTS[slot].toLowerCase()} slot.`;
-    if (!change(p, w, slot, 0)) return ""; give(p, `arsenale:${k}`, 1); return `§2Removed ${pieceName(k)}`;
+    const k = wornBy(w)[slot]; if (w.unique && !k) return "A unique weapon cannot be changed. Tap its module to take it off.";
+    if (!k) return slot === SKIN_SLOT ? "Skin: factory finish. Tap a coating on the left." : takes(w, slot) ? `${SLOTS[slot]}: empty. Tap an attachment on the left.` : `This weapon has no ${SLOTS[slot].toLowerCase()} slot.`;
+    if (!change(p, w, slot, 0)) return ""; give(p, `arsenale:${k}`, 1); return `§2Removed ${w.unique ? UNIQUES[w.unique].moduleName : pieceName(k)}`;
   }
   return view.message;
 }
@@ -142,7 +149,7 @@ function craft(p, recipe, times) {
 const pause = (ticks) => new Promise((done) => system.runTimeout(() => done(undefined), ticks));
 async function openBench(p, block, bench) {
   if (open.has(p.id)) return; open.add(p.id); game.beforeOpen(p);
-  const first = bench.tabs[0].install ? "Tap an attachment or a coating to put it on, tap a slot to take it off." : bench.hint, view = { tab: 0, cell: 0, message: first }, { typeId, dimension } = block, centre = block.center();
+  const first = bench.tabs[0].install ? "Tap a piece on the left to put it on, tap a slot to take it off." : bench.hint, view = { tab: 0, cell: 0, message: first }, { typeId, dimension } = block, centre = block.center();
   try {
     for (let busy = 0; p.isValid;) {
       const answer = await (bench.tabs[view.tab].install ? buildInstallForm : buildForm)(p, bench, view).show(p);
@@ -155,7 +162,7 @@ async function openBench(p, block, bench) {
       if (n < SLOT.tab + TABS) { if (bench.tabs[n]) { view.tab = n; view.cell = 0; view.message = bench.tabs[n].install ? first : bench.hint; } }
       else if (tab.install) {
         view.message = pressInstall(p, view, n);
-        if (view.message.startsWith("§2")) game.playSound(p, view.message.startsWith("§2Painted") ? "arsenale.spruzzo" : view.message.startsWith("§2Mounted") ? bench.sounds[1] : bench.sounds[0], .8);
+        if (view.message.startsWith("§2")) game.playSound(p, view.message.startsWith("§2Unique") ? "arsenale.dono" : view.message.startsWith("§2Painted") ? "arsenale.spruzzo" : view.message.startsWith("§2Mounted") ? bench.sounds[1] : bench.sounds[0], .8);
       }
       else if (n < SLOT.cell + CELLS) { if (tab.recipes[n - SLOT.cell]) { view.cell = n - SLOT.cell; view.message = bench.hint; } }
       else if (n >= SLOT.cost && n < SLOT.cost + COSTS && recipe.cost[n - SLOT.cost]) { const [m, need] = recipe.cost[n - SLOT.cost]; view.message = `${MATERIALS[m].name}\nYou have ${count(p, MATERIALS[m])}, you need ${need}`; }

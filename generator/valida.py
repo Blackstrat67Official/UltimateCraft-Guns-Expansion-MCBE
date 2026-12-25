@@ -89,6 +89,7 @@ cg=open(BP+'/scripts/config.js').read(); print('puntatori usati',sorted({int(x) 
 sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; fs=[x['name'] for v in sd.values() for x in v['sounds']]
 print('suoni',len(sd),'eventi',len(fs),'file; file senza evento',len(glob.glob(RP+'/sounds/arsenale/*.ogg'))-len(set(fs))); [print('file mancante',x) for x in fs if not os.path.exists(f'{RP}/{x}.ogg')]
 sc=''.join(open(p).read() for p in glob.glob(BP+'/scripts/*.js')); cf=open(BP+'/scripts/config.js').read(); vuole={x for x in re.findall(r'(?:sound\(\w+\.?\w*, |game\.playSound\(p, "arsenale\.)"?(gran_\w+)"',sc)}|{x for x in re.findall(r'"arsenale\.(\w+)"',sc)}|set(re.findall(r'"(segno_\w+)"',sc))|{x for x in re.findall(r'\[[\d.]+, "(\w+)"\]',cf)}|set(re.findall(r'"action": "(\w+)"',cf))
+vuole|={'sparo_'+x for x in re.findall(r'"sound": "(\w+)", "streak"',cf)}
 for g_ in re.findall(r'"sound": "(\w+)", "tail": "(\w+)", "quiet": "(\w+)"',cf): vuole|={'sparo_'+g_[0],'sparo_sil_'+g_[2]}|{f'coda_{a_}_{t_}' for a_ in('aperto','stanza','grotta') for t_ in(g_[1],'silenziata')}|({'lontano_'+g_[1]} if g_[1]!='silenziata' else set())
 [print('suono inesistente',x) for x in sorted(vuole) if 'arsenale.'+x not in sd]; print('suoni mai usati',sorted(k[9:] for k in sd if k[9:] not in vuole))
 # libro: posti uguali fra script e finestra, figure presenti; granate: entita', modelli, icone del riquadro
@@ -182,7 +183,7 @@ for id in ARMI_FUOCO:
 # seconda mano: chi si porta addosso ha il permesso, l'aggancio, le pose e l'accessorio; gli altri niente
 import addosso as AD; bad=[]
 for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
-    d=J(p)['minecraft:attachable']['description']; v=d['identifier'][9:]; i=re.sub(r'(_m\d{4})?(_s\d)?$','',v)
+    d=J(p)['minecraft:attachable']['description']; v=d['identifier'][9:]; i=re.sub(r'(_m\d{4})?(_s\d)?(_u\d+)?$','',v)
     for k in('geometry','textures'):
         for a,x in d[k].items():
             if (x not in geo if k=='geometry' else not os.path.exists(f"{RP}/{x}.png") and 'enchanted' not in x): bad.append((v,k,x))

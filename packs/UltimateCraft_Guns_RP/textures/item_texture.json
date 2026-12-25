@@ -1715,6 +1715,30 @@
   "arsenale_um_opus": {
    "textures": "textures/items/arsenale/um_opus"
   },
+  "arsenale_sceriffo_u2": {
+   "textures": "textures/items/arsenale/sceriffo_u2"
+  },
+  "arsenale_um_last_word": {
+   "textures": "textures/items/arsenale/um_last_word"
+  },
+  "arsenale_aquila_u3": {
+   "textures": "textures/items/arsenale/aquila_u3"
+  },
+  "arsenale_um_polaris": {
+   "textures": "textures/items/arsenale/um_polaris"
+  },
+  "arsenale_rinoceronte_u4": {
+   "textures": "textures/items/arsenale/rinoceronte_u4"
+  },
+  "arsenale_um_cinder": {
+   "textures": "textures/items/arsenale/um_cinder"
+  },
+  "arsenale_katana_u5": {
+   "textures": "textures/items/arsenale/katana_u5"
+  },
+  "arsenale_um_hanami": {
+   "textures": "textures/items/arsenale/um_hanami"
+  },
   "arsenale_combat_helmet": {
    "textures": "textures/items/arsenale/combat_helmet"
   },

@@ -198,6 +198,12 @@
      "$segno": "§2§6§2§r",
      "$tex": "textures/ui/arsenale/ottica_6"
     }
+   },
+   {
+    "v7@hud.ars_vista": {
+     "$segno": "§2§7§2§r",
+     "$tex": "textures/ui/arsenale/ottica_7"
+    }
    }
   ]
  },
@@ -2005,6 +2011,30 @@
        "a901@hud.ars_arma": {
         "$id": "ars:901",
         "$tex": "textures/ui/arsenale/901"
+       }
+      },
+      {
+       "a902@hud.ars_arma": {
+        "$id": "ars:902",
+        "$tex": "textures/ui/arsenale/902"
+       }
+      },
+      {
+       "a903@hud.ars_arma": {
+        "$id": "ars:903",
+        "$tex": "textures/ui/arsenale/903"
+       }
+      },
+      {
+       "a904@hud.ars_arma": {
+        "$id": "ars:904",
+        "$tex": "textures/ui/arsenale/904"
+       }
+      },
+      {
+       "a905@hud.ars_arma": {
+        "$id": "ars:905",
+        "$tex": "textures/ui/arsenale/905"
        }
       }
      ]

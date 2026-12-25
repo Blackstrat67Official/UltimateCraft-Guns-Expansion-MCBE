@@ -1,0 +1,55 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "arsenale:sceriffo_u2",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint",
+    "luce": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/arsenale/sceriffo_u2",
+    "enchanted": "textures/misc/enchanted_item_glint",
+    "fodero": "textures/entity/ucge_addosso/sceriffo"
+   },
+   "geometry": {
+    "default": "geometry.arsenale.sceriffo_u2",
+    "fodero": "geometry.arsenale.fodero.sceriffo"
+   },
+   "animations": {
+    "fp": "animation.arsenale.sceriffo.fp",
+    "tp": "animation.arsenale.sceriffo.tp",
+    "addosso": "animation.arsenale.sceriffo.addosso",
+    "via": "animation.arsenale.sceriffo.via",
+    "riposo": "animation.arsenale.sceriffo.riposo",
+    "sparo": "animation.arsenale.sceriffo.sparo",
+    "ricarica": "animation.arsenale.sceriffo.ricarica",
+    "azione": "controller.animation.arsenale.singola"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "fp": "c.is_first_person && c.item_slot != 'off_hand'"
+     },
+     {
+      "tp": "!c.is_first_person && c.item_slot != 'off_hand'"
+     },
+     {
+      "azione": "c.item_slot != 'off_hand'"
+     },
+     {
+      "addosso": "!c.is_first_person && c.item_slot == 'off_hand'"
+     },
+     {
+      "via": "c.is_first_person && c.item_slot == 'off_hand'"
+     }
+    ]
+   },
+   "render_controllers": [
+    "controller.render.arsenale.fuoco",
+    "controller.render.arsenale.addosso"
+   ]
+  }
+ }
+}

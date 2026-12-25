@@ -12,7 +12,7 @@ export function killsWith(p, weapon) {
 export const rankFor = (kills) => MASTERY.kills.filter((n) => kills >= n).length;
 export const rankOf = (p, weapon) => (GUNS[weapon] || MELEE[weapon] ? rankFor(killsWith(p, weapon)) : 0);
 /** the values of a gun in the hands of who knows it: the animation and the sounds of the reload keep their pace, only the end comes earlier */
-export const improve = (g, rank) => rank ? { ...g, reloadPace: g.reload, reload: g.reload * (1 - MASTERY.reload * rank), recoil: g.recoil * (1 - MASTERY.recoil * rank), spread: g.spread * (1 - MASTERY.spread * rank) } : g;
+export const improve = (g, rank) => rank ? { ...g, reloadPace: g.reloadPace ?? g.reload, reload: g.reload * (1 - MASTERY.reload * rank), recoil: g.recoil * (1 - MASTERY.recoil * rank), spread: g.spread * (1 - MASTERY.spread * rank) } : g;
 /** @returns {boolean} true when the weapon reaches a new rank */
 export function addKill(p, weapon) {
   const before = killsWith(p, weapon), now = before + 1, rank = rankFor(now); known.set(p.id + weapon, now); p.setDynamicProperty(key(weapon), now);

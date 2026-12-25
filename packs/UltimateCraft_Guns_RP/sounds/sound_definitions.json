@@ -793,6 +793,72 @@
     }
    ]
   },
+  "arsenale.sparo_last_word": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_last_word_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_last_word_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_last_word_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_polaris": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_polaris_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_polaris_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_polaris_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.sparo_cinder": {
+   "category": "player",
+   "min_distance": 10.0,
+   "max_distance": 72.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/sparo_cinder_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_cinder_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/sparo_cinder_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
   "arsenale.sparo_sil_pistola": {
    "category": "player",
    "min_distance": 4.0,

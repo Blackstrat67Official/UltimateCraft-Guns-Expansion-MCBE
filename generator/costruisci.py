@@ -2,7 +2,7 @@ import re, os, shutil, uuid, zipfile, sys
 from fendenti import *; import suoni; from hud import scrivi_hud, hud_id, hud_granata, hud_medica, hud_detonatore, tipo_mirino; from granate import GRANATE, scrivi_granate; from corsa import corsa; import addosso as AD; from esplosivi import scrivi_esplosivi, PORTATA; from mediche import MEDICHE, scrivi_mediche; import equip_nuovi as EN; from componenti import *; from banchi import scrivi_banchi, modello_banco; from finestra import scrivi_finestra; from equipaggiamento import scrivi_equip, EQUIP, PROIETTILI; from manuale import scrivi_manuale; import modificatori as MO; import ottiche as OT; from rivestimenti import RIVESTIMENTI, rivesti, vestito, bomboletta
 TAGM="q.equipped_item_any_tag('slot.weapon.mainhand', '%s')"; ATT="q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"; USO="query.main_hand_item_use_duration > 0.0"
 QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(QUI),'packs'); shutil.rmtree(OUT,ignore_errors=True)
-BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[2,4,0]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='2.4.0'
+BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[2,4,1]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='2.4.1'
 def J(p,o): stretto='models' in p or 'varianti' in p; os.makedirs(os.path.dirname(p),exist_ok=True); json.dump(o,open(p,'w'),ensure_ascii=False,indent=None if stretto else 1,separators=(',',':') if stretto else None)
 def PNG(p,a):
     os.makedirs(os.path.dirname(p),exist_ok=True)

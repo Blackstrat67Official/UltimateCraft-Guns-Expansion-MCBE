@@ -193,3 +193,14 @@ for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
     if off!=bool(w) or any(((f"'{w}'" in b) if w else ('off_hand' not in b))!=True for b in leg) or (AD.RC_ADDOSSO in d['render_controllers'])!=off or any(('addosso' in x) for x in an if isinstance(x,dict))!=off: bad.append((v,'addosso'))
     if off and not all(isinstance(x,dict) and 'item_slot' in next(iter(x.values())) for x in an): bad.append((v,'condizioni',an))
 print('seconda mano: schiena',len(AD.SCHIENA),'fianco',len(AD.FIANCO),'solo in mano',sorted(AD.ESCLUSE),'errori',len(bad),bad[:5])
+
+# vista del cannocchiale: il nero copre tutto lo schermo fuori dalla lente. Le immagini restano in proporzione e al centro del loro spazio, come si vede in gioco
+def neri(h,W,H,px=4):
+    P=lambda a:(0 if 'left' in a else 1 if 'right' in a else .5, 0 if 'top' in a else 1 if 'bottom' in a else .5); L=((W-H)/2,0,H,H); m=np.zeros((H,W),bool)
+    for c in h['ars_vista']['controls']:
+        for k,v in c.items():
+            w,z=[float(x[:-1])/100*H for x in v['size']]; a,b=P(v['anchor_from']),P(v['anchor_to']); o=v.get('offset',[0,0]); x=L[0]+a[0]*H-b[0]*w+o[0]*px; y=L[1]+a[1]*H-b[1]*z+o[1]*px; q=min(w,z); x+=(w-q)/2; y+=(z-q)/2; m[max(0,round(y)):max(0,round(y+q)),max(0,round(x)):max(0,round(x+q))]=True
+    return m
+def scoperto(h,W,H): m=neri(h,W,H); l=(W-H)//2; return int((~m[:,:l]).sum()+(~m[:,l+H:]).sum())
+if __name__=='__main__':
+    h=J(RP+'/ui/hud_screen.json'); print('nero attorno alla vista, pixel scoperti',{f'{w}x{a}':scoperto(h,w,a) for w,a in((2340,1080),(3120,1440),(1920,1080),(1600,1200),(3440,1440))})

@@ -2000,6 +2000,12 @@
         "$id": "ars:070",
         "$tex": "textures/ui/arsenale/070"
        }
+      },
+      {
+       "a901@hud.ars_arma": {
+        "$id": "ars:901",
+        "$tex": "textures/ui/arsenale/901"
+       }
       }
      ]
     }
@@ -2271,6 +2277,12 @@
        "m13_0@hud.ars_mirino": {
         "$segno": "§0§d§0§r",
         "$tex": "textures/ui/arsenale/mirino_13_0"
+       }
+      },
+      {
+       "m14_0@hud.ars_mirino": {
+        "$segno": "§0§e§0§r",
+        "$tex": "textures/ui/arsenale/mirino_14_0"
        }
       },
       {

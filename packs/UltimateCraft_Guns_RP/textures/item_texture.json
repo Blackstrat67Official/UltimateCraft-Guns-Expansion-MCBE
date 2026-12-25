@@ -1709,6 +1709,12 @@
   "arsenale_coat_woodland": {
    "textures": "textures/items/arsenale/coat_woodland"
   },
+  "arsenale_lupo_u1": {
+   "textures": "textures/items/arsenale/lupo_u1"
+  },
+  "arsenale_um_opus": {
+   "textures": "textures/items/arsenale/um_opus"
+  },
   "arsenale_combat_helmet": {
    "textures": "textures/items/arsenale/combat_helmet"
   },

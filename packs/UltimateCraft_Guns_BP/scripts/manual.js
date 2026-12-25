@@ -17,7 +17,9 @@ function build(p, view) {
   if (!chapter) {
     slots[PLACE.cover] = ["Field Manual"]; slots[PLACE.intro] = [INTRO]; CHAPTERS.forEach((c, i) => { slots[PLACE.chapter + i] = [c.name, c.icon]; });
   } else {
-    const first = view.page * GRID, entry = chapter.entries[view.entry];
+    const first = view.page * GRID;
+    /** @type {any} */
+    const entry = chapter.entries[view.entry];
     slots[PLACE.home] = ["Contents"]; slots[PLACE.prev] = ["<"]; slots[PLACE.next] = [">"]; slots[PLACE.title] = [chapter.name]; slots[PLACE.number] = [pages(view.chapter) > 1 ? `${view.page + 1}/${pages(view.chapter)}` : masteryLines(p, entry.icon.split("/").pop())];
     chapter.entries.slice(first, first + GRID).forEach((e, i) => { slots[PLACE.cell + i] = [e.name + (first + i === view.entry ? SELECTED : ""), e.icon]; });
     if (entry.long) { slots[PLACE.longName] = [entry.name]; slots[PLACE.long] = [entry.long]; }

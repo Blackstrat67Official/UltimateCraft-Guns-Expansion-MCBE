@@ -273,7 +273,8 @@ export const BENCHES = {
       {"id": "v_guid", "name": "Rocket Guidance Unit", "icon": "textures/items/arsenale/v_guid", "count": 1, "about": "Rockets follow your crosshair in flight.", "cost": [["steel_ingot", 1], ["circuit_board", 3], ["quartz", 2]]},
       {"id": "v_belt", "name": "Heavy Ammo Box", "icon": "textures/items/arsenale/v_belt", "count": 1, "about": "50% more rounds.", "cost": [["iron", 4], ["leather", 1]]},
     ] },
-    { name: "Coatings", icon: "textures/items/arsenale/coat_black", install: false, recipes: [
+    { name: "Coatings & Modules", icon: "textures/items/arsenale/coat_black", install: false, recipes: [
+      {"id": "um_opus", "name": "Opus Unique Module", "icon": "textures/items/arsenale/um_opus", "count": 1, "about": "Turns an Arden CR-556 into the Opus. Put it on in the first tab.", "cost": [["gold", 8], ["titanium_ingot", 2], ["circuit_board", 4], ["optic_tube", 1], ["quartz", 8], ["diamond", 2]]},
       {"id": "coat_black", "name": "All Black Coating", "icon": "textures/items/arsenale/coat_black", "count": 1, "about": "Blued steel, matte polymer and ebony. Covers the attachments too.", "cost": [["black_dye", 2], ["coal", 1], ["nugget", 2]]},
       {"id": "coat_crimson", "name": "Crimson Tiger Coating", "icon": "textures/items/arsenale/coat_crimson", "count": 1, "about": "Deep red with black stripes. Covers the attachments too.", "cost": [["red_dye", 2], ["black_dye", 1], ["nugget", 2]]},
       {"id": "coat_ender", "name": "Ender Coating", "icon": "textures/items/arsenale/coat_ender", "count": 1, "about": "Dark purple with bright teal cracks. Covers the attachments too.", "cost": [["ender_pearl", 1], ["black_dye", 1], ["nugget", 2]]},

@@ -112,6 +112,12 @@ export const VESTS = {"vest_soft": 0.15, "vest_patrol": 0.25, "vest_tactical": 0
 // Coatings (skins): the number is the last digit of the item id, 'item' is what the Weapon Mod Bench uses up
 export const SKINS = {"1": {"name": "All Black", "item": "coat_black"}, "2": {"name": "Crimson Tiger", "item": "coat_crimson"}, "3": {"name": "Ender", "item": "coat_ender"}, "4": {"name": "Woodland", "item": "coat_woodland"}};
 
+// Unique weapons: made from a plain weapon with a unique module, on the Weapon Mod Bench. stats multiplies the values of the weapon, fov is added;
+// gifts: streak = every hit in a row on the same target adds step to the damage, max times, until seconds pass; refund = chance that a missed round comes back
+export const UNIQUES = {
+  1: {"name": "Opus", "weapon": "lupo", "hud": 901, "module": "um_opus", "moduleName": "Opus Unique Module", "short": "Hits in a row hurt more, misses can come back.", "lore": ["Iteration: +5% damage per hit in a row, up to +40%", "Half of the missed rounds come back"], "stats": {"damage": 1.1, "spread": 0.7, "aimSpread": 0.55, "hipSpread": 0.8, "recoil": 0.6, "range": 1.2, "magazine": 1.3333333333333333, "fov": -6, "aimDot": 14, "sound": "opus", "streak": {"step": 0.05, "max": 8, "seconds": 3}, "refund": 0.5}},
+};
+
 // Ticks between the start of a recording and its loudest click, so that the reload sounds match the animation
 export const SOUND_LEAD = {"via_pistola": 1, "dentro_pistola": 2, "via_fucile": 3, "dentro_fucile": 7, "via_ak": 1, "dentro_ak": 2, "via_mitra": 1, "dentro_mitra": 4, "via_bolt": 1, "dentro_bolt": 1, "via_grande": 5, "dentro_grande": 2, "arma_pistola": 1, "arma_fucile": 2, "arma_ak": 5, "arma_mitra": 2, "arma_grande": 7, "pompa_azione": 3, "leva_azione": 1, "otturatore": 3, "cartuccia": 5, "cartuccia_leva": 5, "tamburo_apri": 2, "tamburo_espelli": 1, "tamburo_colpi": 5, "tamburo_chiudi": 7, "canne_apri": 4, "canne_chiudi": 5, "nastro_dentro": 3, "razzo_dentro": 5, "rail_pronto": 1, "balestra_tendi": 4};
 

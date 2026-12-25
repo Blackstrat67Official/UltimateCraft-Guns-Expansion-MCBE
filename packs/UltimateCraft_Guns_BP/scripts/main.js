@@ -1,6 +1,6 @@
 // UltimateCraft: Guns Expansion - game logic. Tweak damage, fire rate and ammo in scripts/config.js
 import { world, system, EquipmentSlot, EntityDamageCause, GameMode, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, EntitySwingSource, HudElement, HudVisibility } from "@minecraft/server";
-import { GUNS, MELEE, AMMO, EXPLOSIONS, FLAMES, GEAR, VESTS, MODS, SKINS, SOUND_LEAD, GRENADES, MEDICINE, MATERIALS, TITANIUM, MASTERY } from "./config.js";
+import { GUNS, MELEE, AMMO, EXPLOSIONS, FLAMES, GEAR, VESTS, MODS, SKINS, UNIQUES, SOUND_LEAD, GRENADES, MEDICINE, MATERIALS, TITANIUM, MASTERY } from "./config.js";
 import { parse, statsOf, hudOf } from "./mods.js";
 import { registerBenches, pointsAtBench } from "./benches.js";
 import { perksOf, shieldFromBlast } from "./gear.js";
@@ -18,7 +18,7 @@ const specialCategory = (id) => `${NS}mossa_${id}`;
 
 function stateOf(p) {
   let s = states.get(p.id);
-  if (!s) { s = { weapon: "", raw: "", gun: undefined, held: false, tapped: -999, lastShot: -999, lastKick: -999, reload: undefined, aiming: false, spin: 0, posed: -999, specials: {}, rounds: {}, combo: 0, lastSwing: -999, burst: -999, lastHit: -999, skin: 0, tailAt: -999, place: "aperto", placeAt: -999, casingAt: -999, charging: -999, flameAt: -999, running: false, runAt: 0, ownSight: undefined, mark: { kind: 0, until: 0 }, heat: 0, open: 0, openAt: 0, used: "", usedAt: -999 }; states.set(p.id, s); }
+  if (!s) { s = { weapon: "", raw: "", gun: undefined, held: false, tapped: -999, lastShot: -999, lastKick: -999, reload: undefined, aiming: false, spin: 0, posed: -999, specials: {}, rounds: {}, combo: 0, lastSwing: -999, burst: -999, lastHit: -999, skin: 0, unique: 0, streak: undefined, tailAt: -999, place: "aperto", placeAt: -999, casingAt: -999, charging: -999, flameAt: -999, running: false, runAt: 0, ownSight: undefined, mark: { kind: 0, until: 0 }, heat: 0, open: 0, openAt: 0, used: "", usedAt: -999 }; states.set(p.id, s); }
   return s;
 }
 const itemAt = (p, slot) => p.getComponent("minecraft:equippable")?.getEquipment(slot)?.typeId ?? "";
@@ -67,12 +67,22 @@ function hitMark(p, kind) {
   const same = now < s.mark.until && kind === s.mark.kind && s.mark.at === now; s.mark = { kind, until: now + (kind === 3 ? 14 : 6), at: now };
   if (!same) attempt(() => p.playSound(`arsenale.${["", "segno_colpo", "segno_testa", "segno_ucciso"][kind]}`, { volume: .7 })); refresh(p);
 }
+/** gift of a unique weapon: every hit in a row on the same target does more damage. Without a target: the bonus reached so far */
+function streakBonus(p, g, targetId = undefined) {
+  const k = stateOf(p).streak; if (!g.streak || !k || system.currentTick - k.at > g.streak.seconds * 20 || (targetId && k.id !== targetId)) return 1;
+  return 1 + g.streak.step * Math.min(k.hits, g.streak.max);
+}
+function addToStreak(p, g, targetId) {
+  const s = stateOf(p), going = streakBonus(p, g, targetId) > 1; s.streak = { id: targetId, hits: going ? s.streak.hits + 1 : 1, at: system.currentTick };
+  if (s.streak.hits === g.streak.max) attempt(() => p.playSound("arsenale.dono", { volume: .5 }));
+}
 function showHud(p, id, reloading = false) {
   // the "ars:NNN..." text is caught by ui/hud_screen.json, which draws the weapon icon and the counter in the top right corner
   const g = gunOf(p, id), n = rounds(p, id), infinite = isCreative(p), r = infinite ? "∞" : reserve(p, g.ammo);
   const aiming = p.isSneaking && !reloading && !g.openAim, sight = !aiming ? crosshair(g.crosshair, stateOf(p).open) : g.scope ? scopeView(g.view) : crosshair(g.aimDot);
+  const bonus = g.streak ? streakBonus(p, g) : 1; // gift of a unique weapon
   const color = reloading ? "§6" : n === 0 ? "§c" : n <= g.magazine * 0.25 ? "§e" : "§f";
-  p.onScreenDisplay.setActionBar(`ars:${hudOf(id, stateOf(p).skin)}${color}${n}§7 / ${r}${!infinite && r === 0 ? `\n§c${AMMO[g.ammo]}` : ""}${sight}${markOf(p)}`);
+  p.onScreenDisplay.setActionBar(`ars:${hudOf(id, stateOf(p).skin, stateOf(p).unique)}${color}${n}§7 / ${r}${!infinite && r === 0 ? `\n§c${AMMO[g.ammo]}` : ""}${bonus > 1 ? `\n§6+${Math.round(bonus * 100 - 100)}%` : ""}${sight}${markOf(p)}`);
 }
 
 // ---------------------------------------------------------------- player animations
@@ -156,7 +166,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource }) => {
   const p = /** @type {import("@minecraft/server").Player} */ (killer), s = stateOf(p), weapon = fresh && b.by === p.id ? b.weapon : now - s.usedAt < 100 ? s.used : ""; if (!weapon) return;
   hitMark(p, 3); if (!GUNS[weapon] && !MELEE[weapon]) return;
   if (e.typeId !== "minecraft:player" && !attempt(() => e.matches({ families: ["monster"] }))) return; // farm animals teach nothing
-  if (addKill(p, weapon) && s.weapon === weapon && GUNS[weapon]) s.gun = improve(statsOf(weapon, parse(s.raw).code), rankOf(p, weapon));
+  if (addKill(p, weapon) && s.weapon === weapon && GUNS[weapon]) s.gun = improve(statsOf(weapon, parse(s.raw).code, s.unique), rankOf(p, weapon));
 });
 /** part of a bullet that gets through the vest */
 function throughVest(e) {
@@ -257,18 +267,20 @@ function fire(p, id, follows = false) {
       const headshot = !!t && point.y > t.y - .28 && h.entity.typeId !== "minecraft:ender_dragon";
       const falloff = Math.max(.45, 1 - Math.max(0, h.distance / g.range - .4) * .9);
       const o = hits.get(h.entity.id) ?? { e: h.entity, q: 0, headshot: false, point };
-      o.q += g.damage * falloff * (headshot ? 1.6 : 1) * (n ? .6 : 1); o.headshot ||= headshot; hits.set(h.entity.id, o);
+      o.q += g.damage * streakBonus(p, g, h.entity.id) * falloff * (headshot ? 1.6 : 1) * (n ? .6 : 1); o.headshot ||= headshot; hits.set(h.entity.id, o);
       if (n === g.pierce - 1) { end = h.distance; impact = undefined; }
     });
     if (g.charge) beam(dim, muzzle, add(head, d, end));
     else if (g.pellets === 1 || i % 3 === 0) particle(dim, "tracciante", add(muzzle, d, .6), normalize(add(add(head, d, end), muzzle, -1)), { vel: 140, vita: Math.max(.02, Math.min(1, end / 140)) });
-    if (impact && b?.block.typeId === TARGET) { const a = aimAt(b.block, head, d); if (a) { const bull = a.r < BULL; practice ??= { block: b.block, damage: 0, bull: false, at: a.at }; practice.damage += g.damage * Math.max(.45, 1 - Math.max(0, end / g.range - .4) * .9) * (bull ? 1.6 : 1); practice.bull ||= bull; impact = undefined; } }
+    if (impact && b?.block.typeId === TARGET) { const a = aimAt(b.block, head, d); if (a) { const bull = a.r < BULL; practice ??= { block: b.block, damage: 0, bull: false, at: a.at }; practice.damage += g.damage * streakBonus(p, g, "range_target") * Math.max(.45, 1 - Math.max(0, end / g.range - .4) * .9) * (bull ? 1.6 : 1); practice.bull ||= bull; impact = undefined; } }
     if (impact && b) { const n = NORMALS[b.face] ?? NORMALS.Up, q = add(impact, n, .02); particle(dim, "foro", q, n); particle(dim, "scintille", q, n); if (i === 0) attempt(() => dim.playSound("hit.stone", q, { volume: .5, pitch: 1.4 })); }
   }
   if (practice) scoreTarget(p, practice);
-  let headshot = false, landed = false;
-  for (const o of hits.values()) if (hurt(o.e, o.q * throughVest(o.e), p)) { landed = true; headshot ||= o.headshot; particle(dim, "colpito", o.point, view); }
+  let headshot = false, landed = false, struck = practice ? "range_target" : "";
+  for (const [target, o] of hits) if (hurt(o.e, o.q * throughVest(o.e), p)) { landed = true; struck ||= target; headshot ||= o.headshot; particle(dim, "colpito", o.point, view); }
   if (landed && headshot) hitMark(p, 2);
+  if (g.streak && struck) addToStreak(p, g, struck);
+  if (g.refund && !struck && Math.random() < g.refund) setRounds(p, id, rounds(p, id) + 1); // a miss can come back
   if (!g.auto || now - s.lastKick >= 4) { s.lastKick = now; playOnce(p, `${id}.sparo`, "azione"); }
   const cased = !(g.blast || g.arrow || g.flames || g.charge);
   if (!g.flames) { gunshot(p, s, g, head, now); if (!g.arrow) particle(dim, "fumo", muzzle, view); } if (cased) particle(dim, "bossolo", add(muzzle, view, -.6), add(right, { x: 0, y: .9, z: 0 }), { cal: g.pellets > 1 ? 1 : 0 });
@@ -532,13 +544,13 @@ function markTargets(p) { // seen only by the player who aims
 system.runInterval(() => {
   const now = system.currentTick;
   for (const p of world.getAllPlayers()) attempt(() => {
-    const s = stateOf(p), raw = heldItem(p), { id, code, skin } = parse(raw), w = MELEE[id];
+    const s = stateOf(p), raw = heldItem(p), { id, code, skin, unique } = parse(raw), w = MELEE[id];
     const own = !!(GUNS[id] || w || isThrown(id)); // the crosshair of the game leaves its place to the one of the weapon
     if (own !== s.ownSight) { s.ownSight = own; attempt(() => p.onScreenDisplay.setHudVisibility(own ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Crosshair])); }
     if (now % 5 === 0) wearOffhand(p, s, id, now);
     if (raw !== s.raw && (raw.startsWith(NS) || s.weapon)) {
       if (GUNS[s.weapon]) { p.setDynamicProperty(`colpi_${s.weapon}`, rounds(p, s.weapon)); attempt(() => p.startItemCooldown(reloadCategory(s.weapon), 0)); }
-      s.raw = raw; s.weapon = id; s.skin = skin; s.gun = GUNS[id] ? improve(statsOf(id, code), rankOf(p, id)) : undefined; s.heat = s.open = 0; s.held = false; s.tapped = s.burst = -999; s.reload = undefined; s.spin = 0; s.combo = 0; if (s.aiming) stopAiming(p, s);
+      s.raw = raw; s.weapon = id; s.skin = skin; s.unique = unique; s.streak = undefined; s.gun = GUNS[id] ? improve(statsOf(id, code, unique), rankOf(p, id)) : undefined; s.heat = s.open = 0; s.held = false; s.tapped = s.burst = -999; s.reload = undefined; s.spin = 0; s.combo = 0; if (s.aiming) stopAiming(p, s);
       if (s.gun) emptyExtraRounds(p, id, s.gun);
       if (s.running) { s.running = false; playOnce(p, "vuota", "corsa"); }
       if (isCharge(id) || isDetonator(id)) { s.posed = now; holdMedicine(p, id); playOnce(p, "estrai", "azione"); refresh(p); playSound(p, isCharge(id) ? "arsenale.gran_adesiva" : "arsenale.selettore", .4); return; }
@@ -589,7 +601,7 @@ world.beforeEvents.playerLeave.subscribe(({ player }) => { const s = states.get(
 // ---------------------------------------------------------------- /ucge:kit <category>
 registerBenches({ playSound, isCreative, beforeOpen(p) { const s = stateOf(p); s.held = false; s.tapped = s.burst = -999; } });
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
-  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee", "benches", "gear", "attachments", "coatings", "grenades", "medical", "materials", "manual"];
+  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee", "benches", "gear", "attachments", "coatings", "uniques", "grenades", "medical", "materials", "manual"];
   r.registerEnum("ucge:category", categories);
   r.registerCommand({ name: "ucge:kit", description: "Gives every weapon of a category, with ammo", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: true, mandatoryParameters: [{ name: "ucge:category", type: CustomCommandParamType.Enum }] }, (origin, category) => {
     const p = /** @type {import("@minecraft/server").Player} */ (origin.sourceEntity); if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "This command must be run by a player" };
@@ -601,6 +613,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
       if (category === "medical") return Object.keys(MEDICINE).forEach((k) => give(k, 16));
       if (category === "materials") return MATERIALS.forEach((k) => give(k, 64));
       if (category === "manual") return give("field_manual");
+      if (category === "uniques") return Object.entries(UNIQUES).forEach(([n, u]) => { give(`${u.weapon}_u${n}`, 1); give(u.module, 1); give(`muni_${GUNS[u.weapon].ammo}`, 128); });
       if (category === "coatings") return Object.values(SKINS).forEach((k) => give(k.item, 16));
       if (category === "gear") return GEAR.forEach((k) => give(k));
       if (category === "melee") return Object.keys(MELEE).forEach((k) => give(k));

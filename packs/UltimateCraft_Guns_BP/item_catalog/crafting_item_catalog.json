@@ -119,6 +119,16 @@
      },
      {
       "group_identifier": {
+       "icon": "arsenale:lupo_u1",
+       "name": "arsenale:itemGroup.name.uniche"
+      },
+      "items": [
+       "arsenale:lupo_u1",
+       "arsenale:um_opus"
+      ]
+     },
+     {
+      "group_identifier": {
        "icon": "arsenale:plate_carrier",
        "name": "arsenale:itemGroup.name.equip"
       },

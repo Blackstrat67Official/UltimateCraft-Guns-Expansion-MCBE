@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0
+- Norden PX-4 Plastic Explosive takes the place of the sticky grenade: place it on walls, floors and ceilings, and fire it when you want. It opens walls. Sticky grenades in existing worlds become plastic explosive.
+- Norden RD-2 Remote Detonator: finds your own charges within 64 blocks, shows where they are, and fires them all or only the one you are facing.
+- Fixed impact and incendiary grenades going off in mid-air: only a real surface or target counts as a contact now, checked along the whole path. Bounces use the same check.
+- Kills with grenades no longer count for the last gun used.
+- The Grenades tab and chapter are now called Explosives.
+
 ## 2.2.0
 - Hit marker on the crosshair, with its own sounds: white for a hit, red for the head, a red X with a skull for a kill.
 - The crosshair moves: it opens when you walk, run, jump or fire long bursts, and closes when you stand still or crouch. Long bursts are a little less accurate.

@@ -1,6 +1,6 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 56 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, seven hand grenades, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
+Minecraft Bedrock add-on (26.0 or newer): 56 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, six hand grenades, plastic explosive with a remote detonator, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
 
 Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
@@ -26,7 +26,7 @@ Preview computed from the window file, not an in-game screenshot:
 
 Three workbenches, made on the normal crafting table, each with its own window built from Minecraft's own interface pieces, so it follows your texture pack:
 
-- **Gunsmith Parts Bench**: makes the materials and turns them into barrels, frames, mechanisms, stocks, sights, gear parts, ammunition, grenades and medical supplies. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
+- **Gunsmith Parts Bench**: makes the materials and turns them into barrels, frames, mechanisms, stocks, sights, gear parts, ammunition, explosives and medical supplies. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
 - **Weapon Assembly Bench**: puts the parts together into the 43 firearms and the body gear. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
 - **Weapon Mod Bench**: makes the attachments and the coatings and puts them on your weapons. Recipe: 4 iron ingots, 1 redstone dust, 2 planks, 1 crafting table, 1 chest.
 
@@ -104,7 +104,6 @@ The treatment slows you down. Being hit does not stop it, changing item does, an
 |---|---|
 | Harlan MK-4 Frag Grenade | Bounces, explodes after 3 seconds and throws shrapnel |
 | Volkov IG-5 Impact Grenade | Explodes on the first thing it touches |
-| Falk S-9 Sticky Grenade | Sticks to walls and targets, explodes 2 seconds later |
 | Norden SM-2 Smoke Grenade | 14 seconds of thick smoke that slows and weakens monsters |
 | Kessler FB-7 Flashbang | Blinds players who look at it, stuns monsters |
 | Ravelin IN-3 Incendiary | 9 seconds of flames that do not spread to blocks |
@@ -188,9 +187,18 @@ Each rank gives 3% faster reloads, 4% less recoil and 4% tighter shots with that
 
 A block that shows the damage of every shot, falloff included. The yellow centre counts as a head. When you stop, the chat sums up the series: hits, damage, damage per second, bullseyes and distance. Recipe: 4 planks, 2 sticks, 1 iron ingot, 1 red dye.
 
-## Explosives
+## Plastic explosive
 
-The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rockets. By default explosions do not destroy blocks: set `breakBlocks` to `true` in `scripts/config.js` to change that. The flamethrower does burn blocks: set `burnBlocks` to `false` to stop it.
+![Plastic explosive and detonator](docs/plastic-explosive.png)
+
+- **Norden PX-4 Plastic Explosive**: use it on a wall, floor or ceiling within reach. It stays there, even after you leave the world, until you fire it. Hit a charge of yours to take it back. If its block is removed it drops as an item. Up to 16 charges for each player.
+- **Norden RD-2 Remote Detonator**: while you hold it, it finds your own charges within 64 blocks: marks point to them, also through walls, and the counter shows how many there are and how far the nearest is. Use fires them all, crouch and use fires only the one you are facing.
+
+This is the only explosive that breaks blocks by default. Set `breaks` to `false` in `gr_sticky` (`scripts/config.js`) to change that; it also follows the `tntExplodes` game rule.
+
+## Launchers
+
+The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rockets. By default their explosions do not destroy blocks: set `breakBlocks` to `true` in `scripts/config.js` to change that. The flamethrower does burn blocks: set `burnBlocks` to `false` to stop it.
 
 ## Controls
 
@@ -200,6 +208,8 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 | Aim | Sneak |
 | Reload | Swing at the air, or run out of rounds |
 | Throw a grenade | Use. Crouch for a short toss |
+| Place plastic explosive | Use, facing a surface within reach |
+| Detonate | Use, with the detonator in hand. Crouch to fire only the charge you are facing |
 | Heal | Use, with a healing item in hand |
 | Melee combo | Attack repeatedly: three different swings in a row |
 | Melee special move | Use |

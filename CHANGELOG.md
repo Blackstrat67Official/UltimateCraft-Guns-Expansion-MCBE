@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0
+- Fixed scopes that could stay invisible while aiming, for example with Vibrant Visuals: the view through the scope is now part of the screen interface and no longer depends on the graphics mode.
+- Iron sights and red dots: a small dot marks the centre while aiming.
+- 49 weapons can go in the off hand slot and are carried on the body: long ones across the back with a sling, handguns and the combat knife in a leg holster. Attachments, coatings and worn armor are taken into account.
+- Field Manual: new Carrying weapons page.
+
 ## 2.3.0
 - Norden PX-4 Plastic Explosive takes the place of the sticky grenade: place it on walls, floors and ceilings, and fire it when you want. It opens walls. Sticky grenades in existing worlds become plastic explosive.
 - Norden RD-2 Remote Detonator: finds your own charges within 64 blocks, shows where they are, and fires them all or only the one you are facing.

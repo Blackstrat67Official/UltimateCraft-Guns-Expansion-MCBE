@@ -157,9 +157,17 @@ The Kessler Plate Carrier stops 30%, the Bulwark Armor 45%. This comes on top of
 | Norden RG-1 Railgun | Charges for almost a second, then pierces up to six enemies |
 | Kessler P9 Burst | Three shots per pull |
 
+## Carrying a second weapon
+
+![Weapons carried on the back and on the leg](docs/carried.png)
+
+Put a weapon in the off hand slot of the inventory and everyone sees it on you (you see it in third person): rifles, submachine guns, shotguns, launchers and long blades hang across the back, handguns and the combat knife sit in a holster on the right leg. Attachments and coatings stay visible, and the weapon moves outwards when you wear armor.
+
+These are too big or awkward and can only be held: Cyclone XM-9 minigun, FT-2 flamethrower, AMR-50, chainsaw, halberd, scythe and karambit.
+
 ## Crosshairs
 
-While you hold a weapon, Minecraft's crosshair gives way to one made for that kind of weapon. It disappears while you aim down the sights, opens when you run or fire long bursts, and marks every hit.
+While you hold a weapon, Minecraft's crosshair gives way to one made for that kind of weapon. It opens when you run or fire long bursts, and marks every hit. While you aim it becomes a small dot, red with a red dot sight; scoped weapons fill the screen with the view through the scope.
 
 ![Crosshairs](docs/crosshairs.png)
 
@@ -206,6 +214,7 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 |---|---|
 | Fire | Use / hold (the "Fire" button on touch) |
 | Aim | Sneak |
+| Carry a second weapon | Put it in the off hand slot of the inventory |
 | Reload | Swing at the air, or run out of rounds |
 | Throw a grenade | Use. Crouch for a short toss |
 | Place plastic explosive | Use, facing a surface within reach |

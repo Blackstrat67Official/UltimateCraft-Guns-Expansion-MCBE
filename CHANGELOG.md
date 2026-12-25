@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.4.1
+- The black around the scope view now covers the whole screen, on wide phones too.
+
 ## 2.4.0
 - Fixed scopes that could stay invisible while aiming, for example with Vibrant Visuals: the view through the scope is now part of the screen interface and no longer depends on the graphics mode.
 - Iron sights and red dots: a small dot marks the centre while aiming.

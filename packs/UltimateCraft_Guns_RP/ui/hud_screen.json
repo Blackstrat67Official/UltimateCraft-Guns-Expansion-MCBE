@@ -88,48 +88,64 @@
     "sinistra": {
      "type": "image",
      "size": [
-      "200%",
-      "100%"
+      "300%",
+      "300%"
      ],
      "texture": "textures/ui/arsenale/nero",
      "anchor_from": "left_middle",
-     "anchor_to": "right_middle"
+     "anchor_to": "right_middle",
+     "offset": [
+      1,
+      0
+     ]
     }
    },
    {
     "destra": {
      "type": "image",
      "size": [
-      "200%",
-      "100%"
+      "300%",
+      "300%"
      ],
      "texture": "textures/ui/arsenale/nero",
      "anchor_from": "right_middle",
-     "anchor_to": "left_middle"
+     "anchor_to": "left_middle",
+     "offset": [
+      -1,
+      0
+     ]
     }
    },
    {
     "sopra": {
      "type": "image",
      "size": [
-      "500%",
-      "40%"
+      "300%",
+      "300%"
      ],
      "texture": "textures/ui/arsenale/nero",
      "anchor_from": "top_middle",
-     "anchor_to": "bottom_middle"
+     "anchor_to": "bottom_middle",
+     "offset": [
+      0,
+      0
+     ]
     }
    },
    {
     "sotto": {
      "type": "image",
      "size": [
-      "500%",
-      "40%"
+      "300%",
+      "300%"
      ],
      "texture": "textures/ui/arsenale/nero",
      "anchor_from": "bottom_middle",
-     "anchor_to": "top_middle"
+     "anchor_to": "top_middle",
+     "offset": [
+      0,
+      0
+     ]
     }
    }
   ]

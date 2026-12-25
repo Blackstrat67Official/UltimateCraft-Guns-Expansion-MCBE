@@ -51,7 +51,7 @@ for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
                     x=next(iter(x)) if isinstance(x,dict) else x
                     if x not in d['animations']: err.append((p,a,x))
         else:
-            if not set(ani[a]['bones'])<=b|{'ottica'}: err.append((p,a,set(ani[a]['bones'])-b))
+            if not set(ani[a]['bones'])<=b|{'ottica','fodero'}: err.append((p,a,set(ani[a]['bones'])-b))
 sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; js=open(BP+'/scripts/main.js').read()+open(BP+'/scripts/gear.js').read()
 from dati import *
 part={J(p)['particle_effect']['description']['identifier'] for p in glob.glob(RP+'/particles/*.json')}; print('particelle mancanti',{'arsenale:'+x for x in re.findall(r'particle\([^"]*"([a-z]+)"',js)}-part)
@@ -178,3 +178,18 @@ for id in ARMI_FUOCO:
     if any(MO.MODS[k][2]==0 and not MO.MODS[k][5].get('scope') for k in MO.adatti(id)):
         for x in('mira_o','mira_via_o'):
             if f'animation.arsenale.g.{id}.{x}' not in ani: print('manca',id,x)
+
+# seconda mano: chi si porta addosso ha il permesso, l'aggancio, le pose e l'accessorio; gli altri niente
+import addosso as AD; bad=[]
+for p in glob.glob(RP+'/attachables/**/*.json',recursive=True):
+    d=J(p)['minecraft:attachable']['description']; v=d['identifier'][9:]; i=re.sub(r'(_m\d{4})?(_s\d)?$','',v)
+    for k in('geometry','textures'):
+        for a,x in d[k].items():
+            if (x not in geo if k=='geometry' else not os.path.exists(f"{RP}/{x}.png") and 'enchanted' not in x): bad.append((v,k,x))
+    if 'ottica' in d['materials']: bad.append((v,'ottica rimasta'))
+    if i not in ARMI: continue
+    f=next(q for q in(f"{BP}/items/{v}.json",f"{BP}/items/varianti/{v}.json") if os.path.exists(q)); off=bool(J(f)['minecraft:item']['components'].get('minecraft:allow_off_hand')); w=AD.osso_di(i)
+    leg=[geo[x]['bones'][0]['binding'] for x in d['geometry'].values()]; an=d['scripts']['animate']
+    if off!=bool(w) or any(((f"'{w}'" in b) if w else ('off_hand' not in b))!=True for b in leg) or (AD.RC_ADDOSSO in d['render_controllers'])!=off or any(('addosso' in x) for x in an if isinstance(x,dict))!=off: bad.append((v,'addosso'))
+    if off and not all(isinstance(x,dict) and 'item_slot' in next(iter(x.values())) for x in an): bad.append((v,'condizioni',an))
+print('seconda mano: schiena',len(AD.SCHIENA),'fianco',len(AD.FIANCO),'solo in mano',sorted(AD.ESCLUSE),'errori',len(bad),bad[:5])

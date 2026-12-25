@@ -430,9 +430,9 @@ def cuoci(m,dens=10,maxW=512):
     return m
 r4=lambda x:(lambda y:0.0 if y==0 else y)(round(float(x),4))
 ALT=24.0
-def esporta_geo(m,ident):
+def esporta_geo(m,ident,aggancio=None):
     ossi=[]
-    ossi.append({"name":"radice","binding":"q.item_slot_to_bone_name(c.item_slot)","pivot":[0,ALT,0]})
+    ossi.append({"name":"radice","binding":aggancio or "q.item_slot_to_bone_name(c.item_slot)","pivot":[0,ALT,0]})
     ossi.append({"name":"rinculo","parent":"radice","pivot":[0,ALT,0]})
     presenti=[]
     for q in m.cubi:

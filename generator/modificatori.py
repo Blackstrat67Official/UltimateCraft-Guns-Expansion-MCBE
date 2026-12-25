@@ -181,6 +181,7 @@ USO_="query.main_hand_item_use_duration > 0.0"
 def nome_rc(n): return "controller.render.arsenale.base_"+("_".join(sorted(n)) or 'intera')
 def scrivi_mod(BP,RP,J,PNG,icona,lang,oggetto,item_tex,modelli,giocatore_extra,ATT,SKIN=()):
     """un oggetto nascosto e un attachable per ogni combinazione: niente variabili lette dal gioco, quindi si vedono sempre"""
+    import addosso as AD
     rc={}; base_rc={}; n=0; OTT=f"q.is_sneaking && !({ATT})"; R=euler(0,0,-14)@euler(14,0,0)@euler(0,118,0)
     for k,(nome,_g,_s,_i,_f,_e,_d,_c) in MODS.items():
         mm=modello_mod(k); PNG(f"{RP}/textures/entity/arsenale/mod/{k}.png",mm.tex); PNG(f"{RP}/textures/items/arsenale/{k}.png",icona(mm,R)); oggetto(k,{"minecraft:max_stack_size":16},'items'); lang.append((f"item.arsenale.{k}.name",nome))
@@ -193,7 +194,7 @@ def scrivi_mod(BP,RP,J,PNG,icona,lang,oggetto,item_tex,modelli,giocatore_extra,A
     for id in ARMI_FUOCO:
         m=modelli[id]; mira=None
         for k in adatti(id):
-            o=monta(m,k); J(f"{RP}/models/entity/arsenale/mod/{id}.{k}.geo.json",esporta_geo(o,f"geometry.arsenale.mod.{id}.{k}"))
+            o=monta(m,k); J(f"{RP}/models/entity/arsenale/mod/{id}.{k}.geo.json",esporta_geo(o,f"geometry.arsenale.mod.{id}.{k}",AD.aggancio(id)))
             if MODS[k][2]==0 and not o.info.get('zoom'): mira=o.info['asse']
         if mira is not None: giocatore_extra(id,m,mira)
         A=json.load(open(f"{RP}/attachables/armi/{id}.json")); IT=json.load(open(f"{BP}/items/{id}.json"))
@@ -202,12 +203,9 @@ def scrivi_mod(BP,RP,J,PNG,icona,lang,oggetto,item_tex,modelli,giocatore_extra,A
             a=json.loads(json.dumps(A)); d=a['minecraft:attachable']['description']; d['identifier']=v
             for k in mods: d['geometry'][f'g_{k}']=f"geometry.arsenale.mod.{id}.{k}"; d['textures'][f't_{k}']="textures/entity/arsenale/mod/"+('g_box' if id=='ks12' and k=='g_mag' else k)
             anim=[x for x in d['scripts']['animate'] if not(isinstance(x,dict) and 'ottica' in x)]
-            if zoom: d['animations']['ottica']=f"animation.arsenale.{id}.ottica"; anim.insert(2,{"ottica":f"c.is_first_person && {OTT}"})
-            else:
-                d['animations'].pop('ottica',None)
-                for x in('materials','textures','geometry'): d[x].pop('ottica',None)
-            d['scripts']['animate']=anim; nr=nome_rc(nasc); base_rc[nr]=nasc; d['render_controllers']=[nr]+[f"controller.render.arsenale.mod_{k}" for k in mods]
-            if zoom: OT.aggiungi(d,OT.OTTICA_DI[next((k for k in mods if MODS[k][5].get('scope')),id)])
+            if zoom: d['animations']['ottica']=f"animation.arsenale.{id}.ottica"; anim.insert(2,{"ottica":f"c.is_first_person && {OTT}"+(" && c.item_slot != 'off_hand'" if AD.osso_di(id) else '')})
+            else: d['animations'].pop('ottica',None)
+            d['scripts']['animate']=anim; nr=nome_rc(nasc); base_rc[nr]=nasc; d['render_controllers']=[nr]+[f"controller.render.arsenale.mod_{k}" for k in mods]+([AD.RC_ADDOSSO] if AD.osso_di(id) else [])
             J(f"{RP}/attachables/varianti/{id}_m{cod}.json",a)
             t=json.loads(json.dumps(IT)); q=t['minecraft:item']; q['description']={"identifier":v,"menu_category":{"category":"none","is_hidden_in_commands":True}}; q['components']['minecraft:tags']={"tags":["arsenale:braccia"]+(["arsenale:ottica"] if zoom else [])}; q['components']['minecraft:icon']={"textures":{"default":f"arsenale_{id}_mod"}}; J(f"{BP}/items/varianti/{id}_m{cod}.json",t); n+=1
             for r in SKIN: rivestita(BP,RP,J,id,f"_m{cod}",r,a,t); n+=1
@@ -215,7 +213,7 @@ def scrivi_mod(BP,RP,J,PNG,icona,lang,oggetto,item_tex,modelli,giocatore_extra,A
     J(f"{RP}/render_controllers/arsenale_mod.render_controllers.json",{"format_version":"1.8.0","render_controllers":rc}); return n
 SLOT_NOMI=['optic','muzzle','rail','magazine']
 def config_mod():
-    return {k:{"name":v[0],"slot":v[2],"index":v[3],**v[5]} for k,v in MODS.items()}
+    return {k:{"name":v[0],"slot":v[2],"index":v[3],**v[5],**({"view":OT.numero(k)} if v[5].get('scope') else {})} for k,v in MODS.items()}
 if __name__=='__main__':
     import sys
     ids=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1]!='tutte' else list(ARMI_FUOCO); T=[]; tot=0

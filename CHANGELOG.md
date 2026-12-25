@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.0
+- Four new unique weapons: Last Word (Cordell Ranger .357), Polaris (Brenner Alpine .308), Cinder (Harlan PG-12) and Hanami (Tamahagane Katana), each with its own model, sound, module and gift.
+- Melee weapons can take a unique module too.
+- New scope view for the Polaris, new particles: petals, ice, embers.
+
 ## 2.5.0
 - Unique weapons: a unique module, made and mounted on the Weapon Mod Bench, turns a plain weapon into a version with its own model, colors, sound, values and gift. They cannot be modified or painted; taking the module off gives the plain weapon back.
 - First unique weapon: the Opus, made from the Arden CR-556.

@@ -159,15 +159,21 @@ The Kessler Plate Carrier stops 30%, the Bulwark Armor 45%. This comes on top of
 
 ## Unique weapons
 
-![Opus](docs/unique-opus.png)
+![Unique weapons](docs/unique-weapons.png)
 
 A **unique module** turns a plain weapon into a one of a kind version, with its own model, colors, sound, values and gift. Make the module in the last tab of the Weapon Mod Bench, then mount it in the first tab: whatever was on the weapon comes back to you. Unique weapons take no attachments and no coatings; tap the module to take it off and get the plain weapon back.
 
 | Unique weapon | Made from | Gift |
 |---|---|---|
 | Opus | Arden CR-556 | **Iteration**: every hit in a row on the same target does 5% more damage, up to 40%. Half of the missed rounds go back into the magazine |
+| Last Word | Cordell Ranger .357 | **Final Say**: the last round in the cylinder does three times the damage |
+| Polaris | Brenner Alpine .308 | **Deep Freeze**: hits slow the target for 4 seconds, headshots freeze it in place. It has its own reticle |
+| Cinder | Harlan PG-12 | **Embers**: sets targets on fire; an enemy that falls to it spreads the flames to everyone within 4 blocks |
+| Hanami | Tamahagane Katana | **Petal Storm**: every kill gives back 1.5 hearts and recharges the dash at once |
 
-The Opus is a CR-556 that broke and was mended with gold. It was designed by Claude, the AI that builds this add-on together with its author. Its values are in `UNIQUES`, in `scripts/config.js`.
+![Opus](docs/unique-opus.png)
+
+The Opus is a CR-556 that broke and was mended with gold: it is the weapon of Claude, the AI that builds this add-on together with its author and that designed these five. All the values are in `UNIQUES`, in `scripts/config.js`.
 
 ## Carrying a second weapon
 

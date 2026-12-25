@@ -1,7 +1,7 @@
 // UltimateCraft: Guns Expansion - game logic. Tweak damage, fire rate and ammo in scripts/config.js
 import { world, system, EquipmentSlot, EntityDamageCause, GameMode, ItemStack, MolangVariableMap, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, EntitySwingSource, HudElement, HudVisibility } from "@minecraft/server";
 import { GUNS, MELEE, AMMO, EXPLOSIONS, FLAMES, GEAR, VESTS, MODS, SKINS, UNIQUES, SOUND_LEAD, GRENADES, MEDICINE, MATERIALS, TITANIUM, MASTERY } from "./config.js";
-import { parse, statsOf, hudOf } from "./mods.js";
+import { parse, statsOf, bladeOf, hudOf } from "./mods.js";
 import { registerBenches, pointsAtBench } from "./benches.js";
 import { perksOf, shieldFromBlast } from "./gear.js";
 import { setupGrenades, throwGrenade, countGrenades, burnGround } from "./grenades.js";
@@ -59,7 +59,7 @@ const crosshair = (n, open = 0) => `§0§${n.toString(16)}§${open}§r`;
 /** view through a scope: 1..6, an image of the HUD as tall as the screen */
 const scopeView = (n) => `§2§${n}§2§r`;
 const markOf = (p) => { const m = stateOf(p).mark; return system.currentTick < m.until ? `§1§${m.kind}§1§r` : ""; };
-const showBlade = (p, id) => attempt(() => p.onScreenDisplay.setActionBar(`ars:${hudOf(id, stateOf(p).skin)}${crosshair(8)}${markOf(p)}`));
+const showBlade = (p, id) => attempt(() => p.onScreenDisplay.setActionBar(`ars:${hudOf(id, stateOf(p).skin, stateOf(p).unique)}${crosshair(8)}${markOf(p)}`));
 function refresh(p) { const s = stateOf(p), id = s.weapon; if (GUNS[id]) showHud(p, id, !!s.reload); else if (MELEE[id]) showBlade(p, id); else if (GRENADES[id]) showCount(p, id); else if (isDetonator(id)) showDetonator(p); }
 /** X on the crosshair: 1 hit, 2 head, 3 kill */
 function hitMark(p, kind) {
@@ -82,7 +82,7 @@ function showHud(p, id, reloading = false) {
   const aiming = p.isSneaking && !reloading && !g.openAim, sight = !aiming ? crosshair(g.crosshair, stateOf(p).open) : g.scope ? scopeView(g.view) : crosshair(g.aimDot);
   const bonus = g.streak ? streakBonus(p, g) : 1; // gift of a unique weapon
   const color = reloading ? "§6" : n === 0 ? "§c" : n <= g.magazine * 0.25 ? "§e" : "§f";
-  p.onScreenDisplay.setActionBar(`ars:${hudOf(id, stateOf(p).skin, stateOf(p).unique)}${color}${n}§7 / ${r}${!infinite && r === 0 ? `\n§c${AMMO[g.ammo]}` : ""}${bonus > 1 ? `\n§6+${Math.round(bonus * 100 - 100)}%` : ""}${sight}${markOf(p)}`);
+  p.onScreenDisplay.setActionBar(`ars:${hudOf(id, stateOf(p).skin, stateOf(p).unique)}${color}${n}§7 / ${r}${!infinite && r === 0 ? `\n§c${AMMO[g.ammo]}` : ""}${bonus > 1 ? `\n§6+${Math.round(bonus * 100 - 100)}%` : g.lastRound && n === 1 && !reloading ? `\n§6x${g.lastRound}` : ""}${sight}${markOf(p)}`);
 }
 
 // ---------------------------------------------------------------- player animations
@@ -166,8 +166,23 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource }) => {
   const p = /** @type {import("@minecraft/server").Player} */ (killer), s = stateOf(p), weapon = fresh && b.by === p.id ? b.weapon : now - s.usedAt < 100 ? s.used : ""; if (!weapon) return;
   hitMark(p, 3); if (!GUNS[weapon] && !MELEE[weapon]) return;
   if (e.typeId !== "minecraft:player" && !attempt(() => e.matches({ families: ["monster"] }))) return; // farm animals teach nothing
+  if (s.unique && s.weapon === weapon) killGift(p, s, weapon, e);
   if (addKill(p, weapon) && s.weapon === weapon && GUNS[weapon]) s.gun = improve(statsOf(weapon, parse(s.raw).code, s.unique), rankOf(p, weapon));
 });
+/** gifts of the unique weapons that need a kill: flames that spread, or petals that heal and recharge the special move */
+function killGift(p, s, weapon, dead) {
+  const g = GUNS[weapon] ? s.gun : bladeOf(weapon, s.unique), at = attempt(() => dead.location), dim = p.dimension;
+  if (g?.ember && at) {
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; particle(dim, i % 2 ? "fiammata" : "brace", add(at, { x: Math.cos(a) * .7, y: .4 + (i % 3) * .4, z: Math.sin(a) * .7 }), { x: Math.cos(a), y: .6, z: Math.sin(a) }); }
+    for (const e of attempt(() => dim.getEntities({ location: at, maxDistance: g.ember.radius })) ?? []) if (e.id !== dead.id && isTarget(e, p) && (e.typeId !== "minecraft:player" || world.gameRules.pvp)) attempt(() => e.setOnFire(g.ember.seconds, true));
+    attempt(() => dim.playSound("arsenale.gran_vampata", at, { volume: 1, pitch: 1.15 }));
+  }
+  if (g?.bloom) {
+    attempt(() => { const h = p.getComponent("minecraft:health"); if (h.currentValue > 0) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + g.bloom.heal)); });
+    s.specials[weapon] = 0; attempt(() => p.startItemCooldown(specialCategory(weapon), 0)); attempt(() => p.playSound("arsenale.dono", { volume: .5, pitch: 1.2 }));
+    if (at) for (let i = 0; i < 6; i++) particle(dim, "petalo", add(at, { x: 0, y: .5 + i * .25, z: 0 }), { x: 0, y: .4, z: 0 });
+  }
+}
 /** part of a bullet that gets through the vest */
 function throughVest(e) {
   if (e.typeId !== "minecraft:player") return 1;
@@ -237,6 +252,15 @@ function farAway(dim, from, id, volume) {
 }
 
 // ---------------------------------------------------------------- shooting
+/** gifts of the unique weapons that act on whoever is hit: cold or fire */
+function shotGift(g, dim, { e, point, headshot }) {
+  if (!e.isValid) return;
+  if (g.ember) { attempt(() => e.setOnFire(g.ember.seconds, true)); particle(dim, "brace", point, { x: 0, y: .6, z: 0 }); }
+  if (g.frost) {
+    attempt(() => e.addEffect("slowness", g.frost.seconds * 20, { amplifier: 2, showParticles: false })); particle(dim, "gelo", point, { x: 0, y: .3, z: 0 });
+    if (headshot) { attempt(() => e.addEffect("slowness", Math.round(g.frost.head * 20), { amplifier: 9, showParticles: false })); attempt(() => e.addEffect("weakness", Math.round(g.frost.head * 20), { amplifier: 4, showParticles: false })); for (let i = 0; i < 3; i++) particle(dim, "gelo", add(e.location, { x: 0, y: .4 + i * .6, z: 0 }), { x: 0, y: .2, z: 0 }); attempt(() => dim.playSound("random.glass", point, { volume: .7, pitch: 1.4 })); }
+  }
+}
 /** @param {boolean} [follows] a shot that comes from an earlier press: the rest of a burst, or the end of a charge */
 function fire(p, id, follows = false) {
   const s = stateOf(p), g = gunOf(p, id), now = system.currentTick, dim = p.dimension;
@@ -254,6 +278,7 @@ function fire(p, id, follows = false) {
   const kick = g.recoil * (rested ? .4 : 1) * (ghillie ? .6 : 1);
   if (g.burst && !follows) for (let k = 1; k < g.burst; k++) system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id) fire(p, id, true); }, k * 2);
   const right = normalize(cross(view, { x: 0, y: 1, z: 0 })), muzzle = add(add(add(head, view, 1.1), right, p.isSneaking ? 0 : .28), { x: 0, y: p.isSneaking ? -.12 : -.22, z: 0 });
+  const finale = g.lastRound && rounds(p, id) === 0 ? g.lastRound : 1; if (finale > 1) playSound(p, "arsenale.dono", .8, .6); // gift: the last round of the cylinder
   const hits = new Map(); let practice; // practice = what the shot does to a Range Target
   if (g.flames) spray(p, s, g, head, view, muzzle, now);
   else if (g.blast || g.arrow) launch(p, g, add(head, view, .6), scatter(view, spread));
@@ -267,17 +292,17 @@ function fire(p, id, follows = false) {
       const headshot = !!t && point.y > t.y - .28 && h.entity.typeId !== "minecraft:ender_dragon";
       const falloff = Math.max(.45, 1 - Math.max(0, h.distance / g.range - .4) * .9);
       const o = hits.get(h.entity.id) ?? { e: h.entity, q: 0, headshot: false, point };
-      o.q += g.damage * streakBonus(p, g, h.entity.id) * falloff * (headshot ? 1.6 : 1) * (n ? .6 : 1); o.headshot ||= headshot; hits.set(h.entity.id, o);
+      o.q += g.damage * finale * streakBonus(p, g, h.entity.id) * falloff * (headshot ? 1.6 : 1) * (n ? .6 : 1); o.headshot ||= headshot; hits.set(h.entity.id, o);
       if (n === g.pierce - 1) { end = h.distance; impact = undefined; }
     });
     if (g.charge) beam(dim, muzzle, add(head, d, end));
     else if (g.pellets === 1 || i % 3 === 0) particle(dim, "tracciante", add(muzzle, d, .6), normalize(add(add(head, d, end), muzzle, -1)), { vel: 140, vita: Math.max(.02, Math.min(1, end / 140)) });
-    if (impact && b?.block.typeId === TARGET) { const a = aimAt(b.block, head, d); if (a) { const bull = a.r < BULL; practice ??= { block: b.block, damage: 0, bull: false, at: a.at }; practice.damage += g.damage * streakBonus(p, g, "range_target") * Math.max(.45, 1 - Math.max(0, end / g.range - .4) * .9) * (bull ? 1.6 : 1); practice.bull ||= bull; impact = undefined; } }
+    if (impact && b?.block.typeId === TARGET) { const a = aimAt(b.block, head, d); if (a) { const bull = a.r < BULL; practice ??= { block: b.block, damage: 0, bull: false, at: a.at }; practice.damage += g.damage * finale * streakBonus(p, g, "range_target") * Math.max(.45, 1 - Math.max(0, end / g.range - .4) * .9) * (bull ? 1.6 : 1); practice.bull ||= bull; impact = undefined; } }
     if (impact && b) { const n = NORMALS[b.face] ?? NORMALS.Up, q = add(impact, n, .02); particle(dim, "foro", q, n); particle(dim, "scintille", q, n); if (i === 0) attempt(() => dim.playSound("hit.stone", q, { volume: .5, pitch: 1.4 })); }
   }
   if (practice) scoreTarget(p, practice);
   let headshot = false, landed = false, struck = practice ? "range_target" : "";
-  for (const [target, o] of hits) if (hurt(o.e, o.q * throughVest(o.e), p)) { landed = true; struck ||= target; headshot ||= o.headshot; particle(dim, "colpito", o.point, view); }
+  for (const [target, o] of hits) if (hurt(o.e, o.q * throughVest(o.e), p)) { landed = true; struck ||= target; headshot ||= o.headshot; particle(dim, "colpito", o.point, view); if (g.frost || g.ember) shotGift(g, dim, o); }
   if (landed && headshot) hitMark(p, 2);
   if (g.streak && struck) addToStreak(p, g, struck);
   if (g.refund && !struck && Math.random() < g.refund) setRounds(p, id, rounds(p, id) + 1); // a miss can come back
@@ -444,7 +469,7 @@ const SPECIALS = {
   homerun: { hit: 7, run(p, w) { for (const e of nearby(p, 4, 100)) { hurt(e, w.damage * 1.2, p); push(e, p, 3.2, .7); thud(p, .7, 1.5); } } },
 };
 function useSpecial(p, id) {
-  const w = MELEE[id], s = stateOf(p), now = system.currentTick, move = SPECIALS[w.special]; if (!move || now < (s.specials[id] ?? 0)) return;
+  const s = stateOf(p), w = bladeOf(id, s.unique), now = system.currentTick, move = SPECIALS[w.special]; if (!move || now < (s.specials[id] ?? 0)) return;
   const wait = Math.round(w.cooldown * 20 * (1 - MASTERY.cooldown * rankOf(p, id))); using(p, id); s.specials[id] = now + wait; s.lastSwing = now + 8; attempt(() => p.startItemCooldown(specialCategory(id), wait));
   playOnce(p, `${id}.mossa`, "azione", 0);
   system.runTimeout(() => { if (p.isValid) playSound(p, w.heavy ? "arsenale.fendente_pesante" : "arsenale.fendente", 1); }, Math.max(1, move.hit - 3));
@@ -512,7 +537,7 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
 });
 
 world.afterEvents.entityHitBlock.subscribe(({ damagingEntity: p, hitBlock }) => {
-  if (hitBlock.typeId !== TARGET || p.typeId !== "minecraft:player") return; const q = /** @type {import("@minecraft/server").Player} */ (p), w = MELEE[heldWeapon(q)]; if (!w) return;
+  if (hitBlock.typeId !== TARGET || p.typeId !== "minecraft:player") return; const q = /** @type {import("@minecraft/server").Player} */ (p), held = parse(heldItem(q)), w = MELEE[held.id] && bladeOf(held.id, held.unique); if (!w) return;
   scoreTarget(q, { damage: w.damage, bull: false, at: add(hitBlock.location, { x: .5, y: .6, z: .5 }) });
 });
 /** how open the crosshair should be: running, jumping and long bursts open it, crouching closes it */
@@ -613,7 +638,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
       if (category === "medical") return Object.keys(MEDICINE).forEach((k) => give(k, 16));
       if (category === "materials") return MATERIALS.forEach((k) => give(k, 64));
       if (category === "manual") return give("field_manual");
-      if (category === "uniques") return Object.entries(UNIQUES).forEach(([n, u]) => { give(`${u.weapon}_u${n}`, 1); give(u.module, 1); give(`muni_${GUNS[u.weapon].ammo}`, 128); });
+      if (category === "uniques") return Object.entries(UNIQUES).forEach(([n, u]) => { give(`${u.weapon}_u${n}`, 1); give(u.module, 1); if (GUNS[u.weapon]) give(`muni_${GUNS[u.weapon].ammo}`, 64); });
       if (category === "coatings") return Object.values(SKINS).forEach((k) => give(k.item, 16));
       if (category === "gear") return GEAR.forEach((k) => give(k));
       if (category === "melee") return Object.keys(MELEE).forEach((k) => give(k));

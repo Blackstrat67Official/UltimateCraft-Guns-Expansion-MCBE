@@ -53,11 +53,17 @@ def r_railgun(v):
 def r_termico(v):
     [v.riga(sx*.62,sy*.52,sx*.62,sy*.42,.006,col=(255,170,70)) or v.riga(sx*.62,sy*.52,sx*.52,sy*.52,.006,col=(255,170,70)) for sx in(1,-1) for sy in(1,-1)]
     croce(v,.08,.40,.004); [v.riga(s*(.12+i*.07),-.012,s*(.12+i*.07),.012,.004) for i in range(5) for s in(1,-1)]
+def r_polare(v):   # la stella polare al centro, il Grande Carro in basso a sinistra che la indica
+    croce(v,.16,.95,.0028,.66,.012); v.anello(.44,.0028); [v.riga(.44*math.cos(a*D),.44*math.sin(a*D),(.47 if a%30 else .50)*math.cos(a*D),(.47 if a%30 else .50)*math.sin(a*D),.0028) for a in range(0,360,10)]
+    for i in range(1,6): [v.riga(s*(.16+i*.055),-.013,s*(.16+i*.055),.013,.0028) for s in(1,-1)]; v.riga(-.016,.16+i*.055,.016,.16+i*.055,.0028)
+    [v.riga(*a,*b,.0022,op=.55) for a,b in zip(CARRO,CARRO[1:]+CARRO[3:4])]
+CARRO=[(-.66,.30),(-.585,.265),(-.52,.30),(-.45,.335),(-.44,.415),(-.335,.425),(-.31,.335)]
 # luci: rettangoli (x, y, larghezza, altezza, gradi) in frazioni di mezza lente
 _x=lambda v,l,s:[(d*(v+l/2),0,l,s,0) for d in(1,-1)]+[(0,d*(v+l/2),s,l,0) for d in(1,-1)]
 OTTICHE={'caccia':(r_caccia,'rosso',[(0,0,.011,.011,45)]+_x(.012,.05,.0035)),'mildot':(r_mildot,'rosso',[(0,0,.009,.009,45)]+_x(.012,.10,.0035)+[(0,q*.055,.008,.008,45) for q in(4,6,8)]),
  'scala':(r_scala,'rosso',[(s*.026,.026,.074,.0085,s*45) for s in(1,-1)]),'balestra':(r_balestra,'rosso',[(0,0,.012,.012,45)]+[(0,caduta(d),.008,.008,45) for d in TACCHE]),
  'railgun':(r_railgun,'ciano',[(0,0,.014,.014,45)]+_x(.05,.06,.005)),'termico':(r_termico,'arancio',[(0,0,.013,.013,45)]+_x(.03,.045,.005))}
+OTTICHE['polare']=(r_polare,'ciano',[(0,0,.012,.012,45)]+[(0,0,l,.0045,a) for l,a in((.17,0),(.17,90),(.085,45),(.085,135))]+[(x,y,.012,.012,45) for x,y in CARRO])
 OTTICA_DI={'aquila':'caccia','artico':'mildot','tuono':'mildot','drago':'scala','svk63':'scala','xb4':'balestra','rg1':'railgun','a_scope':'scala','n_thermal':'termico'}
 def texture(t):
     v=Vista(); r=v.r; OTTICHE[t][0](v); S=lambda a,b:(lambda u:u*u*(3-2*u))(np.clip((r-a)/(b-a),0,1))
@@ -88,4 +94,4 @@ if __name__=='__main__':
     import sys; bg=cv2.imread(sys.argv[2])[...,:3]; H,W=720,1560; T=[]
     for t in OTTICHE:
         im=cv2.resize(bg,(W,H),interpolation=cv2.INTER_AREA).astype(float); v=cv2.resize(vista(t),(H,H),interpolation=cv2.INTER_AREA).astype(float); a=v[...,3:]/255; x=(W-H)//2; im[:,x:x+H]=im[:,x:x+H]*(1-a)+v[...,[2,1,0]]*a; im[:,:x]=im[:,x+H:]=(4,3,3); T.append(cv2.resize(im,(W//2,H//2),interpolation=cv2.INTER_AREA))
-    cv2.imwrite(sys.argv[1],np.vstack([np.hstack(T[r:r+2]) for r in range(0,6,2)]))
+    cv2.imwrite(sys.argv[1],np.vstack([np.hstack(T[r:r+2]) for r in range(0,len(T)-1,2)]))

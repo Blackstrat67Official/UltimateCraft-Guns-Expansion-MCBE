@@ -7,7 +7,7 @@ def figura(m,W=128,H=64,chiara=False):   # chiara: contorno e luce in piu' per l
     k=min((W-8)/(b[0]-a[0]),(H-8)/(b[1]-a[1])); t=Tela(W,H,6); t.disegna(m,M4(R,(W/2/k-4/k-b[0],-c[1],0)),orto=k,salta=('fiamma','ottica')); im=t.fine().astype(float)
     im[...,:3]=np.clip(im[...,:3]*(1.5 if chiara else 1.35)+(20 if chiara else 14),0,255); al=np.where(im[...,3]>80,255,0).astype(np.uint8); bordo=cv2.dilate(al,np.ones((3,3),np.uint8))
     o=np.zeros((H,W,4),np.uint8); o[bordo>0]=(136,142,150,235) if chiara else (12,12,14,215); o[al>0]=np.dstack([im[...,:3],np.full((H,W),255)])[al>0]; return o
-from granate import GRANATE
+from granate import GRANATE; from ottiche import OTTICHE
 from mediche import MEDICHE
 hud_detonatore=lambda:f"{len(IDS)+len(GRANATE)+len(MEDICHE)+1:03d}"
 hud_medica=lambda k:f"{len(IDS)+len(GRANATE)+list(MEDICHE).index(k)+1:03d}"
@@ -66,7 +66,7 @@ def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
      # vista del cannocchiale: quadrata, alta quanto lo schermo, con il nero tutto attorno (quadrati anche quelli: il gioco non deforma le immagini, le tiene in proporzione). Sta sotto a cuori e barra degli oggetti
      "ars_vista":{"type":"image","size":["100%","100%"],"$segno|default":"§2§1§2§r","$tex|default":"textures/ui/arsenale/ottica_1","texture":"$tex","bilinear":True,"propagate_alpha":True,"visible":"(not (($atext - $segno) = $atext))","controls":[
         {k:{"type":"image","size":s,"texture":"textures/ui/arsenale/nero","anchor_from":a,"anchor_to":b,"offset":o}} for k,s,a,b,o in(("sinistra",["300%","300%"],"left_middle","right_middle",[1,0]),("destra",["300%","300%"],"right_middle","left_middle",[-1,0]),("sopra",["300%","300%"],"top_middle","bottom_middle",[0,0]),("sotto",["300%","300%"],"bottom_middle","top_middle",[0,0]))]},
-     "ars_viste":{"type":"panel","size":["100%y","100%"],"anchor_from":"center","anchor_to":"center","layer":0,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[{f"v{k}@hud.ars_vista":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(1,7)]},
+     "ars_viste":{"type":"panel","size":["100%y","100%"],"anchor_from":"center","anchor_to":"center","layer":0,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[{f"v{k}@hud.ars_vista":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(1,len(OTTICHE)+1)]},
      "ars_fabbrica_viste":{"type":"panel","layer":0,"factory":{"name":"hud_actionbar_text_factory","control_ids":{"hud_actionbar_text":"hud_actionbar_text@hud.ars_viste"}}},
      "ars_hud":{"type":"panel","size":["100%","100%"],"layer":31,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[
         {"riquadro":{"type":"panel","size":[120,90],"anchor_from":"top_right","anchor_to":"top_right","offset":[-6,6],"propagate_alpha":True,"controls":[{f"a{n}@hud.ars_arma":{"$id":"ars:"+n,"$tex":"textures/ui/arsenale/"+n}} for n in TUTTI]}},

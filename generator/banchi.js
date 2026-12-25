@@ -4,7 +4,7 @@ import { system, world, ItemStack } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { BENCHES, MATERIALS } from "./recipes.js";
 import { GUNS, MELEE, MODS, AMMO, SKINS, UNIQUES } from "./config.js";
-import { parse, itemOf, fits as modFits, hasSlot, mounted, withMod, statsOf, bars, nameOf, SLOTS, SKIN_SLOT } from "./mods.js";
+import { parse, itemOf, fits as modFits, hasSlot, mounted, withMod, statsOf, bladeOf, bars, nameOf, SLOTS, SKIN_SLOT } from "./mods.js";
 
 const TITLE = "§u§c§g§e", SELECTED = "§0§1", READY = "§0§2", LOCKED = "§0§3"; // invisible marks read by the window
 const TABS = 8, CELLS = 20, COSTS = 8;
@@ -85,7 +85,7 @@ const iconOf = (w) => `textures/items/arsenale/${w.id}${w.unique ? `_u${w.unique
 const labelOf = (w) => nameOf(w.id, w.skin, w.unique);
 const pieceName = (item) => MODS[item]?.name ?? Object.values(SKINS).find((s) => s.item === item)?.name ?? "";
 const describe = (w) => { if (w.unique) return UNIQUES[w.unique].short; if (!GUNS[w.id]) return "A melee weapon takes a coating only."; const g = statsOf(w.id, w.code); return `${g.magazine} rounds, ${AMMO[g.ammo]}`; };
-const meleeBars = (id) => [["Damage", MELEE[id].damage / 14], ["Special", Math.max(.1, 1 - MELEE[id].cooldown / 10)]];
+const meleeBars = (w) => { const b = bladeOf(w.id, w.unique); return [["Damage", Math.min(1, b.damage / 14)], ["Special", Math.max(.1, 1 - b.cooldown / 10)]]; };
 function buildInstallForm(p, bench, view) {
   const weapons = carriedWeapons(p); view.cell = Math.max(0, Math.min(view.cell, weapons.length - 1)); const w = weapons[view.cell];
   const slots = Array.from({ length: SLOT.total }, () => ["", undefined]);
@@ -93,7 +93,7 @@ function buildInstallForm(p, bench, view) {
   slots[SLOT.category] = ["Your weapons"]; slots[SLOT.message] = [w ? view.message : "Carry a weapon to modify it here."];
   weapons.forEach((g, i) => { slots[SLOT.cell + i] = [labelOf(g) + (i === view.cell ? SELECTED : ""), iconOf(g)]; });
   if (w) {
-    const list = GUNS[w.id] ? bars(statsOf(w.id, w.code, w.unique)) : meleeBars(w.id);
+    const list = GUNS[w.id] ? bars(statsOf(w.id, w.code, w.unique)) : meleeBars(w);
     slots[SLOT.about] = [w.unique ? "Nothing fits this one" : "Pieces you carry"]; slots[SLOT.result] = [labelOf(w), `textures/ui/ucge/${w.id}${w.unique ? `_u${w.unique}` : w.skin ? `_s${w.skin}` : ""}`]; slots[SLOT.name] = [labelOf(w)];
     carriedPieces(p, w).forEach((k, i) => { slots[SLOT.cell + WEAPON_CELLS + i] = [k.name, `textures/items/arsenale/${k.item}`]; });
     wornBy(w).forEach((k, i) => { slots[SLOT.cost + i] = [(w.unique && i === SKIN_SLOT ? "Module" : SLOTS[i]) + (takes(w, i) ? "" : LOCKED), k ? `textures/items/arsenale/${k}` : undefined]; });
@@ -108,8 +108,8 @@ function change(p, w, slot, value, unique = 0) {
   const c = container(p), old = c.getItem(w.slot); if (!old || parse(old.typeId).id !== w.id) return false;
   const code = slot === SKIN_SLOT ? w.code : withMod(w.code, slot, value), skin = slot === SKIN_SLOT ? value : w.skin;
   const fresh = new ItemStack(itemOf(w.id, code, skin, unique), 1); if (old.nameTag) fresh.nameTag = old.nameTag;
-  if (unique) fresh.setLore(["§6Unique weapon", ...UNIQUES[unique].lore.map((x) => `§7${x}`)]); else if (GUNS[w.id]) fresh.setLore(mounted(w.id, code).filter(Boolean).map((k) => `§7${MODS[k].name}`)); else fresh.setLore(old.getLore());
-  const wear = old.getComponent("minecraft:durability"), wearNow = fresh.getComponent("minecraft:durability"); if (wear && wearNow) wearNow.damage = wear.damage;
+  if (unique) fresh.setLore(["§6Unique weapon", ...UNIQUES[unique].lore.map((x) => `§7${x}`)]); else if (GUNS[w.id]) fresh.setLore(mounted(w.id, code).filter(Boolean).map((k) => `§7${MODS[k].name}`)); else fresh.setLore(w.unique ? [] : old.getLore());
+  const wear = old.getComponent("minecraft:durability"), wearNow = fresh.getComponent("minecraft:durability"); if (wear && wearNow) wearNow.damage = Math.min(wear.damage, wearNow.maxDurability - 1);
   const spells = old.getComponent("minecraft:enchantable")?.getEnchantments() ?? []; if (spells.length) fresh.getComponent("minecraft:enchantable")?.addEnchantments(spells);
   fresh.keepOnDeath = old.keepOnDeath; fresh.lockMode = old.lockMode; c.setItem(w.slot, fresh); return true;
 }

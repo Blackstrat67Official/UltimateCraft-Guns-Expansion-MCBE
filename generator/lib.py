@@ -313,7 +313,7 @@ def dipingi(q,f,w,h,ao,P,N,nas):
         lum+=e*bd*.30*np.clip(.3+1.5*(us-.35),.1,1)*np.clip(ao*1.4-.2,0,1)
     if tipo in('metallo','polimero','legno'): lum-=np.clip(.62-ao,0,1)*.35*(.6+.8*md)      # sporco negli angoli
     if q.dec: lum,col=q.dec(f,w,h,lum,col)
-    if mot: col=col/100*mot[1](Pm)
+    if mot: col=col/100*(mot[1][q.mat] if isinstance(mot[1],dict) else mot[1])(Pm)
     out=col*lum[:,None]
     if luc>.3: out+=np.clip(nl,0,1)[:,None]**8*luc*26
     return np.clip(out,0,255),a
@@ -334,7 +334,7 @@ def marchi(m,L,ao,na,sl,d):
             K=np.kron(T,np.ones((scala,scala),bool)); H_,W_=K.shape
             for (i,f,w,h,n,u,v),(a0,a1) in zip(L,sl):
                 q=m.cubi[i]; nn=q.R@n
-                if q.bone not in('corpo','carrello','canne','tamburo') or nn[0]*(1 if lato=='east' else -1)<.999 or q.mat in PIATTI or MAT[q.mat][4] not in('metallo','polimero') or w<W_+4 or h<H_+2 or H_>max(9,d*1.05): continue
+                if q.bone not in('corpo','carrello','canne','tamburo') or nn[0]*(1 if lato=='east' else -1)<.999 or q.mat in PIATTI or (m.info.get('marchi_lisci') and MOTIVO[0] and q.mat in MOTIVO[0][0]) or MAT[q.mat][4] not in('metallo','polimero') or w<W_+4 or h<H_+2 or H_>max(9,d*1.05): continue
                 A=ao[a0:a1].reshape(h,w).astype(np.float32); B=(na[a0:a1].reshape(h,w)|(A<.36)).astype(np.float32); k=(W_+2,H_)
                 bm=cv2.boxFilter(B,-1,k,normalize=False,anchor=(0,0),borderType=cv2.BORDER_CONSTANT)[:h-H_+1,:w-W_-1]
                 if bm.size==0 or bm.min()>.5: continue

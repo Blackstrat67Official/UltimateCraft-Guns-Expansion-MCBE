@@ -89,7 +89,7 @@ cg=open(BP+'/scripts/config.js').read(); print('puntatori usati',sorted({int(x) 
 sd=J(RP+'/sounds/sound_definitions.json')['sound_definitions']; fs=[x['name'] for v in sd.values() for x in v['sounds']]
 print('suoni',len(sd),'eventi',len(fs),'file; file senza evento',len(glob.glob(RP+'/sounds/arsenale/*.ogg'))-len(set(fs))); [print('file mancante',x) for x in fs if not os.path.exists(f'{RP}/{x}.ogg')]
 sc=''.join(open(p).read() for p in glob.glob(BP+'/scripts/*.js')); cf=open(BP+'/scripts/config.js').read(); vuole={x for x in re.findall(r'(?:sound\(\w+\.?\w*, |game\.playSound\(p, "arsenale\.)"?(gran_\w+)"',sc)}|{x for x in re.findall(r'"arsenale\.(\w+)"',sc)}|set(re.findall(r'"(segno_\w+)"',sc))|{x for x in re.findall(r'\[[\d.]+, "(\w+)"\]',cf)}|set(re.findall(r'"action": "(\w+)"',cf))
-vuole|={'sparo_'+x for x in re.findall(r'"sound": "(\w+)", "streak"',cf)}
+vuole|={'sparo_'+x for x in re.findall(r'"stats": \{[^\n]*?"sound": "(\w+)"',cf)}
 for g_ in re.findall(r'"sound": "(\w+)", "tail": "(\w+)", "quiet": "(\w+)"',cf): vuole|={'sparo_'+g_[0],'sparo_sil_'+g_[2]}|{f'coda_{a_}_{t_}' for a_ in('aperto','stanza','grotta') for t_ in(g_[1],'silenziata')}|({'lontano_'+g_[1]} if g_[1]!='silenziata' else set())
 [print('suono inesistente',x) for x in sorted(vuole) if 'arsenale.'+x not in sd]; print('suoni mai usati',sorted(k[9:] for k in sd if k[9:] not in vuole))
 # libro: posti uguali fra script e finestra, figure presenti; granate: entita', modelli, icone del riquadro

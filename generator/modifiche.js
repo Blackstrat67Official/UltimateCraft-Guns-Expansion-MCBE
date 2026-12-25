@@ -38,7 +38,7 @@ export function statsOf(id, code) {
     if (m.magazine) g.magazine = Math.round(g.magazine * m.magazine);
     if (m.pellets) g.pellets = Math.round(g.pellets * m.pellets);
     if (m.blast && g.blast) g.blast = { ...g.blast, radius: g.blast.radius * m.blast };
-    if (m.slot === 0) { g.scope = !!m.scope; g.altSight = !m.scope; if (m.fovSet) g.fov = Math.min(base.scope ? base.fov : m.fovSet, m.fovSet); else g.fov = Math.max(30, (base.scope ? 50 : base.fov) + (m.fov ?? 0)); }
+    if (m.slot === 0) { g.scope = !!m.scope; g.altSight = !m.scope; g.view = m.view; g.aimDot = 13; if (m.fovSet) g.fov = Math.min(base.scope ? base.fov : m.fovSet, m.fovSet); else g.fov = Math.max(30, (base.scope ? 50 : base.fov) + (m.fov ?? 0)); }
     if (m.silenced) { g.sound = `sil_${g.quiet}`; g.tail = "silenziata"; g.silenced = true; }
     for (const v of ["laser", "thermal", "bipod", "guided"]) if (m[v]) g[v] = true;
   }

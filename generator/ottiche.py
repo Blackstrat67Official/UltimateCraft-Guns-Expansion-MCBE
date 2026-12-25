@@ -1,5 +1,5 @@
-"""Vista attraverso i cannocchiali: un piano a se', con texture propria da 1024 pixel e trasparenze sfumate (entity_alphablend).
-Ogni ottica ha il suo reticolo; il centro e' illuminato, cosi' si vede anche di notte. Origine al centro, 10 unita' = lato della texture."""
+"""Vista attraverso i cannocchiali: immagini da 1008 pixel, alte quanto lo schermo, disegnate da ui/hud_screen.json quando si mira.
+Ogni ottica ha il suo reticolo; il centro e' illuminato, cosi' si vede anche di notte. """
 from lib import *
 N_=1008; LENTE=.925; MEZZO=N_/2   # il bordo destro della texture tiene i campioni di colore
 TINTE={'rosso':(255,46,38),'ciano':(70,226,255),'arancio':(255,150,40),'nero':(4,4,5)}
@@ -41,7 +41,7 @@ def r_scala(v):
     P=[(-.62+.30*t,.56-.20*(1-(1-t)**2.0)*-1*-1) for t in np.linspace(0,1,14)]; [v.riga(*a,*b,.0035) for a,b in zip(P,P[1:])]; v.riga(-.62,.60,-.32,.60,.0035); [v.scritta(str(n),x,.555-.20*(1-(1-(x+.62)/.30)**2)-.026,.46) for n,x in((8,-.56),(6,-.47),(4,-.36))]
 def caduta(d,vel=3.4,g=.018,fov=32):
     """posizione della tacca per un bersaglio a d blocchi: caduta del dardo (SPECIALI in dati.py) vista con lo zoom della balestra (fov in dati.py)"""
-    t=d/vel; return .5*g*t*t/d/math.tan(fov/2*D)*(7.3*math.tan(70.25/2*D))/5
+    t=d/vel; return .5*g*t*t/d/math.tan(fov/2*D)
 TACCHE=(30,50,70,90)
 def r_balestra(v):
     v.anello(.66,.004); croce(v,.66,.95,.018); [v.riga(s*.03,0,s*.16,0,.005) for s in(1,-1)]
@@ -71,30 +71,21 @@ def texture(t):
     o=np.zeros((1024,1024,4),np.uint8); o[:N_,:N_]=np.dstack([v.c,v.a*255]).round().clip(0,255)
     for i,(n,c) in enumerate(TINTE.items()): o[i*16:i*16+16,N_+2:]=(*c,255 if n=='nero' else 26)
     o[N_:]=(3,3,4,255); return o
-def modello(t):
-    m=Modello('ottica_'+t); m.W=1024; k=list(TINTE); camp=lambda n:{'south':(N_+6,k.index(n)*16+4,8,8)}
-    with m.osso('ottica',(0,0,0)):
-        q=m.b((0,0,0),(10,10,.02),'nero',facce=['south'],bordo=False); q.uv={'south':(0,0,N_,N_)}
-        for s in(1,-1):
-            for c,d in(((s*20,0,0),(30.02,70,.02)),((0,s*20,0),(10.02,30.02,.02))): q=m.b(c,d,'nero',facce=['south'],bordo=False); q.uv=camp('nero')
-    m.genitore['ottica_luce']='ottica'
-    with m.osso('ottica_luce',(0,0,0)):
-        for x,y,w,h,g in OTTICHE[t][2]: q=m.b((x*5,-y*5,.03),(w*5,h*5,.01),'nero',(0,0,-g),facce=['south'],bordo=False); q.uv=camp(OTTICHE[t][1])
-    return m
-RC_OTTICA="controller.render.arsenale.vista_ottica"
-def scrivi_ottiche(RP,J,ATT):
-    for t in OTTICHE:
-        p=f"{RP}/textures/entity/ucge_ottiche/{t}.png"; import os; os.makedirs(os.path.dirname(p),exist_ok=True); cv2.imwrite(p,texture(t)[...,[2,1,0,3]],[cv2.IMWRITE_PNG_COMPRESSION,9]); J(f"{RP}/models/entity/arsenale/ottica_{t}.geo.json",esporta_geo(modello(t),f"geometry.arsenale.ottica_{t}"))
-    si=f"(c.is_first_person ?? 0.0) && q.is_sneaking && !({ATT})"
-    J(f"{RP}/render_controllers/arsenale_ottiche.render_controllers.json",{"format_version":"1.8.0","render_controllers":{RC_OTTICA:{"geometry":"Geometry.ottica","materials":[{"*":"Material.ottica"},{"ottica_luce":"Material.luce"}],"textures":["Texture.ottica"],"part_visibility":[{"*":si}]}}})
-def aggiungi(d,t):
-    """la vista dell'ottica in un attachable"""
-    d['materials']['ottica']="entity_alphablend"; d['materials'].setdefault('luce',"entity_emissive_alpha"); d['textures']['ottica']=f"textures/entity/ucge_ottiche/{t}"; d['geometry']['ottica']=f"geometry.arsenale.ottica_{t}"; d['render_controllers']=[x for x in d['render_controllers'] if x!=RC_OTTICA]+[RC_OTTICA]
+numero=lambda id:list(OTTICHE).index(OTTICA_DI[id])+1
+def vista(t):
+    """la vista intera, con il centro acceso"""
+    g=texture(t)[:N_,:N_].astype(float)
+    for cx,cy,w,h,gr in OTTICHE[t][2]:
+        m=np.zeros((N_*2,N_*2),np.uint8); R=cv2.boxPoints(((float((MEZZO+cx*MEZZO)*2),float((MEZZO+cy*MEZZO)*2)),(max(3.,w*MEZZO*2),max(3.,h*MEZZO*2)),gr)); cv2.fillConvexPoly(m,np.round(R*16).astype(int),255,cv2.LINE_AA,4)
+        a=cv2.resize(m,(N_,N_),interpolation=cv2.INTER_AREA)[...,None]/255; g[...,:3]=g[...,:3]*(1-a)+np.array(TINTE[OTTICHE[t][1]])*a; g[...,3:]=np.maximum(g[...,3:],a*255)
+    return g.round().clip(0,255).astype(np.uint8)
+def scrivi_ottiche(RP,PNG):
+    """La vista e' un'immagine del riquadro (hud.py), non un modello in mano: il gioco non disegna in modo affidabile le trasparenze sfumate degli oggetti in prima persona, soprattutto con le Vibrant Visuals"""
+    for t in OTTICHE: PNG(f"{RP}/textures/ui/arsenale/ottica_{numero_t(t)}.png",vista(t))
+    PNG(f"{RP}/textures/ui/arsenale/nero.png",np.full((8,8,4),(3,3,4,255),np.uint8))
+numero_t=lambda t:list(OTTICHE).index(t)+1
 if __name__=='__main__':
-    import sys; bg=cv2.imread('/mnt/user-data/uploads/a0749c9f-image.jpg'); g2=cv2.imread('/mnt/user-data/uploads/4f757fb3-image.jpg'); T=[]
-    for i,t in enumerate(OTTICHE):
-        b=(g2[300:760,560:1020] if i%2==0 else bg[380:680,900:1200]); b=cv2.resize(b,(N_,N_),interpolation=cv2.INTER_LINEAR).astype(float); x=texture(t)[:N_,:N_].astype(float); a=x[...,3:]/255; im=x[...,:3][...,::-1]*a+b*(1-a)
-        for cx,cy,w,h,gr in OTTICHE[t][2]:
-            R=cv2.boxPoints(((float(MEZZO+cx*MEZZO),float(MEZZO+cy*MEZZO)),(max(1.5,w*MEZZO),max(1.5,h*MEZZO)),gr)); cv2.fillConvexPoly(im,np.round(R*16).astype(int),TINTE[OTTICHE[t][1]][::-1],cv2.LINE_AA,4)
-        T.append(cv2.resize(im,(640,640),interpolation=cv2.INTER_AREA))
-    cv2.imwrite(sys.argv[1],np.vstack([np.hstack(T[:3]),np.hstack(T[3:])]))
+    import sys; bg=cv2.imread(sys.argv[2])[...,:3]; H,W=720,1560; T=[]
+    for t in OTTICHE:
+        im=cv2.resize(bg,(W,H),interpolation=cv2.INTER_AREA).astype(float); v=cv2.resize(vista(t),(H,H),interpolation=cv2.INTER_AREA).astype(float); a=v[...,3:]/255; x=(W-H)//2; im[:,x:x+H]=im[:,x:x+H]*(1-a)+v[...,[2,1,0]]*a; im[:,:x]=im[:,x+H:]=(4,3,3); T.append(cv2.resize(im,(W//2,H//2),interpolation=cv2.INTER_AREA))
+    cv2.imwrite(sys.argv[1],np.vstack([np.hstack(T[r:r+2]) for r in range(0,6,2)]))

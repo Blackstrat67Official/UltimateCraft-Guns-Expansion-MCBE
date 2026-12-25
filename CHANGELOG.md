@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0
+- Hit marker on the crosshair, with its own sounds: white for a hit, red for the head, a red X with a skull for a kill.
+- The crosshair moves: it opens when you walk, run, jump or fire long bursts, and closes when you stand still or crouch. Long bursts are a little less accurate.
+- Weapon mastery: every weapon counts the monsters and players you defeat with it and goes through five ranks, from Trained (10) to Legend (300). Each rank gives slightly faster reloads, less recoil and tighter shots; melee weapons recharge their special move faster. Count and rank are on the page of the weapon in the Field Manual.
+- Range Target: a new block that shows the damage of every shot. The yellow centre counts as a head, and the chat sums up each series of shots.
+- New scopes, five times sharper, with soft edges and glass reflections, a different reticle for each kind of rifle and a lit centre that you can see at night. The marks of the crossbow show where the bolt lands at 30, 50, 70 and 90 blocks.
+- Handguns are held higher on the grip, in first and third person.
+
 ## 2.1.0
 - Every kind of weapon has its own crosshair, which takes the place of Minecraft's while you hold it: handguns, submachine guns, assault rifles, sniper rifles, shotguns, heavy weapons, launchers and grenades, melee, flamethrower, crossbow and railgun. It disappears while you aim down the sights.
 - The flamethrower sets blocks, grass and leaves on fire. The fire spreads only if the world allows it. Set `burnBlocks` to `false` in `scripts/config.js` to turn it off.

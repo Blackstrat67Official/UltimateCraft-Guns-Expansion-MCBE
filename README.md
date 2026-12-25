@@ -160,9 +160,33 @@ The Kessler Plate Carrier stops 30%, the Bulwark Armor 45%. This comes on top of
 
 ## Crosshairs
 
-While you hold a weapon, Minecraft's crosshair gives way to one made for that kind of weapon. It disappears while you aim down the sights.
+While you hold a weapon, Minecraft's crosshair gives way to one made for that kind of weapon. It disappears while you aim down the sights, opens when you run or fire long bursts, and marks every hit.
 
 ![Crosshairs](docs/crosshairs.png)
+
+## Scopes
+
+![Scopes](docs/scopes.png)
+
+## Weapon mastery
+
+Every weapon counts the monsters and players you defeat with it. The count and the rank are on its page in the Field Manual, and they are kept for each player.
+
+| Rank | Kills |
+|---|---|
+| Trained | 10 |
+| Skilled | 30 |
+| Veteran | 75 |
+| Elite | 150 |
+| Legend | 300 |
+
+Each rank gives 3% faster reloads, 4% less recoil and 4% tighter shots with that gun, or a special move that recharges 5% faster with a melee weapon. Change the numbers in `MASTERY` (`scripts/config.js`).
+
+## Range Target
+
+![Range Target](docs/target.png)
+
+A block that shows the damage of every shot, falloff included. The yellow centre counts as a head. When you stop, the chat sums up the series: hits, damage, damage per second, bullseyes and distance. Recipe: 4 planks, 2 sticks, 1 iron ingot, 1 red dye.
 
 ## Explosives
 

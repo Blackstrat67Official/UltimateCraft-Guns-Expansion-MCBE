@@ -2,15 +2,18 @@
  "format_version": "1.21.0",
  "minecraft:entity": {
   "description": {
-   "identifier": "arsenale:gr_sticky_lanciata",
+   "identifier": "arsenale:charge",
    "is_spawnable": false,
-   "is_summonable": true
-  },
-  "component_groups": {
-   "arsenale:ferma": {
-    "minecraft:physics": {
-     "has_gravity": false,
-     "has_collision": false
+   "is_summonable": true,
+   "properties": {
+    "arsenale:face": {
+     "type": "int",
+     "range": [
+      0,
+      2
+     ],
+     "default": 0,
+     "client_sync": true
     }
    }
   },
@@ -18,20 +21,24 @@
    "minecraft:type_family": {
     "family": [
      "inanimate",
-     "arsenale_granata"
+     "arsenale_carica"
     ]
    },
    "minecraft:collision_box": {
-    "width": 0.24,
-    "height": 0.24
+    "width": 0.4,
+    "height": 0.4
    },
    "minecraft:physics": {
-    "has_gravity": true,
-    "has_collision": true
+    "has_gravity": false,
+    "has_collision": false
    },
    "minecraft:pushable": {
     "is_pushable": false,
     "is_pushable_by_piston": false
+   },
+   "minecraft:persistent": {},
+   "minecraft:knockback_resistance": {
+    "value": 1.0
    },
    "minecraft:damage_sensor": {
     "triggers": [
@@ -43,15 +50,6 @@
    },
    "minecraft:fire_immune": {},
    "minecraft:conditional_bandwidth_optimization": {}
-  },
-  "events": {
-   "arsenale:ferma": {
-    "add": {
-     "component_groups": [
-      "arsenale:ferma"
-     ]
-    }
-   }
   }
  }
 }

@@ -18,8 +18,9 @@
     "fp": "animation.arsenale.gr_sticky.fp",
     "tp": "animation.arsenale.gr_sticky.tp",
     "riposo": "animation.arsenale.gr_sticky.riposo",
-    "ricarica": "animation.arsenale.gr_sticky.ricarica",
-    "azione": "controller.animation.arsenale.granata"
+    "uso_fp": "animation.arsenale.gr_sticky.uso_fp",
+    "uso_tp": "animation.arsenale.gr_sticky.uso_tp",
+    "azione": "controller.animation.arsenale.medica"
    },
    "scripts": {
     "animate": [

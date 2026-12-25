@@ -1805,9 +1805,6 @@
   "arsenale_gr_impact": {
    "textures": "textures/items/arsenale/gr_impact"
   },
-  "arsenale_gr_sticky": {
-   "textures": "textures/items/arsenale/gr_sticky"
-  },
   "arsenale_gr_smoke": {
    "textures": "textures/items/arsenale/gr_smoke"
   },
@@ -1819,6 +1816,12 @@
   },
   "arsenale_gr_gas": {
    "textures": "textures/items/arsenale/gr_gas"
+  },
+  "arsenale_gr_sticky": {
+   "textures": "textures/items/arsenale/gr_sticky"
+  },
+  "arsenale_detonator": {
+   "textures": "textures/items/arsenale/detonator"
   },
   "arsenale_med_bandage": {
    "textures": "textures/items/arsenale/med_bandage"

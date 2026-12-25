@@ -2244,6 +2244,18 @@
     }
    ]
   },
+  "arsenale.detonatore": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/detonatore",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
   "arsenale.segno_colpo": {
    "category": "player",
    "min_distance": 2.0,

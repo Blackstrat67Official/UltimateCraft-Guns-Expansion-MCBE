@@ -117,14 +117,15 @@ export const BENCHES = {
       {"id": "muni_bolt", "name": "Crossbow Bolts", "icon": "textures/items/arsenale/muni_bolt", "count": 8, "about": "Makes 8 rounds at a time.", "cost": [["nugget", 1], ["stick", 2], ["flint", 1]]},
       {"id": "muni_cell", "name": "Energy Cell", "icon": "textures/items/arsenale/muni_cell", "count": 6, "about": "Makes 6 rounds at a time.", "cost": [["iron", 1], ["redstone", 2], ["quartz", 1]]},
     ] },
-    { name: "Grenades", icon: "textures/items/arsenale/gr_frag", install: false, recipes: [
+    { name: "Explosives", icon: "textures/items/arsenale/gr_frag", install: false, recipes: [
       {"id": "gr_frag", "name": "Harlan MK-4 Frag Grenade", "icon": "textures/items/arsenale/gr_frag", "count": 2, "about": "Bounces, then bursts into shrapnel after 3 seconds.", "cost": [["iron", 2], ["gunpowder", 3], ["nugget", 3]]},
       {"id": "gr_impact", "name": "Volkov IG-5 Impact Grenade", "icon": "textures/items/arsenale/gr_impact", "count": 2, "about": "Explodes on the first thing it touches.", "cost": [["iron", 2], ["gunpowder", 3], ["redstone", 2]]},
-      {"id": "gr_sticky", "name": "Falk S-9 Sticky Grenade", "icon": "textures/items/arsenale/gr_sticky", "count": 2, "about": "Sticks to walls and targets, explodes 2 seconds later.", "cost": [["iron", 1], ["gunpowder", 3], ["slime", 1], ["redstone", 1]]},
+      {"id": "gr_sticky", "name": "Norden PX-4 Plastic Explosive", "icon": "textures/items/arsenale/gr_sticky", "count": 2, "about": "Press it on a wall, floor or ceiling. It waits for a Remote Detonator, then opens a breach.", "cost": [["gunpowder", 5], ["slime", 1], ["polymer", 1], ["circuit_board", 1]]},
       {"id": "gr_smoke", "name": "Norden SM-2 Smoke Grenade", "icon": "textures/items/arsenale/gr_smoke", "count": 2, "about": "Thick smoke for 14 seconds. Monsters inside lose their bearings.", "cost": [["iron", 1], ["coal", 3], ["paper", 2], ["gunpowder", 1]]},
       {"id": "gr_flash", "name": "Kessler FB-7 Flashbang", "icon": "textures/items/arsenale/gr_flash", "count": 2, "about": "Blinds whoever is looking at it, stuns monsters. Turn away!", "cost": [["iron", 1], ["gunpowder", 2], ["glass", 1], ["quartz", 1]]},
       {"id": "gr_fire", "name": "Ravelin IN-3 Incendiary", "icon": "textures/items/arsenale/gr_fire", "count": 2, "about": "Bursts into flames that burn for 9 seconds. Water puts it out.", "cost": [["iron", 1], ["coal", 3], ["gunpowder", 2], ["glass", 1]]},
       {"id": "gr_gas", "name": "Varga TG-4 Gas Grenade", "icon": "textures/items/arsenale/gr_gas", "count": 2, "about": "Toxic cloud for 12 seconds. A gas mask or a hazmat hood protects you.", "cost": [["iron", 1], ["gunpowder", 1], ["rotten_flesh", 2], ["green_dye", 1]]},
+      {"id": "detonator", "name": "Norden RD-2 Remote Detonator", "icon": "textures/items/arsenale/detonator", "count": 1, "about": "Finds your plastic explosives within 64 blocks and sets them off. Crouch to fire only the one you are facing.", "cost": [["circuit_board", 1], ["polymer", 2], ["steel_ingot", 1], ["redstone", 2]]},
     ] },
     { name: "Medical Supplies", icon: "textures/items/arsenale/med_kit", install: false, recipes: [
       {"id": "med_bandage", "name": "Field Bandage", "icon": "textures/items/arsenale/med_bandage", "count": 2, "about": "Wraps a wound in 3 seconds. Heals 2 hearts.", "cost": [["paper", 2], ["string", 1]]},

@@ -76,12 +76,15 @@ export const FLAMES = { burnBlocks: true };
 export const GRENADES = {
   gr_frag: {"name": "Harlan MK-4 Frag Grenade", "hud": 57, "kind": "frag", "fuse": 3.0, "radius": 3.2, "shrapnel": 9, "reach": 8},
   gr_impact: {"name": "Volkov IG-5 Impact Grenade", "hud": 58, "kind": "impact", "fuse": 6.0, "radius": 2.5, "shrapnel": 6, "reach": 5},
-  gr_sticky: {"name": "Falk S-9 Sticky Grenade", "hud": 59, "kind": "sticky", "fuse": 8.0, "stuck": 2.0, "radius": 2.9, "shrapnel": 5, "reach": 5},
+  gr_sticky: {"name": "Norden PX-4 Plastic Explosive", "hud": 59, "kind": "charge", "radius": 4.0, "shrapnel": 14, "reach": 8, "breaks": true, "limit": 16},
   gr_smoke: {"name": "Norden SM-2 Smoke Grenade", "hud": 60, "kind": "smoke", "fuse": 1.8, "radius": 4.5, "lasts": 14},
   gr_flash: {"name": "Kessler FB-7 Flashbang", "hud": 61, "kind": "flash", "fuse": 1.6, "radius": 14},
   gr_fire: {"name": "Ravelin IN-3 Incendiary", "hud": 62, "kind": "fire", "fuse": 2.6, "radius": 3.4, "lasts": 9},
   gr_gas: {"name": "Varga TG-4 Gas Grenade", "hud": 63, "kind": "gas", "fuse": 1.8, "radius": 4.0, "lasts": 12},
 };
+
+// Remote Detonator: range in blocks. Plastic explosive opens walls; set breaks to false in gr_sticky to stop it
+export const DETONATOR = {"hud": 70, "range": 64};
 
 // Healing items: time = seconds to use it, heal = health points (2 = one heart), absorb = level of the extra hearts (4 points each), absorbTime, regen, rush and cure in seconds
 export const MEDICINE = {

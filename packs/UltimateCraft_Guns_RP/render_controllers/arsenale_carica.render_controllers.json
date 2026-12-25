@@ -1,0 +1,19 @@
+{
+ "format_version": "1.8.0",
+ "render_controllers": {
+  "controller.render.arsenale.carica": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "spia": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ]
+  }
+ }
+}

@@ -1854,6 +1854,12 @@
         "$id": "ars:069",
         "$tex": "textures/ui/arsenale/069"
        }
+      },
+      {
+       "a070@hud.ars_arma": {
+        "$id": "ars:070",
+        "$tex": "textures/ui/arsenale/070"
+       }
       }
      ]
     }

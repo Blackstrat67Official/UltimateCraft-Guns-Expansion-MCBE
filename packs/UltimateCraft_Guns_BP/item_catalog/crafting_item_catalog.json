@@ -167,7 +167,8 @@
        "arsenale:gr_smoke",
        "arsenale:gr_flash",
        "arsenale:gr_fire",
-       "arsenale:gr_gas"
+       "arsenale:gr_gas",
+       "arsenale:detonator"
       ]
      },
      {

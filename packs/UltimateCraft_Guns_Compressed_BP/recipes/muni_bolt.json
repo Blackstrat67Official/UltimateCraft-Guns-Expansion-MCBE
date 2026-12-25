@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"arsenale:muni_bolt"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:iron_nugget"},{"item":"minecraft:stick"},{"item":"minecraft:stick"},{"item":"minecraft:flint"}],"unlock":[{"item":"minecraft:iron_nugget"}],"result":{"item":"arsenale:muni_bolt","count":8}}}

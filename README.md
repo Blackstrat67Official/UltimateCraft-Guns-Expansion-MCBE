@@ -273,10 +273,23 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 
 All brands and model names are fictional.
 
+## Compressed version
+
+`UltimateCraft: Guns Expansion [Compressed]` is a lighter twin with the same weapons, models, animations, sounds and scripts.
+
+| | Normal | Compressed |
+|---|---|---|
+| Download | 46.6 MB | 24.8 MB |
+| Installed | 61.9 MB | 44.1 MB |
+| Weapon and gear textures, if all loaded in memory | 333 MB | 186 MB |
+
+Images use 256-color palettes where the difference can't be seen (full color for the scopes), and model textures are repacked without empty space. It has its own identifiers, so it can be installed next to the normal version, but turn on **only one of the two in a world**: the items are the same. Kill counts, settings and loaded rounds are saved per version and don't move from one to the other.
+
 ## Folders
 
 - `packs/` the two packs. They are generated: don't edit them by hand, except `scripts/config.js` (weapon and healing values) and `scripts/recipes.js` (workbench recipes) to try out different values.
 - `generator/` the Python code that creates models, textures, animations, sounds and packs. `python3 generator/costruisci.py` rebuilds `packs/` and the `.mcaddon` in `dist/` (needs numpy, scipy, numba, opencv-python, cairocffi, pillow and ffmpeg).
+- `packs/UltimateCraft_Guns_Compressed_*` the compressed version. `python3 generator/comprimi.py` makes it from the normal packs (also needs imagequant and pyoxipng).
 - `generator/verifica_pose.py` checks that the exported animations put weapon and arms where they should be.
 
 ## Compatibility

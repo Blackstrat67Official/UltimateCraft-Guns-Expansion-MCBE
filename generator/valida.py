@@ -1,7 +1,7 @@
 import json,os,glob,re,sys
 from braccia import *
 O=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'packs');BP=O+'/UltimateCraft_Guns_BP';RP=O+'/UltimateCraft_Guns_RP'; err=[]
-J=lambda p:json.load(open(p)); tutti=[p for p in glob.glob(O+'/**/*.json',recursive=True)]; [J(p) for p in tutti]; print(len(tutti),'json ok')
+J=lambda p:json.load(open(p)); tutti=[p for p in glob.glob(BP+'/**/*.json',recursive=True)+glob.glob(RP+'/**/*.json',recursive=True)]; [J(p) for p in tutti]; print(len(tutti),'json ok')
 # schemi ufficiali
 import jsonschema; from referencing import Registry,Resource; from referencing.jsonschema import DRAFT7
 S=os.environ.get('SAMPLES','/home/claude/ref/bs')+'/metadata/json_schemas'
@@ -124,7 +124,7 @@ for p in glob.glob(RP+'/animations/**/*.json',recursive=True)+glob.glob(RP+'/ren
 
 # niente italiano nei testi visibili
 IT=re.compile(r"\b(Munizioni|Canna|Fucil|Pistol[ae]|Spara|Mossa|Taglia|Ascia|Falce|Mazza|Spada|Armi|Corpo|Cartucce|Impugnatura|pesanti|calibro|versione|animazioni|Modelli)",re.I)
-for f in glob.glob(O+'/**/*.lang',recursive=True)+[BP+'/scripts/config.js']:
+for f in glob.glob(BP+'/**/*.lang',recursive=True)+glob.glob(RP+'/**/*.lang',recursive=True)+[BP+'/scripts/config.js']:
     for r_ in open(f):
         t_=r_.split('=',1)[-1] if f.endswith('.lang') else r_
         t_=re.sub(r"^\s*\w+: |//.*|arsenale\S*|\"(sound|action|tail|quiet)\": \"[^\"]*\"|\"reloadSounds\": \[\[.*?\]\]","",t_)

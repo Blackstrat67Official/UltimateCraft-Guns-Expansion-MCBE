@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"arsenale:muni_762"},"tags":["crafting_table"],"ingredients":[{"item":"minecraft:iron_ingot"},{"item":"minecraft:copper_ingot"},{"item":"minecraft:gunpowder"},{"item":"minecraft:gunpowder"}],"unlock":[{"item":"minecraft:iron_ingot"}],"result":{"item":"arsenale:muni_762","count":20}}}

@@ -1,0 +1,54 @@
+// UltimateCraft: Guns Expansion - what the body gear does while it is worn (protection itself is in items/*.json)
+import { world, system, EquipmentSlot, EntityDamageCause } from "@minecraft/server";
+
+const SLOTS = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
+const KESSLER = new Set(["combat_helmet", "nv_helmet", "plate_carrier", "combat_pants", "combat_boots"]);
+const nightVision = new Set(); // players who got the effect from the goggles, so that potions are left alone
+const quiet = (amplifier) => ({ amplifier, showParticles: false });
+const attempt = (f) => { try { return f(); } catch { return undefined; } };
+
+const NOTHING = { head: "", feet: "", set: "", breathes: false, fireproof: false };
+const perks = new Map();
+/** @returns {{ head: string, feet: string, set: string, breathes: boolean, fireproof: boolean }} what the player gets from the gear; set = name of the complete set */
+export const perksOf = (p) => perks.get(p.id) ?? NOTHING;
+
+function update(p) {
+  const e = p.getComponent("minecraft:equippable"); if (!e) return;
+  const worn = SLOTS.map((s) => { const t = e.getEquipment(s)?.typeId; return t?.startsWith("arsenale:") ? t.slice(9) : ""; });
+  const pieces = (name) => worn.filter((w) => w.startsWith(name + "_")).length;
+  const set = worn.every((w) => KESSLER.has(w)) ? "kessler" : ["bulwark", "wraith", "mastiff", "biosafe", "airborne"].find((k) => pieces(k) === 4) ?? "", breathes = worn[0] === "gas_mask" || worn[0] === "biosafe_hood";
+  perks.set(p.id, { head: worn[0], feet: worn[3], set, breathes, fireproof: set === "biosafe" });
+  if (worn[0] === "nv_helmet") { p.addEffect("night_vision", 260, quiet(0)); nightVision.add(p.id); } // longer than 10 seconds: below that the screen blinks
+  else if (nightVision.delete(p.id)) p.removeEffect("night_vision");
+  if (breathes) for (const k of ["poison", "fatal_poison", "nausea"]) if (p.getEffect(k)) p.removeEffect(k);
+  if (set === "kessler") p.addEffect("speed", 30, quiet(0));
+  if (pieces("bulwark") >= 3 || pieces("mastiff") >= 3) p.addEffect("slowness", 30, quiet(0));
+  if (set === "bulwark") p.addEffect("resistance", 30, quiet(0));
+  if (set === "biosafe") p.addEffect("fire_resistance", 30, quiet(0));
+}
+system.runInterval(() => { for (const p of world.getAllPlayers()) attempt(() => update(p)); }, 10);
+world.beforeEvents.playerLeave.subscribe(({ player }) => { nightVision.delete(player.id); perks.delete(player.id); chutes.delete(player.id); shielded.delete(player.id); });
+
+// ---------------------------------------------------------------- falling: parachute of the Airborne set and soft boots
+const chutes = new Set();
+function fall(p) {
+  const k = perks.get(p.id); if (!k || (k.set !== "airborne" && k.feet !== "airborne_boots")) return;
+  const open = chutes.has(p.id), air = !p.isOnGround && !p.isInWater && !p.isFlying && !p.isGliding, down = p.getVelocity().y;
+  if (k.set === "airborne" && air && p.isSneaking && (open || down < -.45)) {
+    if (!open) { chutes.add(p.id); p.dimension.playSound("arsenale.paracadute", p.location, { volume: 1.5 }); }
+    p.addEffect("slow_falling", 12, quiet(0));
+  } else { if (open) { chutes.delete(p.id); p.removeEffect("slow_falling"); } if (air && down < -.6 && k.feet === "airborne_boots") p.addEffect("resistance", 6, quiet(1)); }
+}
+system.runInterval(() => { for (const p of world.getAllPlayers()) attempt(() => fall(p)); }, 2);
+
+// ---------------------------------------------------------------- explosions against the full Mastiff set
+const shielded = new Map(); // tick of an explosion of this add-on that was already weakened
+/** to call right before an explosion */
+export function shieldFromBlast(dim, at, radius) {
+  for (const p of attempt(() => dim.getPlayers({ location: at, maxDistance: radius * 2 + 2 })) ?? []) if (perksOf(p).set === "mastiff") { shielded.set(p.id, system.currentTick); attempt(() => p.addEffect("resistance", 4, quiet(3))); }
+}
+world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
+  if (hurtEntity.typeId !== "minecraft:player" || (damageSource.cause !== EntityDamageCause.entityExplosion && damageSource.cause !== EntityDamageCause.blockExplosion)) return;
+  const k = perks.get(hurtEntity.id); if (k?.set !== "mastiff" || system.currentTick - (shielded.get(hurtEntity.id) ?? -99) < 3) return;
+  attempt(() => { const h = hurtEntity.getComponent("minecraft:health"); if (h.currentValue > 0) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + damage * .8)); }); // creepers and TNT
+});

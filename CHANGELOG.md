@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.7.0 [Compressed]
+- New lighter twin of 2.7.0: 24.8 MB instead of 46.6, and 44% less memory for model textures. Same content.
+
 ## 2.7.0
 - New unique weapon: the Fiend (Volkov VK-62), made after the skin of Blackstrat67. Its core heats up with every hit and then melts down.
 - Special ammo in boxes: armor-piercing, incendiary and tracer rounds, for every gun that fires bullets or shells. Made in the Ammunition tab of the Gunsmith Parts Bench. New `/ucge:kit ammo`.

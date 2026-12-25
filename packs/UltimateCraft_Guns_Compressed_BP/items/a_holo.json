@@ -1,0 +1,1 @@
+{"format_version":"1.21.100","minecraft:item":{"description":{"identifier":"arsenale:a_holo","menu_category":{"category":"items"}},"components":{"minecraft:icon":{"textures":{"default":"arsenale_a_holo"}},"minecraft:display_name":{"value":"item.arsenale.a_holo.name"},"minecraft:max_stack_size":16}}}

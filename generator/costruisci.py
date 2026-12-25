@@ -1,7 +1,7 @@
 import re, os, shutil, uuid, zipfile, sys
 from fendenti import *; import suoni; from hud import scrivi_hud, hud_id, hud_granata, hud_medica, hud_detonatore, tipo_mirino; from granate import GRANATE, scrivi_granate; from corsa import corsa; import addosso as AD; import uniche as UNI; import munizioni_speciali as MS; from esplosivi import scrivi_esplosivi, PORTATA; from mediche import MEDICHE, scrivi_mediche; import equip_nuovi as EN; from componenti import *; from banchi import scrivi_banchi, modello_banco; from finestra import scrivi_finestra; from equipaggiamento import scrivi_equip, EQUIP, PROIETTILI; from manuale import scrivi_manuale; import modificatori as MO; import ottiche as OT; from rivestimenti import RIVESTIMENTI, rivesti, vestito, bomboletta
 TAGM="q.equipped_item_any_tag('slot.weapon.mainhand', '%s')"; ATT="q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"; USO="query.main_hand_item_use_duration > 0.0"
-QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(QUI),'packs'); shutil.rmtree(OUT,ignore_errors=True)
+QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(QUI),'packs'); [shutil.rmtree(f'{OUT}/UltimateCraft_Guns_{k}',ignore_errors=True) for k in('BP','RP')]   # i pacchetti [Compressed] li scrive comprimi.py, da lanciare dopo
 BP=OUT+'/UltimateCraft_Guns_BP'; RP=OUT+'/UltimateCraft_Guns_RP'; NS='arsenale:'; VER=[2,7,0]; NOME='UltimateCraft: Guns Expansion'; ETICHETTA='2.7.0'
 def J(p,o): stretto='models' in p or 'varianti' in p; os.makedirs(os.path.dirname(p),exist_ok=True); json.dump(o,open(p,'w'),ensure_ascii=False,indent=None if stretto else 1,separators=(',',':') if stretto else None)
 def PNG(p,a):
@@ -329,6 +329,6 @@ for p in(BP,RP): PNG(p+'/pack_icon.png',np.dstack([o,np.full((256,256),255)]).as
 scrivi_hud(RP,modelli,J,PNG,tuple(RIVESTIMENTI)); OT.scrivi_ottiche(RP,PNG)
 os.makedirs(os.path.dirname(QUI)+'/dist',exist_ok=True); ARC=f"{os.path.dirname(QUI)}/dist/UltimateCraft-Guns-Expansion-v{ETICHETTA}.mcaddon"
 with zipfile.ZipFile(ARC,'w',zipfile.ZIP_DEFLATED) as z:
-    for r,_,ff in os.walk(OUT):
+    for r,_,ff in [x for q in(BP,RP) for x in os.walk(q)]:
         for f in sorted(ff): p=os.path.join(r,f); z.write(p,os.path.relpath(p,OUT))
 print(ARC,os.path.getsize(ARC)/1e6,'MB',len(ARMI),'armi')

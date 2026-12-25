@@ -22,8 +22,18 @@ def g_frag(m):
     m.cil((0,.95,0),1.55,.26,'giallo_g','y',12); tappo(m,1.35,'verde_g',2.6)
 def g_impact(m):
     sfera(m,1.3,'nero_g',-.1); m.cil((0,-.1,0),2.72,.5,'rosso_g','y',12); [m.b((math.sin(a*D)*1.3,-.1,math.cos(a*D)*1.3),(.36,.9,.2),'acciaio_medio',(0,a,0)) for a in range(0,360,60)]; m.cil((0,-1.45,0),1.1,.4,'acciaio','y',12); m.cil((0,-1.7,0),.6,.2,'rosso','y',12); tappo(m,1.1,'acciaio',2.3)
-def g_sticky(m):
-    m.cil((0,-.1,0),2.3,2.6,'nero_g','y',12); [m.b((math.sin(a*D)*1.18,-.1+((a//40)%2)*.35,math.cos(a*D)*1.18),(.72,.95,.42),'colla',(0,a,(a//40)%2*12-6)) for a in range(0,360,40)]; m.cil((0,-1.45,0),2.0,.3,'colla','y',12); m.cil((0,1.15,0),1.9,.2,'giallo_g','y',12); m.b((0,-.1,-1.42),(.5,.5,.14),'rosso',bordo=False); tappo(m,1.2,'acciaio_nero',2.5)
+def g_carica(m):
+    """esplosivo al plastico: due panetti legati col nastro, ricevitore con antenna sul lato che guarda il giocatore (+z); il retro (-z) si appoggia"""
+    MAT.setdefault('pongo',((206,190,150),.10,.12,.10,'polimero')); MAT.setdefault('involucro',((98,106,66),.12,.18,.22,'polimero')); MAT.setdefault('nastro_n',((34,35,38),.08,.10,.22,'polimero')); MAT.setdefault('schermo',((92,168,120),.02,.05,.3,'piatto')); MAT.setdefault('spia_r',((255,44,34),0,0,0,'luce') if 'luce_b' in MAT and False else ((255,44,34),.02,.05,.3,'piatto'))
+    with m.osso('carica',(0,0,0)):
+        for y in(.85,-.85): m.b((0,y,0),(4.7,1.55,1.5),'involucro'); [m.b((s*2.42,y,0),(.26,1.35,1.3),'pongo') for s in(1,-1)]; m.b((-1.35,y,.77),(1.2,.5,.06),'giallo_g',bordo=False)
+        for x in(-2.0,1.75): m.b((x,0,0),(.55,3.5,1.66),'nastro_n')
+        m.b((.35,.15,1.05),(2.1,2.0,.75),'nero_g'); m.b((.35,.62,1.44),(1.5,.62,.08),'schermo',bordo=False); [m.b((-.12+i*.32,-.22-j*.34,1.46),(.22,.22,.10),'acciaio_medio',bordo=False) for i in range(3) for j in range(2)]
+        m.cil((1.22,1.75,1.05),.18,1.7,'acciaio_nero','y',8); m.b((1.22,2.62,1.05),(.28,.18,.28),'rosso_g')
+        for a,b,c in(((-.95,.55,.95),(1.1,.16,.16),'rosso'),((-1.45,.05,.95),(.16,1.1,.16),'rosso'),((-.95,-.35,.98),(1.0,.16,.16),'giallo_g'),((-1.05,-.75,.95),(.16,.9,.16),'azzurro_g')): m.b(a,b,c,bordo=False)
+        m.cil((-1.45,-.85,.9),.42,.9,'acciaio_medio','x',8)
+    m.genitore['spia']='carica'
+    with m.osso('spia',(1.12,-.45,1.46)): m.b((1.12,-.45,1.46),(.3,.3,.14),'spia_r',bordo=False)
 def g_smoke(m): lattina(m,'grigio_g',3.6,2.1,((.9,.5,'bianco'),(-.9,.28,'bianco'))); fori(m,1.45,2.1); fori(m,-1.45,2.1,6); tappo(m,1.75,'acciaio_medio',3.0)
 def g_flash(m):
     m.cil((0,0,0),1.5,3.2,'nero_g','y',12); [m.cil((0,y,0),2.1,.55,'acciaio_medio','y',6) for y in(1.35,-1.35)]
@@ -36,7 +46,7 @@ def g_gas(m): lattina(m,'verde_g',3.6,2.1,((.95,.35,'giallo_g'),(.45,.2,'giallo_
 GRANATE={
  'gr_frag':("Harlan MK-4 Frag Grenade",g_frag,"Bounces, then bursts into shrapnel after 3 seconds.",{I:2,'gunpowder':3,NU:3},{'kind':'frag','fuse':3.0,'radius':3.2,'shrapnel':9,'reach':8},[["Damage",.85],["Radius",.7],["Bounce",.6]]),
  'gr_impact':("Volkov IG-5 Impact Grenade",g_impact,"Explodes on the first thing it touches.",{I:2,'gunpowder':3,RE:2},{'kind':'impact','fuse':6.0,'radius':2.5,'shrapnel':6,'reach':5},[["Damage",.65],["Radius",.5],["Bounce",.05]]),
- 'gr_sticky':("Falk S-9 Sticky Grenade",g_sticky,"Sticks to walls and targets, explodes 2 seconds later.",{I:1,'gunpowder':3,'slime':1,RE:1},{'kind':'sticky','fuse':8.0,'stuck':2.0,'radius':2.9,'shrapnel':5,'reach':5},[["Damage",.8],["Radius",.6],["Bounce",.05]]),
+ 'gr_sticky':("Norden PX-4 Plastic Explosive",g_carica,"Press it on a wall, floor or ceiling. It waits for a Remote Detonator, then opens a breach.",{'gunpowder':5,'slime':1,'polymer':1,'circuit_board':1},{'kind':'charge','radius':4.0,'shrapnel':14,'reach':8,'breaks':True,'limit':16},[["Damage",1.0],["Radius",.85]]),
  'gr_smoke':("Norden SM-2 Smoke Grenade",g_smoke,"Thick smoke for 14 seconds. Monsters inside lose their bearings.",{I:1,CO:3,'paper':2,'gunpowder':1},{'kind':'smoke','fuse':1.8,'radius':4.5,'lasts':14},[["Damage",.05],["Radius",.95],["Duration",.95]]),
  'gr_flash':("Kessler FB-7 Flashbang",g_flash,"Blinds whoever is looking at it, stuns monsters. Turn away!",{I:1,'gunpowder':2,GL:1,QZ:1},{'kind':'flash','fuse':1.6,'radius':14},[["Damage",.05],["Radius",.9],["Duration",.4]]),
  'gr_fire':("Ravelin IN-3 Incendiary",g_fire,"Bursts into flames that burn for 9 seconds. Water puts it out.",{I:1,CO:3,'gunpowder':2,GL:1},{'kind':'fire','fuse':2.6,'radius':3.4,'lasts':9},[["Damage",.6],["Radius",.7],["Duration",.65]]),
@@ -78,6 +88,7 @@ def scrivi_granate(BP,RP,J,PNG,oggetto,icona,lang,attaccabile,presa_anim,giocato
     C,an,_S=anim_giocatore(); m0=modello_granata('gr_frag'); mod={}
     from corsa import corsa; giocatore('granata',{'presa':presa_anim(m0,pose_g(),C),'lancio':an,**corsa(m0,pose_g(),SIN)[0]}); f=lambda *L:{str(t) if t else "0.0":v for t,v in L}
     for k,(nome,_d,testo,_c,cfg,_v) in GRANATE.items():
+        if cfg['kind']=='charge': continue   # esplosivi.py
         m=modello_granata(k); cuoci(m,26,256); mod[k]=m; P=pose_g()
         ps={'fp':{"loop":True,"bones":{"radice":A_(P['fp'])}},'tp':{"loop":True,"bones":{"radice":A_(P['tp'])}}}
         pz={'riposo':{"loop":True,"bones":{"rinculo":{"scale":[1.0,1.0,1.0]}}},'ricarica':{"loop":"hold_on_last_frame","animation_length":1.4,"bones":{
@@ -97,9 +108,9 @@ def scrivi_granate(BP,RP,J,PNG,oggetto,icona,lang,attaccabile,presa_anim,giocato
     J(f"{RP}/animations/arsenale_granate.animation.json",{"format_version":"1.8.0","animations":{"animation.arsenale.granata.gira":{"loop":True,"bones":{"gira":{"rotation":["variable.gira",0.0,"variable.gira * 0.35"]}}}}})
     return mod
 if __name__=='__main__':
-    # immagine per il README: i sette tipi e il lancio in prima persona
+    # immagine per il README: i sei tipi e il lancio in prima persona
     import sys; from vedi_braccia import *; T=[]
-    for k in GRANATE:
+    for k in [x for x in GRANATE if GRANATE[x][4]['kind']!='charge']:
         m=modello_granata(k); cuoci(m,26,256); t=Tela(366,300,3); t.disegna(m,M4(euler(14,0,0)@euler(0,150,0),(0,-.15,0)),orto=43); im=t.fine((104,112,122))[...,::-1].copy(); n=GRANATE[k][0]; (w,_h),_b=cv2.getTextSize(n,0,.5,1); cv2.putText(im,n,((366-w)//2,284),0,.5,(245,245,245),1,cv2.LINE_AA); T.append(im)
     C,an,S=anim_giocatore(); m=modello_granata('gr_frag'); cuoci(m,26,256); F=[]
     for t0 in(0,.2,.49,.66):

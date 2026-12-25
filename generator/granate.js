@@ -4,7 +4,7 @@ import { GRENADES, EXPLOSIONS } from "./config.js";
 import { perksOf, shieldFromBlast } from "./gear.js";
 
 const NS = "arsenale:", RELEASE = 12; // tick of the animation in which the grenade leaves the hand
-/** @type {{ playSound: Function, hurt: Function, isTarget: Function, particle: Function, farAway: Function, throughVest: Function, isCreative: Function, playOnce: Function, showCount: Function }} */
+/** @type {{ playSound: Function, hurt: Function, isTarget: Function, particle: Function, farAway: Function, throughVest: Function, isCreative: Function, playOnce: Function, showCount: Function, using: Function }} */
 let game;
 export const setupGrenades = (tools) => { game = tools; };
 
@@ -35,7 +35,7 @@ export function throwGrenade(p, id) {
     const g = GRENADES[id], eye = p.getHeadLocation(), look = p.getViewDirection(), v = p.getVelocity(), force = p.isSneaking ? .5 : 1.12;
     const ahead = attempt(() => p.dimension.getBlockFromRay(eye, look, { maxDistance: .9, ...solid })) ? .1 : .7, from = add(add(eye, look, ahead), { x: 0, y: -.15, z: 0 });
     const e = p.dimension.spawnEntity(/** @type {any} */ (`${NS}${id}_lanciata`), from), push = { x: look.x * force + v.x * .6, y: look.y * force + (p.isSneaking ? .1 : .14), z: look.z * force + v.z * .6 };
-    e.applyImpulse(push); flying.push({ e, g, id, p, dim: p.dimension, at: from, v: push, age: 0, free: 3, stuck: undefined, left: 0 });
+    e.applyImpulse(push); flying.push({ e, g, id, p, dim: p.dimension, at: from, v: push, age: 0, free: 3, lost: 0 });
     game.playSound(p, "arsenale.gran_lancio", .7); game.showCount(p, id);
   }), RELEASE);
   return true;
@@ -46,28 +46,37 @@ export function countGrenades(p, id) {
 }
 
 // ---------------------------------------------------------------- flight: the game moves the entity, the script makes it bounce
-const flying = [];
+// Slowing down is not proof of a contact: the entity can lose a tick in mid-air. A contact counts only if a block or a target is really there.
+const flying = [], HALF = .12;
+const middle = (at) => ({ x: at.x, y: at.y + HALF, z: at.z });
+/** a solid surface right next to the grenade, on that side */
+function touches(dim, c, axis, sign) {
+  const d = { x: 0, y: 0, z: 0 }, [a, b] = ["x", "y", "z"].filter((k) => k !== axis); d[axis] = sign;
+  return [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([m, n]) => attempt(() => dim.getBlockFromRay({ ...c, [a]: c[a] + m * .1, [b]: c[b] + n * .1 }, d, { maxDistance: HALF + .2, ...solid })));
+}
+/** what the grenade meets on the way it is going */
+function meets(o, from, way) {
+  const reach = length(way) + .2, d = unit(way), b = attempt(() => o.dim.getBlockFromRay(from, d, { maxDistance: reach, ...solid })), wall = b ? distance(add(b.block.location, b.faceLocation), from) : Infinity;
+  const near = attempt(() => o.dim.getEntitiesFromRay(from, d, { maxDistance: reach }))?.find((h) => h.distance < wall && h.entity.id !== o.p.id && h.entity.id !== o.e.id && game.isTarget(h.entity, o.p));
+  if (near) return { at: add(from, d, near.distance), face: "" }; return b ? { at: add(from, d, Math.max(0, wall - .1)), face: b.face } : undefined;
+}
 function fly(o) {
   const { e, g } = o; if (!e.isValid) return false;
-  const ticks = ++o.age, at = e.location, now = e.getVelocity();
-  if (o.stuck) {
-    if (o.stuck.entity) { if (o.stuck.entity.isValid) attempt(() => e.teleport(add(o.stuck.entity.location, o.stuck.offset))); } else attempt(() => { e.clearVelocity(); if (distance(at, o.stuck.at) > .2) e.teleport(o.stuck.at); });
-    if (o.left % (o.left > 16 ? 8 : 4) === 0) sound(o.dim, "gran_bip", at, .8, o.left > 16 ? 1 : 1.25);
-    if (--o.left <= 0) { burst(o, at); return false; } return true;
-  }
-  const v = { ...now }, was = o.v, moved = add(at, o.at, -1), stopped = (k) => Math.min(Math.abs(now[k]), Math.abs(moved[k])) < Math.abs(was[k]) * .3; let hit = "";
+  const ticks = ++o.age, at = e.location, now = e.getVelocity(), c = middle(at), was = o.v, moved = add(at, o.at, -1);
+  if ((g.kind === "impact" || g.kind === "fire") && length(was) > .03) { const m = meets(o, middle(o.at), was); if (m && (g.kind === "impact" || m.face === "Up" || !m.face)) { burst(o, add(m.at, { x: 0, y: -HALF, z: 0 })); return false; } }
+  const v = { ...now }, stopped = (k) => Math.min(Math.abs(now[k]), Math.abs(moved[k])) < Math.abs(was[k]) * .3; let hit = "", lost = false;
+  const against = (k) => { if (touches(o.dim, c, k, Math.sign(was[k]))) return true; lost = true; return false; };
   if (ticks >= o.free) { // not right after a push, when the entity has not started to move yet
-    for (const k of ["x", "z"]) if (Math.abs(was[k]) > .09 && stopped(k)) { v[k] = -was[k] * .42; hit = "wall"; }
-    if (was.y < -.1 && stopped("y")) { v.y = was.y < -.2 ? -was.y * .36 : 0; v.x = (hit ? v.x : was.x) * .66; v.z = (hit ? v.z : was.z) * .66; hit = "floor"; }
-    else if (was.y > .16 && stopped("y")) { v.y = -was.y * .3; hit = hit || "wall"; }
-    if (!hit && Math.hypot(moved.x, moved.y, moved.z) < .02 && g.kind !== "frag") hit = "floor"; // dropped at the feet
+    for (const k of ["x", "z"]) if (Math.abs(was[k]) > .09 && stopped(k) && against(k)) { v[k] = -was[k] * .42; hit = "wall"; }
+    if (was.y < -.1 && stopped("y")) { if (against("y")) { v.y = was.y < -.2 ? -was.y * .36 : 0; v.x = (hit ? v.x : was.x) * .66; v.z = (hit ? v.z : was.z) * .66; hit = "floor"; } }
+    else if (was.y > .16 && stopped("y") && against("y")) { v.y = -was.y * .3; hit = hit || "wall"; }
+    if (!hit && g.kind === "impact" && length(moved) < .02 && touches(o.dim, c, "y", -1)) hit = "floor"; // dropped at the feet
   }
-  const near = ticks > 1 && (g.kind === "impact" || g.kind === "sticky" || g.kind === "fire") ? attempt(() => o.dim.getEntities({ location: at, maxDistance: 1.6 }))?.find((x) => (x.id !== o.p.id) && game.isTarget(x, o.p) && Math.abs(x.location.x - at.x) < .8 && Math.abs(x.location.z - at.z) < .8) : undefined;
-  if (hit || near) {
-    if (g.kind === "impact" || (g.kind === "fire" && (hit === "floor" || near))) { burst(o, at); return false; }
-    if (g.kind === "sticky") {
-      o.left = Math.round(g.stuck * 20); o.stuck = near ? { entity: near, offset: add(at, near.location, -1) } : { at: { ...at } }; attempt(() => e.triggerEvent(`${NS}ferma`)); e.clearVelocity(); sound(o.dim, "gran_adesiva", at); return true;
-    }
+  if (lost && !hit && ++o.lost < 6) { o.at = at; return true; } // a lost tick: the speed it had still counts
+  if (lost && o.lost >= 6) hit = hit || "floor"; // caught in something that is not solid, like a cobweb
+  o.lost = 0;
+  if (hit) {
+    if (g.kind === "impact") { burst(o, at); return false; }
     o.free = ticks + 3; if (length(was) > .14) sound(o.dim, "gran_rimbalzo", at, Math.min(1, .3 + length(was)));
     e.clearVelocity(); if (length(v) > .05) e.applyImpulse(v);
   }
@@ -82,12 +91,13 @@ world.afterEvents.entityLoad.subscribe(({ entity }) => { if (attempt(() => entit
 world.beforeEvents.playerLeave.subscribe(({ player }) => { busy.delete(player.id); });
 
 // ---------------------------------------------------------------- bursting
-const KINDS = { frag: explode, impact: explode, sticky: explode, smoke, flash, fire, gas };
-function burst(o, at) { const centre = add(at, { x: 0, y: .2, z: 0 }); attempt(() => o.e.remove()); attempt(() => KINDS[o.g.kind](o, centre)); }
+const KINDS = { frag: explode, impact: explode, smoke, flash, fire, gas };
+function burst(o, at) { if (o.p.isValid) game.using(o.p, o.id); const centre = add(at, { x: 0, y: .2, z: 0 }); attempt(() => o.e.remove()); attempt(() => KINDS[o.g.kind](o, centre)); }
 
-function explode(o, at) {
+/** @param {{ dim: any, g: any, p: any }} o */
+export function explode(o, at) {
   const { dim, g, p } = o; shieldFromBlast(dim, at, g.radius);
-  const options = { breaksBlocks: EXPLOSIONS.breakBlocks, causesFire: EXPLOSIONS.causeFire, allowUnderwater: true };
+  const options = { breaksBlocks: EXPLOSIONS.breakBlocks || (!!g.breaks && attempt(() => world.gameRules.tntExplodes) !== false), causesFire: EXPLOSIONS.causeFire, allowUnderwater: true };
   attempt(() => dim.createExplosion(at, g.radius, p.isValid ? { ...options, source: p } : options));
   attempt(() => dim.spawnParticle("minecraft:huge_explosion_emitter", at)); sound(dim, "esplosione", at, 4, 1.08); game.farAway(dim, at, "arsenale.esplosione_lontana", 1);
   for (let i = 0; i < 16; i++) { // shrapnel: one ray each, to draw the streaks and the marks on the walls

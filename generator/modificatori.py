@@ -109,7 +109,7 @@ MODS={
  'v_guid':("Rocket Guidance Unit",'pesanti',2,2,v_guid,{'guided':1},"Rockets follow your crosshair in flight.",{ST:1,CB:3,QZ:2}),
  'v_belt':("Heavy Ammo Box",'pesanti',3,1,v_belt,{'magazine':1.5},"50% more rounds.",{I:4,LE:1}),
 }
-ESCLUSI={'ombra':'h_sup h_comp h_laser','sceriffo':'h_sup h_mag','mastino':'h_sup h_mag','scorpione':'h_mag','gangster':'s_mag','mantide':'s_mag','spettro':'a_sup a_brake','av9':'a_sup a_brake','tuono':'n_bipod','cacciatore':'n_mag n_bipod','bufalo':'g_mag','doppietta':'g_choke g_duck g_mag',
+ESCLUSI={'sp12':'h_dot h_sup h_comp h_laser h_mag','ombra':'h_sup h_comp h_laser','sceriffo':'h_sup h_mag','mastino':'h_sup h_mag','scorpione':'h_mag','gangster':'s_mag','mantide':'s_mag','spettro':'a_sup a_brake','av9':'a_sup a_brake','tuono':'n_bipod','cacciatore':'n_mag n_bipod','bufalo':'g_mag','doppietta':'g_choke g_duck g_mag',
  'tempesta':'v_sight v_he v_guid','martello_mg':'v_he v_guid','gl6':'v_barrel v_belt v_guid','ft2':'v_barrel v_he v_guid v_belt','xb4':'n_sup n_brake n_mag n_bipod','stub12':'g_choke g_duck g_mag g_grip','p9b':'h_laser h_comp','lmg7':'v_he v_guid v_belt','rg1':'v_barrel v_he v_guid v_belt','rl7':'v_barrel v_belt'}
 def adatti(id): return [k for k,v in MODS.items() if v[1]==ARMI_FUOCO[id][1] and k not in ESCLUSI.get(id,'').split()]
 def combinazioni(id):

@@ -172,6 +172,24 @@ def tutti(c):
     M('gran_fumo',[sbuffo(1),sbuffo(2)],-23)
     for i in(1,2): x=brillante(lungo(modella(vel(reg(f'm1917_{i}'),1.1),.03,.2,.22),int(.9*SR)),2800,10)+brillante(lungo(modella(vel(reg(f'nova_{i}'),1.0),.03,.2,.2),int(.9*SR)),2600,8)*.7+grave(66,.9,.4); S('gran_lampo',np.tanh(x),-10.5,i)
     t=t_(4.2); S('gran_acufene',(np.sin(2*np.pi*4350*t)+.5*np.sin(2*np.pi*4362*t)+.35*np.sin(2*np.pi*6120*t)*np.exp(-t/.7))*np.minimum(1,t/.05)*np.exp(-t/1.5)*np.minimum(1,(4.2-t)/.8),-22)
+    # archi, pistola lanciarazzi, rifornimenti
+    for i in(1,2,3):   # corda di un compound: schiocco secco e sordo, un ronzio brevissimo, l'aria mossa dalla freccia
+        t=t_(.46); r=np.random.default_rng(200+i); y=sum(a*np.sin(2*np.pi*q*(1+.015*i)*t+j)*np.exp(-t/w) for j,(q,a,w) in enumerate(((118,1.,.045),(236,.7,.030),(395,.4,.020),(720,.22,.011))))*1.2+pb(r.standard_normal(len(t)),1100)*np.exp(-t/.010)*2.2+lungo(mecc('selettore',1+i%2,.9),len(t))*.35
+        S('sparo_arco',np.tanh(y+grave(78,.46,.5))+lungo(pa(mecc('fend_leggero',i,1.25),420),len(t))*.5,-19,i)
+    def corda(k):   # le camme girano e la corda scricchiola
+        r=np.random.default_rng(210+k); t=t_(.72); g=np.zeros(len(t)); p=.03
+        while p<.62: j=int(p*SR); m=int(.012*SR); g[j:j+m]+=bp(r.standard_normal(m),500,2600)*np.exp(-np.arange(m)/SR/.003)*r.uniform(.4,1); p+=r.uniform(.016,.040)
+        return g*np.linspace(1.,.45,len(t))+bp(r.standard_normal(len(t)),220,900)*.10*np.sin(np.pi*np.minimum(1,t/.66))+lungo(mecc('fend_leggero',1,.5),len(t))*.12
+    M('arco_tendi',[corda(1),corda(2)],-25); M('arco_pieno',[mecc('selettore',1,1.2)],-28); M('freccia_via',[pa(mecc('estrai_pugnale',k,1.15),260)*.7+lungo(mecc('le_cartuccia',1,1.3)[:int(.25*SR)],len(mecc('estrai_pugnale',k,1.15)))*.4 for k in(1,2)],-25); M('freccia_dentro',[mecc('le_cartuccia',k,1.35)[:int(.4*SR)] for k in(1,2)],-23)
+    M('freccia_scossa',[np.tanh(3*np.sin(2*np.pi*(1900*t_(.4)*np.exp(-t_(.4)/.12)+70*t_(.4))))*np.exp(-t_(.4)/.07)*.6+bp(np.random.default_rng(220+k).standard_normal(int(.4*SR)),2200,10000)*np.exp(-t_(.4)/.09)*(1+np.sign(np.sin(2*np.pi*97*t_(.4)))) for k in(1,2)],-17)
+    for i in(1,2):
+        t=t_(1.5); x=lungo(modella(pb(vel(reg(f'nova_{i}'),.86),2300),.03,.18,.14),len(t)); r=np.random.default_rng(230+i).standard_normal(len(t)); fischio=bp(r,1500,5200)*(1-np.exp(-t/.04))*np.exp(-t/.55); S('sparo_sp12',np.tanh(x*1.3+grave(70,1.5,.9)+fischio*.34),-13,i)
+        t=t_(2.2); r=np.random.default_rng(240+i).standard_normal(len(t)); S('razzo_scoppio',np.tanh(lungo(modella(pb(vel(reg(f'ppq_{i}'),.7),2600),.02,.12,.12),len(t))*.9)+bp(r,900,7000)*(1-np.exp(-t/.03))*np.exp(-t/.9)*.30*np.minimum(1,(2.2-t)/.6),-17,i)
+    t=t_(7.0); mot=np.zeros(len(t))
+    for q,a in((58,1.),(116,.75),(61.5,.8),(123,.5),(174,.34),(232,.2)): mot+=a*np.sin(2*np.pi*q*t*(1.03-.008*t)+q)
+    S('aereo',pb(np.tanh(mot*.5)*(1+.25*np.sin(2*np.pi*3.3*t))+pb(rum(7.0),700)*1.5,900)*np.sin(np.pi*t/7.0)**1.6,-19)
+    M('cassa_atterra',[np.tanh(grave(46,.9,1.4)+pb(rum(.9),420)*np.exp(-t_(.9)/.07)*2.2+lungo(mecc('cozzo',2,.5),int(.9*SR))*.45)],-14); M('cassa_apri',[mett([(0,mecc('po_apri',1,.7,basso=.6)),(.16,mecc('gr_dentro',1,.7,basso=.4)*.8),(.34,mecc('tm_apri',1,.7)*.5)])],-18)
+    M('eso_salto',[np.tanh((bp(np.random.default_rng(250).standard_normal(int(.7*SR)),300,4200)*(1-np.exp(-t_(.7)/.02))*np.exp(-t_(.7)/.16)*1.5+np.sin(2*np.pi*(140*t_(.7)+260*t_(.7)**2))*np.exp(-t_(.7)/.22)*.8+grave(64,.7,.8)))],-18)
     M('gran_adesiva',[np.tanh(2*bp(np.random.default_rng(60+k).standard_normal(int(.22*SR)),180,1500)*np.exp(-((t_(.22)-.03)/.03)**2)+tonfo(k)[:int(.22*SR)]*.25) for k in(1,2)],-20)
     t=t_(.09); S('gran_bip',np.sign(np.sin(2*np.pi*2350*t))*.3*np.minimum(1,(.09-t)/.02)+np.sin(2*np.pi*2350*t)*np.minimum(1,(.09-t)/.02),-23)
     t=t_(1.3); n=rum(1.3); S('gran_vampata',(pb(n,900)*2.2*np.exp(-t/.28)+bp(n,900,5000)*np.exp(-t/.12))*(1-np.exp(-t/.02))+lungo(mecc('cozzo',2,1.6),len(t))*.35,-13.5)

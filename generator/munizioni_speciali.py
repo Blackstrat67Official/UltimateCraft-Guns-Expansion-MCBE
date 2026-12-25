@@ -16,3 +16,25 @@ def scrivi_amo(PNG,RP,oggetto,icona,lang,modelli):
     for k,v in AMO.items():
         m=Modello(k); m.info['classe']='parte'; scatola(m,v[1]); smussa(m); cuoci(m,14,256); modelli[k]=m; PNG(f"{RP}/textures/items/arsenale/{k}.png",icona(m,euler(18,0,0)@euler(0,148,0))); oggetto(k,{"minecraft:max_stack_size":16,"minecraft:interact_button":"action.arsenale.scegli"},'items'); lang.append((f"item.arsenale.{k}.name",v[0]))
 def config_amo(): return {k:{"name":v[0],**v[2]} for k,v in AMO.items()}
+# ---- 2.8.0: frecce e razzi speciali. Prendono il posto di quelli normali, uno per tiro. Logica in script.js (nextAmmo, strike) e rifornimenti.js
+# id: nome, valori per config.js, descrizione, costo, quanti se ne fanno, testo del libro
+COLPI={
+ 'arr_bodkin':("Bodkin Arrows",{'for':"arrow",'short':"BDK",'color':"§b",'damage':1.1,'pierce':2,'piercesVests':True},"Narrow steel tips: through two more enemies and through every vest.",{'steel_ingot':1,'stick':4,'flint':2},6),
+ 'arr_shock':("Shock Arrows",{'for':"arrow",'short':"SHK",'color':"§9",'damage':.8,'shock':{'radius':5,'targets':4,'damage':7,'stun':2.5}},"Stops the target and jumps to four enemies nearby.",{'circuit_board':1,'copper':2,'stick':4,'redstone':2},4),
+ 'arr_blast':("Explosive Arrows",{'for':"arrow",'short':"EXP",'color':"§6",'damage':.6,'blast':2.4},"Burst where they land.",{'gunpowder':4,'stick':4,'nugget':2},4),
+ 'fl_supply':("Supply Flares",{'for':"flare",'short':"SUPPLY",'color':"§c",'supply':True},"Red smoke that calls a crate from the sky. Outdoors only.",{'gunpowder':3,'red_dye':1,'gold':1,'diamond':1},1)}
+def fascio(m,punta,asta='carbonio',penne='penna_a',y=0):
+    """tre frecce in piedi, con la punta in alto"""
+    for x,z,h in((-1.5,.3,0),(.1,-.9,.7),(1.6,.4,-.4)):
+        m.cil((x,4.2+h,z),.42,9.6,asta,'y',8); [m.b((x,1.0+h,z),(1.7,2.3,.10),penne if a==0 else 'penna_b',(0,a+20,0),bordo=False) for a in(0,90)]; m.cil((x,-.6+h,z),.52,.5,'fibra_v','y',8); punta(m,x,9.0+h,z)
+def _lama(m,x,y,z): m.cil((x,y,z),.6,.6,'acciaio_medio','y',8); [m.b((x,y+1.2,z),(1.7,1.5,.12),'lama',(0,a+20,0),bordo=False) for a in(0,90)]; [m.b((x,y+2.2,z),(.9,.8,.12),'lama',(0,a+20,0),bordo=False) for a in(0,90)]
+def _bodkin(m,x,y,z): m.cil((x,y,z),.7,.7,'ms_ap','y',8); m.b((x,y+1.2,z),(.55,2.0,.55),'lama',(0,45,0)); m.b((x,y+2.5,z),(.28,.8,.28),'lama',(0,45,0),bordo=False)
+def _scossa(m,x,y,z): m.cil((x,y+.6,z),1.1,1.9,'nero','y',12); m.cil((x,y+.6,z),1.18,.4,'luce_b','y',12); m.cil((x,y+1.2,z),1.18,.25,'rame_l','y',12); [m.b((x+s*.3,y+2.1,z),(.16,1.3,.16),'acciaio_chiaro') for s in(1,-1)]
+def _botto(m,x,y,z): m.cil((x,y+.9,z),1.3,2.4,'rosso_f','y',12); m.cil((x,y+.6,z),1.36,.4,'giallo_g' if 'giallo_g' in MAT else 'arancio','y',12); m.cil((x,y+2.3,z),.9,.5,'acciaio_medio','y',12); m.b((x,y+2.8,z),(.3,.6,.3),'acciaio_chiaro',(0,45,0))
+def razzo(m,col,anello):
+    for x,z in((-1.5,.6),(1.5,-.5)): m.cil((x,1.0,z),2.6,2.0,'ottone','y',16); m.cil((x,.1,z),2.85,.3,'ottone','y',16); m.cil((x,4.0,z),2.5,4.2,col,'y',16); m.cil((x,3.4,z),2.56,.7,anello,'y',16); m.cil((x,6.15,z),1.9,.2,'nero','y',12)
+PUNTE={'arr_bodkin':(_bodkin,'penna_b'),'arr_shock':(_scossa,'penna_a'),'arr_blast':(_botto,'penna_a')}
+def scrivi_colpi(PNG,RP,oggetto,icona,lang,modelli):
+    for k,v in COLPI.items():
+        m=Modello(k); m.info['classe']='parte'; razzo(m,'rosso_f','bianco') if k=='fl_supply' else fascio(m,PUNTE[k][0],penne=PUNTE[k][1]); smussa(m); cuoci(m,14,256); modelli[k]=m; PNG(f"{RP}/textures/items/arsenale/{k}.png",icona(m,euler(12,0,0)@euler(0,-30,0) if k=='fl_supply' else euler(0,0,-38)@euler(8,0,0))); oggetto(k,{"minecraft:max_stack_size":16 if k=='fl_supply' else 64,"minecraft:interact_button":"action.arsenale.scegli"},'items'); lang.append((f"item.arsenale.{k}.name",v[0]))
+def config_colpi(): return {k:{"name":v[0],**v[1]} for k,v in COLPI.items()}

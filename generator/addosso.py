@@ -6,7 +6,7 @@ from foglio_util import dec
 from dati import ARMI_FUOCO, ARMI_MISCHIA
 # troppo grandi o scomode da portare addosso: restano solo in mano
 ESCLUSE={'tempesta','ft2','motosega','tuono','alabarda','falce','artiglio'}
-FIANCO=['vipera','centurione','falco','scorpione','ombra','titano','sceriffo','mastino','tk30','p9b','coltello']
+FIANCO=['vipera','centurione','falco','scorpione','ombra','titano','sceriffo','mastino','tk30','p9b','sp12','coltello']
 SCHIENA=[i for i in [*ARMI_FUOCO,*ARMI_MISCHIA] if i not in ESCLUSE and i not in FIANCO]
 PERNO={'body':(0,24,0),'rightleg':(1.9,12,0)}
 def osso_di(id): return 'rightleg' if id in FIANCO else 'body' if id in SCHIENA else None
@@ -26,6 +26,7 @@ def posa_addosso(id,m,s):
     else:
         g=ANGOLO*D; s_,c_=math.sin(g),math.cos(g); giu=np.array([-s_,-c_,0]); fuori=np.array([0,0,1.])
         if mischia: R=np.stack([fuori,giu,np.cross(fuori,giu)],1); med=np.array([0,(a[1]+b[1])/2,0]); sp=min(-a[0],1.3)
+        elif id.startswith('bow'): su=np.array([-c_,s_,0]); R=np.stack([fuori,-giu,np.cross(fuori,-giu)],1); med=np.array([0,0,(2.0)*s]); sp=.95
         elif id=='xb4': R=np.stack([np.cross(fuori,-giu),fuori,-giu],1); med=np.array([0,0,(a[2]+b[2])/2]); sp=1.3
         else: su=np.array([-c_,s_,0]); R=np.stack([np.cross(su,-giu),su,-giu],1); med=np.array([0,.6*s,(a[2]+b[2])/2]); sp=min(b[0],1.3)
         t=np.array([CENTRO[0],CENTRO[1],PIANO+sp])-R@med
@@ -59,8 +60,8 @@ def geo_accessorio(o,id,ident):
     g=esporta_geo(o,ident); b=g['minecraft:geometry'][0]['bones']; b[0]={**b[0],'name':'fodero','binding':aggancio(id)}; g['minecraft:geometry'][0]['bones']=[b[0]]+[{**x,'parent':'fodero'} for x in b[2:]]; return g
 # ---- spazio in piu' quando il giocatore indossa qualcosa: (oggetti, unita')
 V_=lambda t:[f"minecraft:{x}_{t}" for x in('leather','chainmail','iron','golden','diamond','netherite','copper')]; N_=lambda *k:['arsenale:'+x for x in k]
-SPESSORI={'body':('slot.armor.chest',[(V_('chestplate'),.75),(['minecraft:elytra'],2.0),(N_('vest_patrol','wraith_cloak'),.8),(N_('vest_tactical','vest_ceramic'),2.0),(N_('plate_carrier','mastiff_jacket'),2.7),(N_('bulwark_armor'),3.0),(N_('biosafe_suit'),3.7),(N_('airborne_harness'),4.1)]),
- 'rightleg':('slot.armor.legs',[(V_('leggings'),.3),(N_('combat_pants','wraith_pants'),.35),(N_('bulwark_legs','mastiff_legs','airborne_pants'),.75)])}
+SPESSORI={'body':('slot.armor.chest',[(V_('chestplate'),.75),(['minecraft:elytra'],2.0),(N_('vest_patrol','wraith_cloak'),.8),(N_('vest_tactical','vest_ceramic'),2.0),(N_('plate_carrier','mastiff_jacket'),2.7),(N_('bulwark_armor'),3.0),(N_('biosafe_suit'),3.7),(N_('airborne_harness','exo_frame'),4.1)]),
+ 'rightleg':('slot.armor.legs',[(V_('leggings'),.3),(N_('combat_pants','wraith_pants'),.35),(N_('bulwark_legs','mastiff_legs','airborne_pants'),.75),(N_('exo_legs'),1.5)])}
 def spessore(o):
     slot,L=SPESSORI[o]; e="0.0"
     for k,v in L[::-1]: e=f"(q.is_item_name_any('{slot}', {', '.join(repr(x) for x in k)}) ? {v} : {e})"
@@ -70,7 +71,7 @@ def anim_addosso(id,T,A_):
     o=osso_di(id); p=A_(dec(T)); e=spessore(o); x,y,z=p['position']
     p['position']=[x,y,f"{z} + {e}"] if o=='body' else [f"{x} - {e} * 1.1",y,z]
     k=f"1.0 + {e} / {2.42 if o=='body' else GAMBA}"; ZERO_={"scale":[0.0,0.0,0.0]}
-    return {'addosso':{"loop":True,"bones":{"radice":p,**({"fiamma":ZERO_} if id in ARMI_FUOCO else {}),"fodero":{"scale":[1.0 if o=='body' else k,1.0,k]}}},'via':{"loop":True,"bones":{"radice":ZERO_,"fodero":ZERO_}}}
+    return {'addosso':{"loop":True,"bones":{"radice":p,**({"fiamma":ZERO_} if id in ARMI_FUOCO and not id.startswith('bow') else {}),**({"freccia":ZERO_} if id.startswith('bow') else {}),"fodero":{"scale":[1.0 if o=='body' else k,1.0,k]}}},'via':{"loop":True,"bones":{"radice":ZERO_,"fodero":ZERO_}}}
 def BRACCIO(FPV):
     """con qualcosa nella seconda mano il gioco alza il braccio sinistro (animation.player.holding): qui torna giu', perche' l'arma e' addosso"""
     return {"loop":True,"bones":{"leftarm":{"rotation":[f"({FPV} || !(v.is_holding_left ?? 0.0)) ? 0.0 : 18.0 + (v.tcos0 ?? 0.0) * 0.5 - q.is_riding * 18.0",0.0,0.0]}}}

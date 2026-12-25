@@ -25,6 +25,7 @@ def presa(m):
     I=m.info; c=I['classe']; id=I['id']
     if c=='pistola': y=PRESA_P.get(id,-1.0); return dict(d=(.1,y,.40),dd=(-.30,.24,-.92),s=(-.55,y-.40,-.1),ds=(.52,.28,-.81))
     if c=='mischia': return dict(d=(0,-.2,0),dd=(-.42,.42,-.80),s=None,ds=None)
+    if I.get('arco'): a=I['arco']; return dict(d=(.1,-1.8,.45),dd=(-.24,.40,-.88),s=(-.1,a['y0']-.75,a['zs']+.5),ds=(.34,.60,-.72),sc_s=np.array([.40,.92,.40]))   # la sinistra sulla cocca
     p=m.pivot['mano_s']; s=(0,p[1]+.55,p[2]+.2)
     if id=='tempesta': return dict(d=(0,-1.6,.2),dd=(-.32,.30,-.9),s=(-2.6,-4.2,-6.0),ds=(.40,.66,-.64))
     if id=='motosega': return dict(d=(0,-1.6,.2),dd=(-.32,.34,-.88),s=(-1.75,.6,-6.4),ds=(.40,.70,-.60))
@@ -47,7 +48,7 @@ def vicino(a,b):
 def stato(m,Gc,off_d=(0,0,0),off_s=(0,0,0),pr=None,dirs=None):
     pr=pr or presa(m); hd=(Gc@np.append(np.array(pr['d'])+off_d,1))[:3]; dd=np.array(pr['dd'],float); 
     Fd=braccio(hd,dd,1); Fs=None
-    if pr['s'] is not None: hs=(Gc@np.append(np.array(pr['s'])+off_s,1))[:3]; Fs=braccio(hs,pr['ds'],-1)
+    if pr['s'] is not None: hs=(Gc@np.append(np.array(pr['s'])+off_s,1))[:3]; Fs=braccio(hs,pr['ds'],-1,pr.get('sc_s'))
     return Fd,Fs
 def posa_base(m,P):
     G0=G_cam(P['fp']); Fd,Fs=stato(m,G0); return G0,Fd,Fs,canali(G0,Fd,Fs,P['fp'])
@@ -105,4 +106,5 @@ def anim_delta(S,L,loop,tp=None,fatt=''):
         if ch: B[b]=ch
     return {"loop":loop,"animation_length":round(L,4),"bones":B}
 TP_RIC={'rightarm':[(0,(0,0,0)),(.12,(16,-14,0)),(.8,(16,-14,0)),(1,(0,0,0))],'leftarm':[(0,(0,0,0)),(.14,(14,6,0)),(.32,(62,-22,0)),(.44,(62,-22,0)),(.62,(12,4,0)),(.72,(20,4,0)),(.84,(-6,10,0)),(1,(0,0,0))]}
+TP_TENDI={'rightarm':[(0,(0,0,0)),(1,(0,3,0))],'leftarm':[(0,(0,0,0)),(.5,(2,-10,0)),(1,(4,-20,0))]}
 TP_COLPO={'rightarm':[(0,(0,0,0)),(.2,(-7,0,0)),(1,(0,0,0))],'leftarm':[(0,(0,0,0)),(.2,(-6,0,0)),(1,(0,0,0))]}

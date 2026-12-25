@@ -8,9 +8,11 @@ def cam2arma(rot,pos,s,gira=0):
 def dec(L):
     s=np.cbrt(np.linalg.det(L[:3,:3])); return dict(rot=deuler(L[:3,:3]/s),pos=tuple(L[:3,3]),scala=float(s))
 def M4v(R,t,s):
-    m=np.eye(4); m[:3,:3]=R*np.asarray(s,float)[None,:]; m[:3,3]=t; return m
+    m=np.eye(4); m[:3,:3]=R*np.asarray(s,float)[None,:]; m[:3,3]=t; return m   # scala per asse
 def tp(pos=(0,-2,-1),rot=(-90,0,0),s=.55): return dict(rot=rot,pos=pos,scala=s)
-def T_di(p): return M4(euler(*p.get('rot',(0,0,0))),p.get('pos',(0,0,0)),p.get('scala',1) or 1e-6)
+def T_di(p):
+    if hasattr(p.get('scala',1),'__len__'): return M4(euler(*p.get('rot',(0,0,0))),p.get('pos',(0,0,0)))@np.diag([*p['scala'],1.])
+    return M4(euler(*p.get('rot',(0,0,0))),p.get('pos',(0,0,0)),p.get('scala',1) or 1e-6)
 def osso_T(piv,p): 
     v=np.array(piv,float); return M4(None,v)@T_di(p)@M4(None,-v)
 def val(kf,t):

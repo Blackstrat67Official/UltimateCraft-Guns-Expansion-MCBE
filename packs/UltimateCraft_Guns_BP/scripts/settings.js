@@ -13,6 +13,7 @@ const WORLD_SETTINGS = [
   { key: "breakBlocks", label: "Grenades and rockets break blocks", tip: "Impact and frag grenades, GL-6, RL-7", start: EXPLOSIONS.breakBlocks },
   { key: "openWalls", label: "Plastic explosive opens walls", tip: "It also follows the TNT explodes game rule", start: !!GRENADES.gr_sticky.breaks },
   { key: "burnBlocks", label: "Flamethrower sets blocks on fire", tip: "Off: its flames only hurt", start: FLAMES.burnBlocks },
+  { key: "supplies", label: "Supply crates", tip: "Off: supply flares do not call any", start: true },
   { key: "freeAmmo", label: "Endless ammo", tip: "You still reload, but nothing is used up", start: false },
 ];
 /** @type {Setting[]} */
@@ -28,7 +29,7 @@ const read = (owner, key, list) => {
   return o;
 };
 /** @type {any} */ let rules; const prefs = new Map();
-/** @returns {{ damage: number, playerDamage: number, breakBlocks: boolean, openWalls: boolean, burnBlocks: boolean, freeAmmo: boolean }} */
+/** @returns {{ damage: number, playerDamage: number, breakBlocks: boolean, openWalls: boolean, burnBlocks: boolean, supplies: boolean, freeAmmo: boolean }} */
 export const worldRules = () => (rules ??= read(world, WORLD, WORLD_SETTINGS));
 /** @returns {{ crosshair: boolean, marks: boolean, sprint: boolean, shake: number }} */
 export function prefsOf(p) { let v = prefs.get(p.id); if (!v) prefs.set(p.id, v = read(p, PLAYER, PLAYER_SETTINGS)); return v; }

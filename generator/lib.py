@@ -363,7 +363,7 @@ def cuoci(m,dens=10,maxW=512):
     C=np.array([q.c for q in m.cubi]);S=np.array([q.s/2 for q in m.cubi]);R=np.array([q.R for q in m.cubi])
     ossi=sorted({q.bone for q in m.cubi}); 
     # mani, fiamma, ottica non proiettano ombra sull'arma
-    spec=lambda b:b.startswith('mano') or b in('fiamma','ottica','punto')
+    spec=lambda b:b.startswith('mano') or b in('fiamma','ottica','punto','freccia')
     bid=np.array([ossi.index(q.bone) for q in m.cubi])
     grp=np.array([1 if spec(q.bone) else 0 for q in m.cubi])
     def campioni(d):

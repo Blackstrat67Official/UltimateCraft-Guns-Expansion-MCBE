@@ -170,6 +170,21 @@
   "arsenale_rg1": {
    "textures": "textures/items/arsenale/rg1"
   },
+  "arsenale_bow35": {
+   "textures": "textures/items/arsenale/bow35"
+  },
+  "arsenale_bow55": {
+   "textures": "textures/items/arsenale/bow55"
+  },
+  "arsenale_bow70": {
+   "textures": "textures/items/arsenale/bow70"
+  },
+  "arsenale_bow90": {
+   "textures": "textures/items/arsenale/bow90"
+  },
+  "arsenale_sp12": {
+   "textures": "textures/items/arsenale/sp12"
+  },
   "arsenale_muni_9mm": {
    "textures": "textures/items/arsenale/muni_9mm"
   },
@@ -202,6 +217,12 @@
   },
   "arsenale_muni_cell": {
    "textures": "textures/items/arsenale/muni_cell"
+  },
+  "arsenale_muni_arrow": {
+   "textures": "textures/items/arsenale/muni_arrow"
+  },
+  "arsenale_muni_flare": {
+   "textures": "textures/items/arsenale/muni_flare"
   },
   "arsenale_steel_blend": {
    "textures": "textures/items/arsenale/steel_blend"
@@ -806,6 +827,21 @@
   "arsenale_rg1_mod_s1": {
    "textures": "textures/items/arsenale/rg1_mod_s1"
   },
+  "arsenale_bow35_s1": {
+   "textures": "textures/items/arsenale/bow35_s1"
+  },
+  "arsenale_bow55_s1": {
+   "textures": "textures/items/arsenale/bow55_s1"
+  },
+  "arsenale_bow70_s1": {
+   "textures": "textures/items/arsenale/bow70_s1"
+  },
+  "arsenale_bow90_s1": {
+   "textures": "textures/items/arsenale/bow90_s1"
+  },
+  "arsenale_sp12_s1": {
+   "textures": "textures/items/arsenale/sp12_s1"
+  },
   "arsenale_coat_black": {
    "textures": "textures/items/arsenale/coat_black"
   },
@@ -1105,6 +1141,21 @@
   },
   "arsenale_rg1_mod_s2": {
    "textures": "textures/items/arsenale/rg1_mod_s2"
+  },
+  "arsenale_bow35_s2": {
+   "textures": "textures/items/arsenale/bow35_s2"
+  },
+  "arsenale_bow55_s2": {
+   "textures": "textures/items/arsenale/bow55_s2"
+  },
+  "arsenale_bow70_s2": {
+   "textures": "textures/items/arsenale/bow70_s2"
+  },
+  "arsenale_bow90_s2": {
+   "textures": "textures/items/arsenale/bow90_s2"
+  },
+  "arsenale_sp12_s2": {
+   "textures": "textures/items/arsenale/sp12_s2"
   },
   "arsenale_coat_crimson": {
    "textures": "textures/items/arsenale/coat_crimson"
@@ -1406,6 +1457,21 @@
   "arsenale_rg1_mod_s3": {
    "textures": "textures/items/arsenale/rg1_mod_s3"
   },
+  "arsenale_bow35_s3": {
+   "textures": "textures/items/arsenale/bow35_s3"
+  },
+  "arsenale_bow55_s3": {
+   "textures": "textures/items/arsenale/bow55_s3"
+  },
+  "arsenale_bow70_s3": {
+   "textures": "textures/items/arsenale/bow70_s3"
+  },
+  "arsenale_bow90_s3": {
+   "textures": "textures/items/arsenale/bow90_s3"
+  },
+  "arsenale_sp12_s3": {
+   "textures": "textures/items/arsenale/sp12_s3"
+  },
   "arsenale_coat_ender": {
    "textures": "textures/items/arsenale/coat_ender"
   },
@@ -1706,6 +1772,21 @@
   "arsenale_rg1_mod_s4": {
    "textures": "textures/items/arsenale/rg1_mod_s4"
   },
+  "arsenale_bow35_s4": {
+   "textures": "textures/items/arsenale/bow35_s4"
+  },
+  "arsenale_bow55_s4": {
+   "textures": "textures/items/arsenale/bow55_s4"
+  },
+  "arsenale_bow70_s4": {
+   "textures": "textures/items/arsenale/bow70_s4"
+  },
+  "arsenale_bow90_s4": {
+   "textures": "textures/items/arsenale/bow90_s4"
+  },
+  "arsenale_sp12_s4": {
+   "textures": "textures/items/arsenale/sp12_s4"
+  },
   "arsenale_coat_woodland": {
    "textures": "textures/items/arsenale/coat_woodland"
   },
@@ -1717,6 +1798,27 @@
   },
   "arsenale_amo_tra": {
    "textures": "textures/items/arsenale/amo_tra"
+  },
+  "arsenale_arr_bodkin": {
+   "textures": "textures/items/arsenale/arr_bodkin"
+  },
+  "arsenale_arr_shock": {
+   "textures": "textures/items/arsenale/arr_shock"
+  },
+  "arsenale_arr_blast": {
+   "textures": "textures/items/arsenale/arr_blast"
+  },
+  "arsenale_fl_supply": {
+   "textures": "textures/items/arsenale/fl_supply"
+  },
+  "arsenale_bino_field": {
+   "textures": "textures/items/arsenale/bino_field"
+  },
+  "arsenale_bino_range": {
+   "textures": "textures/items/arsenale/bino_range"
+  },
+  "arsenale_bino_thermal": {
+   "textures": "textures/items/arsenale/bino_thermal"
   },
   "arsenale_lupo_u1": {
    "textures": "textures/items/arsenale/lupo_u1"
@@ -1843,6 +1945,18 @@
   },
   "arsenale_airborne_boots": {
    "textures": "textures/items/arsenale/airborne_boots"
+  },
+  "arsenale_exo_helmet": {
+   "textures": "textures/items/arsenale/exo_helmet"
+  },
+  "arsenale_exo_frame": {
+   "textures": "textures/items/arsenale/exo_frame"
+  },
+  "arsenale_exo_legs": {
+   "textures": "textures/items/arsenale/exo_legs"
+  },
+  "arsenale_exo_boots": {
+   "textures": "textures/items/arsenale/exo_boots"
   },
   "arsenale_gr_frag": {
    "textures": "textures/items/arsenale/gr_frag"

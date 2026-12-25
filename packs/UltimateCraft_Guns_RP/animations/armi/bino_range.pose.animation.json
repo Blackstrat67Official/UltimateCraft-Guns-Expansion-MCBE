@@ -1,0 +1,61 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.bino_range.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      62.6361,
+      61.2604,
+      -51.5742
+     ],
+     "position": [
+      -3.414,
+      4.2211,
+      -12.3924
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "animation.arsenale.bino_range.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      1.6,
+      -1.0,
+      -2.6
+     ],
+     "scale": [
+      0.72,
+      0.72,
+      0.72
+     ]
+    }
+   }
+  },
+  "animation.arsenale.bino_range.ottica": {
+   "loop": true,
+   "bones": {
+    "rinculo": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

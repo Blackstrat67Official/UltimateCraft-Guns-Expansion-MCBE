@@ -83,6 +83,50 @@
     }
    }
   },
+  "controller.animation.arsenale.arco": {
+   "initial_state": "riposo",
+   "states": {
+    "riposo": {
+     "animations": [
+      "riposo"
+     ],
+     "transitions": [
+      {
+       "ricarica": "q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"
+      },
+      {
+       "tendi": "query.main_hand_item_use_duration > 0.0"
+      }
+     ],
+     "blend_transition": 0.05
+    },
+    "tendi": {
+     "animations": [
+      "tendi"
+     ],
+     "transitions": [
+      {
+       "ricarica": "q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06"
+      },
+      {
+       "riposo": "!(query.main_hand_item_use_duration > 0.0)"
+      }
+     ],
+     "blend_transition": 0.06
+    },
+    "ricarica": {
+     "animations": [
+      "ricarica"
+     ],
+     "transitions": [
+      {
+       "riposo": "!(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)"
+      }
+     ],
+     "blend_transition": 0.05
+    }
+   }
+  },
   "controller.animation.arsenale.granata": {
    "initial_state": "riposo",
    "states": {

@@ -1,0 +1,118 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.bow90.fp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      62.3043,
+      78.1003,
+      -72.6633
+     ],
+     "position": [
+      -5.0903,
+      -1.5969,
+      -10.5591
+     ],
+     "scale": [
+      0.62,
+      0.62,
+      0.62
+     ]
+    },
+    "fodero": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "animation.arsenale.bow90.tp": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      -3.6,
+      -1.9
+     ],
+     "scale": [
+      0.7,
+      0.7,
+      0.7
+     ]
+    },
+    "fodero": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "animation.arsenale.bow90.addosso": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "rotation": [
+      40.0,
+      90.0,
+      0.0
+     ],
+     "position": [
+      -0.7725,
+      -6.9999,
+      "3.45 + (q.is_item_name_any('slot.armor.chest', 'minecraft:leather_chestplate', 'minecraft:chainmail_chestplate', 'minecraft:iron_chestplate', 'minecraft:golden_chestplate', 'minecraft:diamond_chestplate', 'minecraft:netherite_chestplate', 'minecraft:copper_chestplate') ? 0.75 : (q.is_item_name_any('slot.armor.chest', 'minecraft:elytra') ? 2.0 : (q.is_item_name_any('slot.armor.chest', 'arsenale:vest_patrol', 'arsenale:wraith_cloak') ? 0.8 : (q.is_item_name_any('slot.armor.chest', 'arsenale:vest_tactical', 'arsenale:vest_ceramic') ? 2.0 : (q.is_item_name_any('slot.armor.chest', 'arsenale:plate_carrier', 'arsenale:mastiff_jacket') ? 2.7 : (q.is_item_name_any('slot.armor.chest', 'arsenale:bulwark_armor') ? 3.0 : (q.is_item_name_any('slot.armor.chest', 'arsenale:biosafe_suit') ? 3.7 : (q.is_item_name_any('slot.armor.chest', 'arsenale:airborne_harness', 'arsenale:exo_frame') ? 4.1 : 0.0))))))))"
+     ],
+     "scale": [
+      0.7,
+      0.7,
+      0.7
+     ]
+    },
+    "freccia": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "fodero": {
+     "scale": [
+      1.0,
+      1.0,
+      "1.0 + (q.is_item_name_any('slot.armor.chest', 'minecraft:leather_chestplate', 'minecraft:chainmail_chestplate', 'minecraft:iron_chestplate', 'minecraft:golden_chestplate', 'minecraft:diamond_chestplate', 'minecraft:netherite_chestplate', 'minecraft:copper_chestplate') ? 0.75 : (q.is_item_name_any('slot.armor.chest', 'minecraft:elytra') ? 2.0 : (q.is_item_name_any('slot.armor.chest', 'arsenale:vest_patrol', 'arsenale:wraith_cloak') ? 0.8 : (q.is_item_name_any('slot.armor.chest', 'arsenale:vest_tactical', 'arsenale:vest_ceramic') ? 2.0 : (q.is_item_name_any('slot.armor.chest', 'arsenale:plate_carrier', 'arsenale:mastiff_jacket') ? 2.7 : (q.is_item_name_any('slot.armor.chest', 'arsenale:bulwark_armor') ? 3.0 : (q.is_item_name_any('slot.armor.chest', 'arsenale:biosafe_suit') ? 3.7 : (q.is_item_name_any('slot.armor.chest', 'arsenale:airborne_harness', 'arsenale:exo_frame') ? 4.1 : 0.0)))))))) / 2.42"
+     ]
+    }
+   }
+  },
+  "animation.arsenale.bow90.via": {
+   "loop": true,
+   "bones": {
+    "radice": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "fodero": {
+     "scale": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

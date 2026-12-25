@@ -1,7 +1,27 @@
 """animazioni: dict bone->{pos,rot,scala}, spazio modello, tempi in secondi. Le stringhe 'k*' vengono scalate con la mira."""
 from anim import *
 from dati import *
+def tesa(m,u):
+    """pezzi dell'arco con la corda tesa di u (0 ferma, 1 piena): i flettenti si piegano, le camme girano, le due meta' della corda si allungano fino alla cocca"""
+    a=m.info['arco']; z=a['zs']+(a['zd']-a['zs'])*u; A={}; g=4.5*max(u,0)
+    for n,s in(('a',1),('b',-1)):
+        A['limbo_'+n]={'rot':(s*g,0,0)}; p=np.array(m.pivot['camma_'+n]); q=np.array(m.pivot['limbo_'+n]); dd=euler(s*g,0,0)@(p-q)+q-p; A['camma_'+n]={'rot':(s*155*u,0,0),'pos':tuple(dd)}
+        L0=abs(s*a['yt']-a['y0']); dy=L0+s*dd[1]; dz=z-a['zs']-dd[2]; A['corda_'+n]={'rot':(-s*math.degrees(math.atan2(dz,dy)),0,0),'pos':tuple(dd),'scala':(1.0,math.hypot(dy,dz)/L0,1.0)}
+    A['freccia']={'pos':(0,0,z-a['zs'])}; return A
+def chiavi_arco(m,K):
+    """K: [(istante, tensione)] -> canali dei pezzi"""
+    A={}
+    for t,u in K:
+        for b,ch in tesa(m,u).items():
+            for c,v in ch.items(): A.setdefault(b,{}).setdefault(c,[]).append((round(t,4),v))
+    return A
+def tendi(m,d):
+    L=SPECIALI[m.info['id']]['tensione']*.05; a=m.info['arco']; K=[(L*x,u) for x,u in((0,0),(.12,.05),(.3,.24),(.5,.52),(.68,.78),(.84,.94),(1,1))]; A=chiavi_arco(m,K); dz=a['zd']-a['zs']
+    A['mano_s']={'pos':[(t,(0,0,dz*u)) for t,u in K]}; A['rinculo']={'rot':[(0,(0,0,0)),(L*.5,(1.2,0,1.0)),(L,(0,0,0))],'pos':[(0,(0,0,0)),(L,(0,0,-.5))]}; return A,L
+def scocca(m,d):   # solo le braccia: la corda se n'e' andata e la mano torna avanti
+    a=m.info['arco']; dz=a['zd']-a['zs']; return {'mano_s':{'pos':[(0,(0,0,dz)),(.05,(-.6,.3,dz+1.2)),(.16,(-.5,-.2,dz*.8)),(.34,(0,0,0))]},'rinculo':{'rot':[(0,(0,0,0)),(.05,(2.2,0,-1)),(.16,(-3.4,0,2)),(.34,(0,0,0))],'pos':[(0,(0,0,-.5)),(.05,(0,0,.9)),(.34,(0,0,0))]}},.34
 def sparo(m,d):
+    if m.info.get('arco'): return {'mano_s':scocca(m,d)[0]['mano_s'],'rinculo':scocca(m,d)[0]['rinculo'],'fiamma':{'scala':[(0,0.0),(.05,0.0)]}},.34
     I=m.info; k=d[13]; cad=d[3]*.05; auto=d[4]; pist=I['classe']=='pistola'
     dur=max(cad,.05) if auto else min(max(.22,cad*.95),1.3); q=min(.04,dur*.35)
     ind=(1.5 if pist else 1.1)*k**.5; su=(5.0 if pist else 2.0)*k**.75
@@ -30,6 +50,11 @@ def ricarica(m,d):
     return A,T
 def ricarica_(m,d):
     T=d[6]; I=m.info; ossi={x.bone for x in m.cubi}; k=lambda *L:[(round(t*T,3),v) for t,v in L]; z=(0,0,0); A={}
+    if I.get('arco'):   # la corda vibra, la mano va alla faretra e torna con una freccia, che si aggancia alla corda
+        a=I['arco']; dz=a['zd']-a['zs']; A=chiavi_arco(m,[(t,u) for t,u in((0,1),(.03,-.07),(.06,.05),(.09,-.03),(.13,0),(T,0))]); g=(-5.5,-9.5,5.0)
+        A['freccia']={'pos':k((0,(0,0,dz)),(.03,(0,0,-9)),(.04,g),(.52,g),(.74,(-.5,.5,3.0)),(.84,(0,.12,1.0)),(.90,z),(1,z)),'scala':k((0,1.0),(.03,1.0),(.035,0.0),(.50,0.0),(.505,1.0),(1,1.0))}
+        A['mano_s']={'pos':k((0,(0,0,dz)),(.05,(-.6,.3,dz+1.2)),(.18,(-1.2,-1.0,dz*.7)),(.42,g),(.52,g),(.74,(-.5,.5,3.0)),(.84,(0,.12,1.0)),(.90,z),(1,z))}
+        A['rinculo']={'rot':k((0,z),(.05,(2.2,0,-1)),(.16,(-4.5,0,3)),(.42,(-6,6,8)),(.70,(-6,6,8)),(.92,(-1,0,1)),(1,z)),'pos':k((0,(0,0,-.5)),(.05,(0,0,.9)),(.3,(-.6,-.4,.4)),(.7,(-.6,-.4,.4)),(1,z))}; return A,T
     if I['id']=='xb4':   # la mano sinistra tende la corda, poi appoggia il dardo nella guida
         h=np.array(m.pivot['mano_s'])+np.array([0,.6,0]); g=lambda x,y,z:tuple(np.array([x,y,z])-h)
         A['rinculo']={'rot':k((0,z),(.1,(-16,10,8)),(.86,(-14,10,8)),(1,z)),'pos':k((0,z),(.1,(-1.2,.8,.4)),(.86,(-1.2,.8,.4)),(1,z))}
@@ -84,7 +109,7 @@ def in_file(A,L,loop,mira=None,osso_mira=('rinculo',)):
     """verso il formato Bedrock (x specchiata, rotazioni x/y negate)"""
     B={}
     def conv(c,v):
-        if c=='scala': return [round(float(v),4)]*3
+        if c=='scala': return [round(float(x),4) for x in v] if hasattr(v,'__len__') else [round(float(v),4)]*3
         s=(-1,1,1) if c=='pos' else (-1,-1,1); return [r4(a*b) for a,b in zip(v,s)]
     for b,ch in A.items():
         o={}

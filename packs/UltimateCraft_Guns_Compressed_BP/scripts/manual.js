@@ -21,7 +21,7 @@ function build(p, view) {
     const first = view.page * GRID;
     /** @type {any} */
     const entry = chapter.entries[view.entry];
-    slots[PLACE.home] = ["Contents"]; slots[PLACE.prev] = ["<"]; slots[PLACE.next] = [">"]; slots[PLACE.title] = [chapter.name]; slots[PLACE.number] = [pages(view.chapter) > 1 ? `${view.page + 1}/${pages(view.chapter)}` : masteryLines(p, entry.icon.split("/").pop())];
+    slots[PLACE.home] = ["Contents"]; slots[PLACE.prev] = ["<"]; slots[PLACE.next] = [">"]; slots[PLACE.title] = [chapter.name]; slots[PLACE.number] = [pages(view.chapter) > 1 ? `${view.page + 1}/${pages(view.chapter)}` : entry.long ? "" : masteryLines(p, entry.icon.split("/").pop())];
     chapter.entries.slice(first, first + GRID).forEach((e, i) => { slots[PLACE.cell + i] = [e.name + (first + i === view.entry ? SELECTED : ""), e.icon]; });
     if (entry.long) { slots[PLACE.longName] = [entry.name]; slots[PLACE.long] = [entry.long]; }
     else {

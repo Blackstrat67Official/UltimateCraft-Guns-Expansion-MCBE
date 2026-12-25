@@ -138,6 +138,25 @@
     }
    }
   },
+  "animation.arsenale.g.terza_binocolo": {
+   "loop": true,
+   "bones": {
+    "rightarm": {
+     "rotation": [
+      "(v.is_first_person || q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : ((q.is_sneaking ? -116.0 + q.target_x_rotation - 27.0 : -48.0) - this)",
+      "(v.is_first_person || q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : ((q.is_sneaking ? -27.0 + math.clamp(q.target_y_rotation, -45.0, 45.0) : -26.0) - this)",
+      "(v.is_first_person || q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : (-this)"
+     ]
+    },
+    "leftarm": {
+     "rotation": [
+      "(v.is_first_person || q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : ((q.is_sneaking ? -116.0 + q.target_x_rotation - 27.0 : -48.0) - this)",
+      "(v.is_first_person || q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : ((q.is_sneaking ? 27.0 + math.clamp(q.target_y_rotation, -45.0, 45.0) : 26.0) - this)",
+      "(v.is_first_person || q.is_swimming || q.is_sleeping || q.is_gliding) ? 0.0 : (-this)"
+     ]
+    }
+   }
+  },
   "animation.arsenale.g.terza_pesante": {
    "loop": true,
    "bones": {

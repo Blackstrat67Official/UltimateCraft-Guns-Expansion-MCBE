@@ -1,0 +1,23 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:arr_shock",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_arr_shock"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.arr_shock.name"
+   },
+   "minecraft:max_stack_size": 64,
+   "minecraft:interact_button": "action.arsenale.scegli"
+  }
+ }
+}

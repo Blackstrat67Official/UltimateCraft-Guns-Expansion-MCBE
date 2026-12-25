@@ -10,7 +10,7 @@ def _nero():
      'polimero':(33,34,36),'polimero_grigio':(42,44,47),'polimero_sabbia':(46,47,50),'polimero_verde':(39,41,41),'zigrino':(31,32,34),'zigrino_sabbia':(40,41,43),'zigrino_verde':(35,37,37),
      'legno':(46,42,43),'legno_scuro':(37,33,34),'legno_chiaro':(53,49,49),'legno_zigrino':(40,36,37),'gomma':(29,29,31),'rosso':(96,27,26),'verde':(40,92,52),'arancio':(74,53,42),'bianco':(98,99,102),
      'lama_katana':(70,73,80),'ambra':(45,41,40),'lama':(64,67,73),'lama_scura':(45,47,51),'filo':(116,121,129),'cuoio':(41,37,35),'cuoio_nero':(33,30,29),'corda':(52,48,44),'seta':(24,25,29),'ruggine':(56,49,45),
-     'tela':(44,44,46),'tan_c':(45,45,48),'bianco_p':(54,56,60),'rame_l':(58,50,46),'giallo_g':(58,54,46),'verde_g':(40,43,40),'carbonio':(32,33,36),'oliva_s':(41,43,40),'blu_o':(36,42,52)}
+     'tela':(44,44,46),'tan_c':(45,45,48),'bianco_p':(54,56,60),'rame_l':(58,50,46),'giallo_g':(58,54,46),'verde_g':(40,43,40),'carbonio':(32,33,36),'oliva_s':(41,43,40),'blu_o':(36,42,52),'oliva_a':(42,44,42),'camo_a':(50,48,46),'anod_b':(40,46,58),'anod_t':(40,52,54),'corda_a':(74,72,68),'corda_s':(36,35,34),'rosso_f':(74,30,28)}
     F={'filo':1.0}; out={}
     for k,c in C.items():
         if k not in MAT: continue   # materiali dei modificatori, se non sono caricati
@@ -18,7 +18,7 @@ def _nero():
     return out
 # ---- motivi: colore in base alla posizione sul modello, cosi' il disegno continua da un pezzo all'altro
 hexa=lambda L:np.array([[int(h[i:i+2],16) for i in(0,2,4)] for h in L.split()],float)
-DISEGNATI={'acciaio','acciaio_medio','polimero','polimero_grigio','polimero_sabbia','polimero_verde','legno','legno_scuro','legno_chiaro','tela','oliva_s','lama','lama_scura','lama_katana','cuoio','cuoio_nero','corda','tan_c','bianco_p','rosso_f','ruggine'}
+DISEGNATI={'acciaio','acciaio_medio','polimero','polimero_grigio','polimero_sabbia','polimero_verde','legno','legno_scuro','legno_chiaro','tela','oliva_s','lama','lama_scura','lama_katana','cuoio','cuoio_nero','corda','tan_c','bianco_p','rosso_f','ruggine','oliva_a','camo_a','anod_b','anod_t'}
 P_T,P_E,P_W=hexa('a51c20 7d1418 1b181a'),hexa('150e22 2c1948 4c2878 35d6b0 d468e0'),hexa('24261d 48502f 6d683f 583e28')
 def tigre(P):   # strisce nere che si assottigliano, con un'ombra rosso scuro sul bordo
     w=rumore(P,.42,.42,.30)*2-1; s=np.sin(P[:,2]*1.55+np.abs(P[:,1])*.9+np.abs(P[:,0])*.5+w*3.4); t=.38+.55*(rumore(P,.55,.9,.55)-.5); return P_T[np.where(s>t+.0,2,np.where(s>t-.24,1,0))]

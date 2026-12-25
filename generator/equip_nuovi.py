@@ -1,4 +1,4 @@
-"""Quattro set speciali: Wraith (mimetico da tiratore), Mastiff (artificiere), Biosafe (antigas), Airborne (paracadutista)."""
+"""Cinque set speciali: Wraith (mimetico da tiratore), Mastiff (artificiere), Biosafe (antigas), Airborne (paracadutista), Exo (esoscheletro a motori, 2.8.0)."""
 from equipaggiamento import *; import equipaggiamento as EQ
 MAT.update({'foglia_a':((74,92,46),.16,.12,.03,'stoffa'),'foglia_b':((104,106,58),.16,.12,.03,'stoffa'),'foglia_c':((58,70,38),.16,.12,.03,'stoffa'),'foglia_d':((112,92,58),.16,.12,.03,'stoffa'),'rete':((62,66,42),.14,.10,.03,'corda'),
  'eod':((58,70,56),.12,.12,.05,'stoffa'),'eod_s':((38,46,40),.12,.12,.05,'stoffa'),'eod_p':((74,84,72),.10,.35,.18,'polimero'),'vetro_e':((88,120,132),0,0,.9,'lente'),
@@ -101,6 +101,39 @@ def vela():
     for q in m.cubi: q.bone='body'
     cuoci(m,2.2,256); return m
 nrm_=lambda v:np.array(v)/np.linalg.norm(v)
+# ---- Exo: tuta tecnica scura, telaio chiaro con giunti a motore, alimentatore sulla schiena
+MAT.update({'exo_t':((40,43,49),.12,.12,.06,'stoffa'),'exo_s':((28,30,35),.10,.14,.08,'stoffa'),'exo_p':((214,217,220),.05,.28,.34,'polimero'),'exo_g':((120,126,134),.06,.36,.55,'metallo'),'exo_n':((34,36,40),.06,.30,.30,'polimero'),'exo_a':((255,122,28),.0,.12,.40,'polimero'),'exo_l':((84,226,255),.0,.0,.9,'piatto'),'exo_v':((26,60,78),.0,.0,.9,'lente'),'exo_c':((170,92,44),.05,.2,.3,'polimero')})
+def giunto(m,x,y,z,d,sx,l=1.0):
+    m.cil((x,y,z),d,l,'exo_n','x',16); m.cil((x+sx*l*.52,y,z),d*.74,.16,'exo_a','x',16); m.cil((x+sx*l*.60,y,z),d*.36,.14,'exo_g','x',12)
+def pistone(m,a,b,d=.7):
+    a,b=np.array(a,float),np.array(b,float); v=b-a; L=np.linalg.norm(v); y=v/L; e=np.cross(y,[0,0,1.] if abs(y[2])<.9 else [1.,0,0]); e/=np.linalg.norm(e); R=np.stack([e,y,np.cross(e,y)],1)
+    for c,l,w,mt in((a+v*.32,L*.62,d,'exo_n'),(a+v*.74,L*.52,d*.55,'exo_g')): m.b(tuple(c),(w,l,w),mt); m.cubi[-1].R=R
+def elmo_x(m):
+    with m.osso('head'):
+        calotta(m,'exo_p',.05,27.0); guscio(m,-4,4,23.9,27.0,-4,4,.48,'exo_n'); m.bb((-4.8,26.4,-4.95),(4.8,29.0,4.9),'exo_n'); m.bb((-4.7,28.0,-5.25),(4.7,30.7,-4.5),'exo_n'); m.bb((-4.2,28.5,-5.42),(4.2,30.1,-5.2),'exo_l'); m.bb((-3.9,28.75,-5.5),(3.9,29.85,-5.38),'exo_v'); m.bb((-4.0,24.0,-5.1),(4.0,26.6,-4.4),'exo_n'); m.b((0,25.2,-5.3),(3.0,1.5,.8),'exo_p',(8,0,0)); [m.b((x,25.2,-5.78),(.35,.9,.1),'exo_n',(8,0,0),bordo=False) for x in(-.8,0,.8)]
+        for sx in(1,-1): giunto(m,sx*5.1,28.2,.4,2.7,sx,.8); m.bb((sx*4.75,30.0,-3.6),(sx*5.05,30.6,3.2),'exo_a'); m.b((sx*4.9,26.0,-3.0),(.7,1.4,2.8),'exo_n',(14,0,0))
+        m.b((-5.5,31.4,1.4),(.3,4.6,.5),'exo_n',(-8,0,0)); m.bb((-1.0,33.4,-3.2),(1.0,34.0,3.6),'exo_n'); m.bb((-.3,33.95,-2.8),(.3,34.12,3.2),'exo_l'); m.bb((-2.2,26.2,4.7),(2.2,30.2,5.5),'exo_p')
+def telaio_x(m):
+    with m.osso('body'):
+        guscio(m,-4,4,11.9,24,-2,2,.42,'exo_t'); m.bb((-4.6,22.4,-2.6),(4.6,24.6,2.6),'exo_s'); [m.b((sx*2.05,20.6,-2.95),(3.5,3.6,.8),'exo_p',(4,0,sx*-5)) for sx in(1,-1)]; m.b((0,17.4,-2.8),(4.6,2.0,.6),'exo_p'); m.b((0,15.2,-2.75),(3.8,1.6,.5),'exo_n'); m.cil((0,19.3,-3.35),1.7,.5,'exo_n',n=16); m.cil((0,19.3,-3.62),1.1,.12,'exo_l',n=16)
+        m.bb((-4.7,12.0,-2.8),(4.7,13.5,2.8),'exo_n'); m.b((0,12.8,-3.05),(1.8,1.2,.5),'exo_g'); [m.b((sx*4.5,17.4,0),(.55,9.0,1.3),'exo_g',(0,0,sx*2)) for sx in(1,-1)]
+        # alimentatore: spina dorsale, due celle luminose, prese d'aria
+        m.bb((-2.9,14.4,2.5),(2.9,23.4,4.9),'exo_n'); m.bb((-1.0,12.4,2.6),(1.0,24.6,5.6),'exo_g'); [m.b((0,13.4+i*1.55,5.75),(1.5,1.0,.5),'exo_p') for i in range(7)]
+        for sx in(1,-1): m.cil((sx*2.05,18.6,5.0),1.7,6.2,'exo_n','y',12); m.cil((sx*2.05,18.6,5.0),1.76,3.6,'exo_l','y',12); [m.cil((sx*2.05,y,5.0),1.9,.45,'exo_p','y',12) for y in(15.6,17.4,19.8,21.6)]; m.b((sx*3.3,22.2,4.0),(1.1,1.8,1.6),'exo_a')
+    for a,_l,sx in LATI:
+        with m.osso(a):
+            x0,x1=(4,8) if sx>0 else (-8,-4); guscio(m,x0,x1,12.4,24,-2,2,.36,'exo_t'); m.b((sx*6.5,23.9,0),(4.8,1.6,5.4),'exo_p',(0,0,sx*-12)); m.b((sx*8.35,22.0,0),(.7,3.0,4.0),'exo_p'); giunto(m,sx*8.9,22.4,0,2.3,sx,.7); m.b((sx*8.75,20.0,0),(.55,3.6,1.3),'exo_g'); giunto(m,sx*8.8,17.8,0,2.0,sx,.7); m.b((sx*8.7,15.2,-.3),(.55,4.2,1.2),'exo_g',(-4,0,0)); pistone(m,(sx*8.7,21.4,1.6),(sx*8.7,16.2,1.5),.75)
+            m.b((sx*6.0,15.0,-2.6),(3.4,3.8,.6),'exo_p'); m.b((sx*6.0,16.2,-2.95),(1.8,.3,.1),'exo_l',bordo=False); guscio(m,x0,x1,11.8,13.4,-2,2,.55,'exo_n'); [m.bb((x0-.5,y,-2.5),(x1+.5,y+.5,2.5),'exo_n') for y in(20.2,18.0)]
+def gambe_x(m):
+    with m.osso('body'): m.bb((-4.4,11.5,-2.4),(4.4,12.6,2.4),'exo_s')
+    for _a,g,sx in LATI:
+        with m.osso(g):
+            c=sx*1.9; guscio(m,c-2,c+2,2.8,12,-2,2,.34,'exo_t'); m.b((c,9.2,-2.6),(3.2,3.6,.7),'exo_p',(-3,0,0)); m.b((c,5.9,-2.85),(3.0,2.0,1.1),'exo_n'); m.b((c,5.9,-3.45),(1.8,1.1,.25),'exo_a'); m.b((c,3.8,-2.6),(2.9,1.8,.6),'exo_p',(3,0,0))
+            giunto(m,c+sx*2.65,10.9,0,2.4,sx,.8); m.b((c+sx*2.6,8.4,0),(.55,4.0,1.3),'exo_g'); giunto(m,c+sx*2.65,6.0,0,2.2,sx,.8); m.b((c+sx*2.6,3.9,.1),(.55,3.2,1.2),'exo_g'); pistone(m,(c+sx*2.6,10.2,1.7),(c+sx*2.6,5.0,1.6),.75); [m.bb((c-2.45,y,-2.45),(c+2.45,y+.45,2.45),'exo_n') for y in(7.7,10.2)]
+def stivali_x(m):
+    for _a,g,sx in LATI:
+        with m.osso(g):
+            c=sx*1.9; guscio(m,c-2,c+2,.5,4.4,-2,2,.48,'exo_n'); m.bb((c-2.6,-.05,-3.5),(c+2.6,.7,2.9),'exo_s'); m.bb((c-2.4,.6,-3.6),(c+2.4,2.0,-2.3),'exo_p'); m.b((c,2.3,-2.7),(3.4,1.3,.7),'exo_p',(-30,0,0)); m.bb((c-2.6,3.6,-2.6),(c+2.6,4.3,2.6),'exo_g'); m.b((c,1.6,3.1),(2.6,2.2,.9),'exo_p'); [m.b((c+x,1.5,3.75),(.55,2.6,.55),'exo_g') for x in(-.8,.8)]; m.b((c,.35,3.6),(2.6,.5,1.0),'exo_a'); giunto(m,c+sx*2.55,2.4,0,1.9,sx,.6); m.b((c,.95,-3.66),(3.0,.25,.1),'exo_l',bordo=False)
 NUOVI={
  'wraith_hood':("Norden Wraith Hood",'head',cappuccio_w,2,300,"Leaves and burlap. Full Wraith set: crouched shots are twice as accurate.",{'wheat':4,'string':2,'green_dye':1}),
  'wraith_cloak':("Norden Wraith Cloak",'chest',mantella_w,5,420,"Ghillie jacket. Full set: tighter shots and less recoil while crouched.",{'wheat':8,'kevlar_fabric':2,'string':4,'green_dye':2}),
@@ -118,9 +151,13 @@ NUOVI={
  'airborne_harness':("Falk Airborne Harness",'chest',imbraco_a,5,460,"Parachute pack. Full Airborne set: crouch while falling to open it.",{'kevlar_fabric':3,'wool':6,'string':6,'iron':2}),
  'airborne_pants':("Falk Airborne Trousers",'legs',pantaloni_a,4,430,"Reinforced for hard landings.",{'kevlar_fabric':3,'leather':2}),
  'airborne_boots':("Falk Jump Boots",'feet',lambda m:stivali_t(m,'cuoio'),2,420,"Soften landings: 40% less fall damage.",{'kevlar_fabric':1,'leather':4,'slime':1}),
+ 'exo_helmet':("Arden EX-1 Helmet",'head',elmo_x,3,480,"Sealed helmet with a lit visor.",{'polymer':3,'titanium_ingot':1,'glass':2,'circuit_board':1}),
+ 'exo_frame':("Arden EX-1 Exoframe",'chest',telaio_x,7,620,"Powered frame. Full EX-1 set: faster, steadier aim, no falls. Crouch, then jump: a great leap.",{'titanium_ingot':3,'polymer':4,'rotary_motor':1,'circuit_board':2}),
+ 'exo_legs':("Arden EX-1 Leg Drives",'legs',gambe_x,5,580,"Motors at the hips and knees.",{'titanium_ingot':2,'polymer':3,'rotary_motor':1,'kevlar_fabric':1}),
+ 'exo_boots':("Arden EX-1 Spring Boots",'feet',stivali_x,3,520,"Sprung soles: you jump a block higher.",{'titanium_ingot':1,'polymer':2,'slime':2}),
 }
-EQUIP.update(NUOVI); PROIETTILI.update({'wraith_cloak':.15,'mastiff_jacket':.45,'biosafe_suit':.05,'airborne_harness':.25})
-SET_NUOVI=[("Wraith set",[k for k in NUOVI if k.startswith('wraith')]),("Mastiff set",[k for k in NUOVI if k.startswith('mastiff')]),("Biosafe set",[k for k in NUOVI if k.startswith('biosafe')]),("Airborne set",[k for k in NUOVI if k.startswith('airborne')])]
+EQUIP.update(NUOVI); PROIETTILI.update({'wraith_cloak':.15,'mastiff_jacket':.45,'biosafe_suit':.05,'airborne_harness':.25,'exo_frame':.35})
+SET_NUOVI=[("Wraith set",[k for k in NUOVI if k.startswith('wraith')]),("Mastiff set",[k for k in NUOVI if k.startswith('mastiff')]),("Biosafe set",[k for k in NUOVI if k.startswith('biosafe')]),("Airborne set",[k for k in NUOVI if k.startswith('airborne')]),("EX-1 set",[k for k in NUOVI if k.startswith('exo')])]
 APERTO="!(c.is_first_person ?? 0.0) && !q.is_on_ground && q.is_sneaking && (q.vertical_speed < -0.5)"
 def scrivi_vela(RP,J,PNG):
     m=vela(); g=geo_equip(m,'vela'); g['minecraft:geometry'][0]['description'].update(visible_bounds_width=10,visible_bounds_height=12,visible_bounds_offset=[0,4,0]); J(f"{RP}/models/entity/arsenale/equip_vela.geo.json",g); PNG(f"{RP}/textures/entity/arsenale/equip_vela.png",m.tex); p=f"{RP}/attachables/equip/airborne_harness.json"; a=json.load(open(p)); d=a['minecraft:attachable']['description']
@@ -128,9 +165,9 @@ def scrivi_vela(RP,J,PNG):
     J(f"{RP}/render_controllers/arsenale_paracadute.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.arsenale.paracadute":{"geometry":"Geometry.vela","materials":[{"*":"Material.default"}],"textures":["Texture.vela"],"part_visibility":[{"*":APERTO}]}}}); return m
 def foto_nuovi(uscita):
     from PIL import Image,ImageDraw,ImageFont
-    MAT.setdefault('pelle',((170,125,100),.03,.05,.05,'piatto')); MAT.setdefault('maglia',((28,120,118),.03,.05,.05,'piatto')); F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',22); o=omino(); out=Image.new('RGB',(2000,1560),(33,37,43)); d=ImageDraw.Draw(out); M={k:modello_equip(k) for k in NUOVI}
+    MAT.setdefault('pelle',((170,125,100),.03,.05,.05,'piatto')); MAT.setdefault('maglia',((28,120,118),.03,.05,.05,'piatto')); F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',22); o=omino(); out=Image.new('RGB',(2400,1560),(33,37,43)); d=ImageDraw.Draw(out); M={k:modello_equip(k) for k in NUOVI}
     for n,(tit,s) in enumerate(SET_NUOVI):
         for r,gy in enumerate((208,28)):
             t=Tela(400,740,3); V=M4(euler(10,0,0)@euler(0,gy,0))@M4(None,(0,-16.5,0)); t.disegna(o,V,orto=19.5); [t.disegna(M[k],V,orto=19.5) for k in s]; out.paste(Image.fromarray(t.fine((33,37,43))),(n*400,r*780)); d.text((n*400+200,760+r*780),tit+('' if not r else ' (back)'),font=F,fill=(235,235,235),anchor='mm')
-    v=vela(); t=Tela(400,1500,2); V=M4(euler(-6,0,0)@euler(0,200,0))@M4(None,(0,-46,0)); [t.disegna(x,V,orto=6.4) for x in [o,v]+[M[k] for k in SET_NUOVI[3][1]]]; out.paste(Image.fromarray(t.fine((33,37,43))),(1600,0)); d.text((1800,1540),"Parachute open",font=F,fill=(235,235,235),anchor='mm'); out.save(uscita)
+    v=vela(); t=Tela(400,1500,2); V=M4(euler(-6,0,0)@euler(0,200,0))@M4(None,(0,-46,0)); [t.disegna(x,V,orto=6.4) for x in [o,v]+[M[k] for k in SET_NUOVI[3][1]]]; out.paste(Image.fromarray(t.fine((33,37,43))),(2000,0)); d.text((2200,1540),"Parachute open",font=F,fill=(235,235,235),anchor='mm'); out.save(uscita)
 if __name__=='__main__': import sys; foto_nuovi(sys.argv[1] if len(sys.argv)>1 else '/tmp/eq.png')

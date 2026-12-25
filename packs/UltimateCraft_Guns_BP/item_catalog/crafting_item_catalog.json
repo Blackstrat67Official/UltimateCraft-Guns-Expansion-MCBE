@@ -20,7 +20,8 @@
        "arsenale:sceriffo",
        "arsenale:mastino",
        "arsenale:tk30",
-       "arsenale:p9b"
+       "arsenale:p9b",
+       "arsenale:sp12"
       ]
      },
      {
@@ -98,6 +99,18 @@
      },
      {
       "group_identifier": {
+       "icon": "arsenale:bow55",
+       "name": "arsenale:itemGroup.name.archi"
+      },
+      "items": [
+       "arsenale:bow35",
+       "arsenale:bow55",
+       "arsenale:bow70",
+       "arsenale:bow90"
+      ]
+     },
+     {
+      "group_identifier": {
        "icon": "arsenale:katana",
        "name": "arsenale:itemGroup.name.mischia"
       },
@@ -139,6 +152,17 @@
      },
      {
       "group_identifier": {
+       "icon": "arsenale:bino_field",
+       "name": "arsenale:itemGroup.name.binocoli"
+      },
+      "items": [
+       "arsenale:bino_field",
+       "arsenale:bino_range",
+       "arsenale:bino_thermal"
+      ]
+     },
+     {
+      "group_identifier": {
        "icon": "arsenale:plate_carrier",
        "name": "arsenale:itemGroup.name.equip"
       },
@@ -172,7 +196,11 @@
        "arsenale:airborne_helmet",
        "arsenale:airborne_harness",
        "arsenale:airborne_pants",
-       "arsenale:airborne_boots"
+       "arsenale:airborne_boots",
+       "arsenale:exo_helmet",
+       "arsenale:exo_frame",
+       "arsenale:exo_legs",
+       "arsenale:exo_boots"
       ]
      },
      {
@@ -243,6 +271,8 @@
        "arsenale:muni_fuel",
        "arsenale:muni_bolt",
        "arsenale:muni_cell",
+       "arsenale:muni_arrow",
+       "arsenale:muni_flare",
        "arsenale:short_barrel",
        "arsenale:canna",
        "arsenale:heavy_barrel",
@@ -265,7 +295,11 @@
        "arsenale:optic_tube",
        "arsenale:amo_ap",
        "arsenale:amo_inc",
-       "arsenale:amo_tra"
+       "arsenale:amo_tra",
+       "arsenale:arr_bodkin",
+       "arsenale:arr_shock",
+       "arsenale:arr_blast",
+       "arsenale:fl_supply"
       ]
      },
      {

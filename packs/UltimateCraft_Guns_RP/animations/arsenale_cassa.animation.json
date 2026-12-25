@@ -1,0 +1,17 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.arsenale.supply_crate.dondola": {
+   "loop": true,
+   "bones": {
+    "base": {
+     "rotation": [
+      "math.sin(q.life_time * 70.0) * 5.0",
+      "q.life_time * 9.0",
+      "math.cos(q.life_time * 55.0) * 5.0"
+     ]
+    }
+   }
+  }
+ }
+}

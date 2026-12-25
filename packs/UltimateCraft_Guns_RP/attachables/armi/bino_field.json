@@ -1,0 +1,43 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "arsenale:bino_field",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint"
+   },
+   "textures": {
+    "default": "textures/entity/arsenale/bino_field",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.arsenale.bino_field"
+   },
+   "animations": {
+    "fp": "animation.arsenale.bino_field.fp",
+    "tp": "animation.arsenale.bino_field.tp",
+    "ottica": "animation.arsenale.bino_field.ottica",
+    "riposo": "animation.arsenale.bino_field.riposo",
+    "azione": "controller.animation.arsenale.mischia"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "fp": "c.is_first_person"
+     },
+     {
+      "tp": "!c.is_first_person"
+     },
+     "azione",
+     {
+      "ottica": "c.is_first_person && q.is_sneaking"
+     }
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default"
+   ]
+  }
+ }
+}

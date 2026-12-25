@@ -3,9 +3,9 @@ Tre animazioni per ogni oggetto in mano: corsa_su (entrata), corsa (ciclo di due
 from fendenti import *
 CICLO=.60; SU,VIA=.22,.16
 # spostamento e rotazione rispetto alla posa normale (spazio dell'arma: x destra, y su, -z avanti), ampiezza del dondolio
-POSE_C={'lunga':((-1.6,-1.7,1.2),(16,50,-12),1.0),'corta':((-1.2,-1.3,.6),(20,44,-10),1.0),'pistola':((-1.6,-.7,2.0),(44,16,6),.9),'pesante':((-1.0,-1.6,1.4),(-12,24,-6),.8),
+POSE_C={'arco':((-.8,-1.8,1.4),(-16,18,30),.9),'lunga':((-1.6,-1.7,1.2),(16,50,-12),1.0),'corta':((-1.2,-1.3,.6),(20,44,-10),1.0),'pistola':((-1.6,-.7,2.0),(44,16,6),.9),'pesante':((-1.0,-1.6,1.4),(-12,24,-6),.8),
  'canna':((-1.2,-2.2,1.2),(24,34,-10),1.0),'spalla':((-.6,-1.6,1.0),(12,16,-4),.8),'lama':((1.0,-1.8,1.8),(-24,0,-16),1.15),'due_mani':((.6,-1.6,1.4),(-10,8,14),1.0),'coltello':((.6,-1.4,1.6),(-30,10,-10),1.2),'mano':((.4,-1.5,1.6),(-10,0,-8),1.3)}
-STILE={'rl7':'spalla','gl6':'canna','stub12':'canna','ft2':'pesante','lmg7':'pesante','motosega':'pesante','coltello':'coltello','artiglio':'coltello'}
+STILE={'bow35':'arco','bow55':'arco','bow70':'arco','bow90':'arco','rl7':'spalla','gl6':'canna','stub12':'canna','ft2':'pesante','lmg7':'pesante','motosega':'pesante','coltello':'coltello','artiglio':'coltello'}
 def stile(m):
     I=m.info; id=I['id']; c=I['classe']
     if id in STILE: return STILE[id]

@@ -7,20 +7,21 @@ def figura(m,W=128,H=64,chiara=False):   # chiara: contorno e luce in piu' per l
     k=min((W-8)/(b[0]-a[0]),(H-8)/(b[1]-a[1])); t=Tela(W,H,6); t.disegna(m,M4(R,(W/2/k-4/k-b[0],-c[1],0)),orto=k,salta=('fiamma','ottica')); im=t.fine().astype(float)
     im[...,:3]=np.clip(im[...,:3]*(1.5 if chiara else 1.35)+(20 if chiara else 14),0,255); al=np.where(im[...,3]>80,255,0).astype(np.uint8); bordo=cv2.dilate(al,np.ones((3,3),np.uint8))
     o=np.zeros((H,W,4),np.uint8); o[bordo>0]=(136,142,150,235) if chiara else (12,12,14,215); o[al>0]=np.dstack([im[...,:3],np.full((H,W),255)])[al>0]; return o
-from granate import GRANATE; from ottiche import OTTICHE
+from granate import GRANATE; from ottiche import OTTICHE, BINO, LARGO
 from mediche import MEDICHE
 hud_detonatore=lambda:f"{len(IDS)+len(GRANATE)+len(MEDICHE)+1:03d}"
+hud_binocolo=lambda k:f"{len(IDS)+len(GRANATE)+len(MEDICHE)+2+('bino_field','bino_range','bino_thermal').index(k):03d}"
 hud_medica=lambda k:f"{len(IDS)+len(GRANATE)+list(MEDICHE).index(k)+1:03d}"
 hud_granata=lambda k:f"{len(IDS)+list(GRANATE).index(k)+1:03d}"
 # ---- puntatori: uno per tipo di arma. Lo script aggiunge in fondo al testo un segno invisibile (codici di colore senza lettere)
-MIRINI=['pistola','mitraglietta','fucile','cecchino','pompa','pesante','lancio','mischia','fiamme','balestra','railgun','mira','mira_rossa','mira_ambra']
-segno_mirino=lambda n,l=0:f"§0§{n:x}§{l}§r"; segno_colpo=lambda k:f"§1§{k}§1§r"; segno_vista=lambda k:f"§2§{k}§2§r"; APERTURE=4
+MIRINI=['pistola','mitraglietta','fucile','cecchino','pompa','pesante','lancio','mischia','fiamme','balestra','railgun','mira','mira_rossa','mira_ambra','arco']
+segno_mirino=lambda n,l=0:f"§0§{n:x}§{l}§r"; segno_colpo=lambda k:f"§1§{k}§1§r"; segno_vista=lambda k:f"§2§{k:x}§2§r"; APERTURE=4
 def tipo_mirino(id):
     if id in ARMI_MISCHIA: return 8
-    return {'ft2':9,'xb4':10,'rg1':11,'gl6':7,'rl7':7}.get(id) or {'pistole':1,'mitragliette':2,'assalto':3,'precisione':4,'pompa':5,'pesanti':6}[ARMI_FUOCO[id][1]]
+    return {'ft2':9,'xb4':10,'rg1':11,'gl6':7,'rl7':7,'sp12':7}.get(id) or {'archi':15,'pistole':1,'mitragliette':2,'assalto':3,'precisione':4,'pompa':5,'pesanti':6}[ARMI_FUOCO[id][1]]
 def mirino(n,l=0):
     """96 pixel per 48 unita' dello schermo: linee bianche da una unita' con contorno scuro. l = quanto e' aperto (0 fermo, 3 in corsa o a raffica)"""
-    if n>11:   # in mira: solo un puntino, bianco con le tacche dell'arma e rosso con i mirini a punto
+    if 11<n<15:   # in mira: solo un puntino, bianco con le tacche dell'arma e rosso con i mirini a punto
         y,x=np.mgrid[0:96,0:96]-47.5; r=np.hypot(x,y); s=lambda q:np.clip(q-r+.5,0,1); a=np.maximum(s(3.6)*.55,s(2.3)); c=s(2.3)[...,None]
         if n==14: t=(np.minimum(abs(x),abs(y))<.95)&(np.maximum(abs(x),abs(y))>7)&(np.maximum(abs(x),abs(y))<11.5); c=np.maximum(c,t[...,None]); a=np.maximum(a,np.maximum(t,cv2.dilate(t.astype(np.uint8),np.ones((3,3),np.uint8))*.55))
         return np.dstack([(np.array([14,16,20])*(1-c)+np.array([250,250,250] if n==12 else [255,40,32] if n==13 else [255,176,70])*c),a*250]).astype(np.uint8)
@@ -28,6 +29,7 @@ def mirino(n,l=0):
     k=e*.7; m={1:PP|L(6,11),2:P|(L(8,15)&(y>-4)),3:P|L(7,17),4:P|L(5,16,.6)|L(16,28,1.6),5:P|(anello(17,1.05)&(abs(ax-ay)>5+e*.3)),
        6:P|((abs(np.maximum(ax,ay)-16-e)<1)&(np.minimum(ax,ay)>8.5+e))|((ay<1)&(ax>19+e)&(ax<25+e)),7:P|(anello(20,1)&(y<0)&(ax<13+k))|((abs(y-8-e)<1)&(ax<9))|((abs(y-15-e)<1)&(ax<6))|((abs(y-22-e)<1)&(ax<3.2)),
        8:P|((abs(ax-ay)<1.5)&(ax>5+k)&(ax<12+k)),9:P|(anello(19,1.05)&((ang<48)|(ang>132)))|(anello(11,1)&((ang<26)|(ang>154))),10:P|((abs(ay-ax)<1.5)&(y>2+k)&(ax<12+k)&(ax>=k))|((ax<1)&(y>14+e)&(y<28+e))|((abs(y-20-e)<1)&(ax<4.5)),
+       15:P|(anello(9,1)&(abs(ax-ay)>3.2+e*.35))|((ax<1)&(y>13+e*.5)&(y<21+e*.5)),
        11:P|((abs(ax+ay-19-e*1.4)<1.45)&(np.minimum(ax,ay)>4))|((ay<1)&(ax>21+e)&(ax<29+e))}[n]
     m=(m|m[:,::-1]).astype(np.uint8); b=cv2.dilate(m,np.ones((3,3),np.uint8)); o=np.zeros((96,96,4),np.uint8); o[b>0]=(14,16,20,150); o[m>0]=(250,250,250,240); return o
 def segno(k):
@@ -43,11 +45,12 @@ def segno(k):
     for q,c in((m,col),(t,(250,250,250))): bb=cv2.dilate(q.astype(np.uint8),np.ones((3,3),np.uint8)); o[bb>0]=(16,10,10,170); o[q]=(*c,250)
     return o
 def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
-    from rivestimenti import vestito, RIVESTIMENTI; from uniche import UNICHE
-    TUTTI=[hud_id(i,r) for r in(0,*SKIN) for i in IDS]+[hud_granata(k) for k in GRANATE]+[hud_medica(k) for k in MEDICHE]+[hud_detonatore()]+[str(u['hud']) for u in UNICHE.values()]
+    from rivestimenti import vestito, RIVESTIMENTI; from uniche import UNICHE; from binocoli import BINOCOLI
+    TUTTI=[hud_id(i,r) for r in(0,*SKIN) for i in IDS]+[hud_granata(k) for k in GRANATE]+[hud_medica(k) for k in MEDICHE]+[hud_detonatore()]+[hud_binocolo(k) for k in BINOCOLI]+[str(u['hud']) for u in UNICHE.values()]
     for n,u in UNICHE.items(): PNG(f"{RP}/textures/ui/arsenale/{u['hud']}.png",figura(modelli[f"{u['base']}_u{n}"]))
     for k in GRANATE: PNG(f"{RP}/textures/ui/arsenale/{hud_granata(k)}.png",figura(modelli[k]))
     PNG(f"{RP}/textures/ui/arsenale/{hud_detonatore()}.png",figura(modelli['detonator']))
+    for k in BINOCOLI: PNG(f"{RP}/textures/ui/arsenale/{hud_binocolo(k)}.png",figura(modelli[k]))
     for k in MEDICHE: PNG(f"{RP}/textures/ui/arsenale/{hud_medica(k)}.png",figura(modelli[k]))
     for i in IDS:
         PNG(f"{RP}/textures/ui/arsenale/{hud_id(i)}.png",figura(modelli[i]))
@@ -66,7 +69,9 @@ def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
      # vista del cannocchiale: quadrata, alta quanto lo schermo, con il nero tutto attorno (quadrati anche quelli: il gioco non deforma le immagini, le tiene in proporzione). Sta sotto a cuori e barra degli oggetti
      "ars_vista":{"type":"image","size":["100%","100%"],"$segno|default":"§2§1§2§r","$tex|default":"textures/ui/arsenale/ottica_1","texture":"$tex","bilinear":True,"propagate_alpha":True,"visible":"(not (($atext - $segno) = $atext))","controls":[
         {k:{"type":"image","size":s,"texture":"textures/ui/arsenale/nero","anchor_from":a,"anchor_to":b,"offset":o}} for k,s,a,b,o in(("sinistra",["300%","300%"],"left_middle","right_middle",[1,0]),("destra",["300%","300%"],"right_middle","left_middle",[-1,0]),("sopra",["300%","300%"],"top_middle","bottom_middle",[0,0]),("sotto",["300%","300%"],"bottom_middle","top_middle",[0,0]))]},
-     "ars_viste":{"type":"panel","size":["100%y","100%"],"anchor_from":"center","anchor_to":"center","layer":0,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[{f"v{k}@hud.ars_vista":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(1,len(OTTICHE)+1)]},
+     "ars_vista_larga":{"type":"image","size":[f"{round(LARGO*100)}%","100%"],"$segno|default":"§2§1§2§r","$tex|default":"textures/ui/arsenale/ottica_1","texture":"$tex","bilinear":True,"propagate_alpha":True,"visible":"(not (($atext - $segno) = $atext))","controls":[
+        {k:{"type":"image","size":[f"{round(300/LARGO)}%","300%"],"texture":"textures/ui/arsenale/nero","anchor_from":a,"anchor_to":b,"offset":o}} for k,a,b,o in(("sinistra","left_middle","right_middle",[1,0]),("destra","right_middle","left_middle",[-1,0]))]},   # binocoli: i quadrati neri restano quadrati
+     "ars_viste":{"type":"panel","size":["100%y","100%"],"anchor_from":"center","anchor_to":"center","layer":0,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[{f"v{k}@hud.ars_vista":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(1,len(OTTICHE)+1)]+[{f"v{k}@hud.ars_vista_larga":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(len(OTTICHE)+1,len(OTTICHE)+len(BINO)+1)]},
      "ars_fabbrica_viste":{"type":"panel","layer":0,"factory":{"name":"hud_actionbar_text_factory","control_ids":{"hud_actionbar_text":"hud_actionbar_text@hud.ars_viste"}}},
      "ars_hud":{"type":"panel","size":["100%","100%"],"layer":31,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[
         {"riquadro":{"type":"panel","size":[120,90],"anchor_from":"top_right","anchor_to":"top_right","offset":[-6,6],"propagate_alpha":True,"controls":[{f"a{n}@hud.ars_arma":{"$id":"ars:"+n,"$tex":"textures/ui/arsenale/"+n}} for n in TUTTI]}},

@@ -44,6 +44,12 @@ ARMI_FUOCO={
 'hr50':("Arden HR-50 Grizzly",'assalto',16,6,1,12,2.7,'50',105,2.6,1,44,'',2.2,.82,''),
 'lmg7':("Harlan LMG-7",'pesanti',6,2,1,75,3.6,'556',95,3.0,1,50,'',.9,.74,''),
 'rg1':("Norden RG-1 Railgun",'pesanti',60,20,0,4,3.4,'cell',200,.3,1,30,'',3.4,.64,''),
+# 2.8.0: archi compound e pistola lanciarazzi (archi.py)
+'bow35':("Falk Kestrel 35",'archi',14,6,0,1,.8,'arrow',70,.9,1,54,'',.2,.98,''),
+'bow55':("Cordell Buckhorn 55",'archi',22,6,0,1,.95,'arrow',100,.6,1,48,'',.3,.92,''),
+'bow70':("Norden Longshot 70",'archi',28,6,0,1,1.05,'arrow',140,.3,1,36,'',.4,.86,''),
+'bow90':("Ravelin Ironhorn 90",'archi',40,6,0,1,1.3,'arrow',110,.7,1,48,'',.9,.78,''),
+'sp12':("Falk SP-12 Flare Gun",'pistole',5,10,0,1,1.8,'flare',60,1.0,1,58,'',1.4,1.0,''),
 'rl7':("Volkov RL-7",'pesanti',30,8,0,1,3.4,'rocket',140,.8,1,46,'razzo',2.8,.62,''),
 }
 # id: nome, danno, durabilita', mossa, cooldown, ricetta
@@ -63,18 +69,21 @@ ARMI_MISCHIA={
 'motosega':("Timberline CS-50 Chainsaw",5,0,'motosega',0,'CMGIIO'),
 }
 ING={'C':'arsenale:canna','M':'arsenale:meccanismo','G':'arsenale:impugnatura','I':'minecraft:iron_ingot','W':'minecraft:oak_planks','Q':'minecraft:gold_ingot','R':'minecraft:redstone','L':'minecraft:glass','D':'minecraft:diamond','d':'minecraft:quartz','K':'minecraft:coal','V':'minecraft:green_dye','B':'minecraft:iron_block','N':'minecraft:netherite_scrap','S':'minecraft:stick','F':'minecraft:flint','l':'minecraft:leather','U':'minecraft:string','n':'minecraft:iron_nugget','r':'minecraft:red_dye','O':'minecraft:orange_dye'}
-MUNI={'9mm':("9mm Ammo",24,'nQP'),'magnum':(".357 Magnum / .45 Ammo",16,'nnQP'),'556':("5.56mm Ammo",24,'IQP'),'762':("7.62mm Ammo",20,'IQPP'),'cal12':("12 Gauge Shells",12,'nHPr'),'50':(".50 Cal Ammo",8,'IIQPP'),'40mm':("40mm Grenade",4,'IIPPP'),'rocket':("HE Rocket",1,'IIPPPR'),'fuel':("Flamethrower Fuel",40,'KKPI'),'bolt':("Crossbow Bolts",8,'nSSF'),'cell':("Energy Cell",6,'IRRd')}
+MUNI={'9mm':("9mm Ammo",24,'nQP'),'magnum':(".357 Magnum / .45 Ammo",16,'nnQP'),'556':("5.56mm Ammo",24,'IQP'),'762':("7.62mm Ammo",20,'IQPP'),'cal12':("12 Gauge Shells",12,'nHPr'),'50':(".50 Cal Ammo",8,'IIQPP'),'40mm':("40mm Grenade",4,'IIPPP'),'rocket':("HE Rocket",1,'IIPPPR'),'fuel':("Flamethrower Fuel",40,'KKPI'),'bolt':("Crossbow Bolts",8,'nSSF'),'cell':("Energy Cell",6,'IRRd'),'arrow':("Broadhead Arrows",12,'nnSSF'),'flare':("Illumination Flares",4,'HPPR')}
 # comportamenti speciali: raffica (colpi), carica (tick), fiamme (ampiezza in gradi), dardo (velocita', gravita', probabilita' di recuperarlo)
-SPECIALI={'p9b':{'raffica':3},'rg1':{'carica':18},'ft2':{'fiamme':15},'xb4':{'dardo':{"speed":3.4,"gravity":.018,"recover":.85}}}
+SPECIALI={'p9b':{'raffica':3},'rg1':{'carica':18},'ft2':{'fiamme':15},'xb4':{'dardo':{"speed":3.4,"gravity":.018,"recover":.85}},
+ # archi: tensione (tick per tenderli del tutto), freccia (velocita' piena, gravita', recupero)
+ 'bow35':{'tensione':8,'dardo':{"speed":2.7,"gravity":.022,"recover":.9}},'bow55':{'tensione':13,'dardo':{"speed":3.3,"gravity":.02,"recover":.9}},'bow70':{'tensione':19,'dardo':{"speed":4.3,"gravity":.016,"recover":.9}},'bow90':{'tensione':26,'dardo':{"speed":3.7,"gravity":.02,"recover":.8}},
+ 'sp12':{'razzo':{"speed":1.5,"gravity":.03}}}
 # armi esplosive: raggio, velocita' (blocchi al tick), gravita'
 ESPLOSIVI={'gl6':(3.2,1.7,.045),'rl7':(4.6,3.0,.004)}
 ING.update({'P':'minecraft:gunpowder','H':'minecraft:paper'}); ING_MUNI=dict(ING,Q='minecraft:copper_ingot')
 PARTI={'canna':("Steel Barrel",1,'IIc'),'meccanismo':("Trigger Assembly",1,'IRn'),'impugnatura':("Weapon Grip",1,'WWKn')}; ING['c']='minecraft:copper_ingot'
-GRUPPI=[('pistole','Handguns','vipera'),('mitragliette','Submachine Guns','cobra'),('assalto','Assault Rifles','lupo'),('precisione','Sniper & Marksman Rifles','artico'),('pompa','Shotguns','rinoceronte'),('pesanti','Heavy Weapons','tempesta'),('mischia','Melee Weapons','katana'),('munizioni','Ammo & Components','muni_556')]
+GRUPPI=[('pistole','Handguns','vipera'),('mitragliette','Submachine Guns','cobra'),('assalto','Assault Rifles','lupo'),('precisione','Sniper & Marksman Rifles','artico'),('pompa','Shotguns','rinoceronte'),('pesanti','Heavy Weapons','tempesta'),('archi','Bows','bow55'),('mischia','Melee Weapons','katana'),('munizioni','Ammo & Components','muni_556')]
 
 # incisioni sui fianchi: a sinistra marca e modello, a destra calibro e matricola
-CAL={'9mm':'CAL 9x19mm','magnum':'CAL .357 MAG','556':'CAL 5.56x45mm','762':'CAL 7.62x51mm','cal12':'12 GA 2-3/4 IN','40mm':'CAL 40x46mm','rocket':'HE 85mm','fuel':'NAPALM MIX','bolt':'20 IN BOLT','cell':'4.2 MJ','50':'CAL .50'}
-CORTI={'9mm':'9x19','magnum':'.357','556':'5.56','762':'7.62','cal12':'12GA','40mm':'40MM','rocket':'85MM','fuel':'FUEL','bolt':'20IN','cell':'4.2MJ','50':'.50'}
+CAL={'9mm':'CAL 9x19mm','magnum':'CAL .357 MAG','556':'CAL 5.56x45mm','762':'CAL 7.62x51mm','cal12':'12 GA 2-3/4 IN','40mm':'CAL 40x46mm','rocket':'HE 85mm','fuel':'NAPALM MIX','bolt':'20 IN BOLT','cell':'4.2 MJ','50':'CAL .50','arrow':'28 IN ARROW','flare':'CAL 26.5mm'}
+CORTI={'9mm':'9x19','magnum':'.357','556':'5.56','762':'7.62','cal12':'12GA','40mm':'40MM','rocket':'85MM','fuel':'FUEL','bolt':'20IN','cell':'4.2MJ','50':'.50','arrow':'28IN','flare':'26MM'}
 def corti_di(id): return {'west':ARMI_FUOCO[id][0].split(' ')[1].upper()[:8],'east':'.45' if id in('centurione','gangster','um45') else CORTI[ARMI_FUOCO[id][7]]}
 def marchi_di(id):
     n=ARMI_FUOCO[id][0].split(' ',1); num=sum(ord(c)*(i+7)*131 for i,c in enumerate(id))%90000+10000; cal='CAL .45 ACP' if id in('centurione','gangster','um45') else CAL[ARMI_FUOCO[id][7]]

@@ -85,9 +85,35 @@ def vista(t):
         m=np.zeros((N_*2,N_*2),np.uint8); R=cv2.boxPoints(((float((MEZZO+cx*MEZZO)*2),float((MEZZO+cy*MEZZO)*2)),(max(3.,w*MEZZO*2),max(3.,h*MEZZO*2)),gr)); cv2.fillConvexPoly(m,np.round(R*16).astype(int),255,cv2.LINE_AA,4)
         a=cv2.resize(m,(N_,N_),interpolation=cv2.INTER_AREA)[...,None]/255; g[...,:3]=g[...,:3]*(1-a)+np.array(TINTE[OTTICHE[t][1]])*a; g[...,3:]=np.maximum(g[...,3:],a*255)
     return g.round().clip(0,255).astype(np.uint8)
+# ---- binocoli: larghi una volta e mezza l'altezza dello schermo, due cerchi uniti o uno schermo digitale
+LARGO=1.5
+class VistaL(Vista):
+    def __init__(v): w=round(N_*LARGO); yy,xx=np.mgrid[0:N_,0:w]; v.y=(yy-MEZZO+.5)/MEZZO; v.x=(xx-w/2+.5)/MEZZO; v.r=np.hypot(v.x,v.y); v.c=np.zeros((N_,w,3)); v.a=np.zeros((N_,w))
+    def scritta(v,t,x,y,s=.5,col=(6,6,7)):
+        w=v.x.shape[1]; m=np.zeros((N_*2,w*2),np.uint8); (l,h),_=cv2.getTextSize(t,0,s*2,3); cv2.putText(m,t,(int((x+LARGO)*N_-l/2),int((y+1)*N_+h/2)),0,s*2,255,3,cv2.LINE_AA); v.sopra(col,cv2.resize(m,(w,N_),interpolation=cv2.INTER_AREA)/255*.92)
+def b_classico(v):
+    v.riga(-.30,0,.30,0,.0032); v.riga(0,-.05,0,.22,.0032)
+    for i in range(1,6): l=.030 if i%2==0 else .017; [v.riga(s*i*.06,-l,s*i*.06,l,.0032) for s in(1,-1)]; i%2==0 and [v.scritta(str(i*5),s*i*.06,-.065,.42) for s in(1,-1)]
+    for i in range(1,4): v.riga(-.018,i*.07,.018,i*.07,.0032)
+def b_laser(v):
+    R=dict(col=(255,58,44)); [v.riga(sx*.13,sy*.10,sx*.13,sy*.055,.006,**R) or v.riga(sx*.13,sy*.10,sx*.085,sy*.10,.006,**R) for sx in(1,-1) for sy in(1,-1)]; v.punto(0,0,.006,**R)
+    for s in(1,-1): v.riga(s*.17,0,s*.42,0,.0032); [v.riga(s*(.17+i*.05),-.014,s*(.17+i*.05),.014,.0032) for i in range(6)]
+    v.riga(0,.14,0,.40,.0032); [v.riga(-.014,.14+i*.05,.014,.14+i*.05,.0032) for i in range(6)]; v.scritta('LASER 905',-.0,-.62,.42,(255,58,44))
+def b_calore(v):
+    O=dict(col=(255,176,84)); [v.riga(sx*1.10,sy*.66,sx*1.10,sy*.54,.007,**O) or v.riga(sx*1.10,sy*.66,sx*.98,sy*.66,.007,**O) for sx in(1,-1) for sy in(1,-1)]; [v.riga(s*.05,0,s*.16,0,.0045,**O) or v.riga(0,s*.05,0,s*.16,.0045,**O) for s in(1,-1)]; v.punto(0,0,.007,**O)
+    [v.sopra((np.array([90,30,130])*(1-u)+np.array([255,196,90])*u),((np.abs(v.x-1.02)<.014)&(np.abs(v.y-(.36-u*.72))<.0185)).astype(float)*.95) for u in np.linspace(0,1,21)]; v.scritta('WHITE HOT',-.92,-.60,.42,(255,176,84))
+BINO={'binocolo':b_classico,'telemetro':b_laser,'termobinocolo':b_calore}; numero_b=lambda t:len(OTTICHE)+1+list(BINO).index(t)
+def vista_b(t):
+    v=VistaL(); BINO[t](v)
+    if t=='termobinocolo':   # schermo con gli angoli tondi, viola e a righe
+        d=np.hypot(np.maximum(np.abs(v.x)-1.02,0),np.maximum(np.abs(v.y)-.60,0))-.16; al=.17*(d<0)*(1+.35*np.sin(v.y*420)); v.c=(v.c*v.a[...,None]+np.array([120,40,150.])*(al*(1-v.a))[...,None])/np.maximum(v.a+al*(1-v.a),1e-6)[...,None]; v.a=v.a+al*(1-v.a)
+    else:
+        q=[np.hypot(v.x-s*.40,v.y)-.88 for s in(1,-1)]; d=np.minimum(*q); v.sopra((70,110,170),.16*np.clip(1+d/.12,0,1)*(d<0)*np.clip(.5-v.y*.6,0,1))
+    v.sopra((0,0,0),.92*np.clip(1+d/.14,0,1)**2.2); v.sopra((3,3,4),np.clip(d*MEZZO+.5,0,1)); return np.dstack([v.c,v.a*255]).round().clip(0,255).astype(np.uint8)
 def scrivi_ottiche(RP,PNG):
     """La vista e' un'immagine del riquadro (hud.py), non un modello in mano: il gioco non disegna in modo affidabile le trasparenze sfumate degli oggetti in prima persona, soprattutto con le Vibrant Visuals"""
     for t in OTTICHE: PNG(f"{RP}/textures/ui/arsenale/ottica_{numero_t(t)}.png",vista(t))
+    for t in BINO: PNG(f"{RP}/textures/ui/arsenale/ottica_{numero_b(t)}.png",vista_b(t))
     PNG(f"{RP}/textures/ui/arsenale/nero.png",np.full((8,8,4),(3,3,4,255),np.uint8))
 numero_t=lambda t:list(OTTICHE).index(t)+1
 if __name__=='__main__':

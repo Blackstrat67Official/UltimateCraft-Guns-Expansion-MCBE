@@ -157,6 +157,29 @@ The Kessler Plate Carrier stops 30%, the Bulwark Armor 45%. This comes on top of
 | Norden RG-1 Railgun | Charges for almost a second, then pierces up to six enemies |
 | Kessler P9 Burst | Three shots per pull |
 
+## Special ammo
+
+![Special ammo](docs/special-ammo.png)
+
+Boxes of special rounds, for every gun that fires bullets or shells. Four at a time from the Ammunition tab of the Gunsmith Parts Bench.
+
+| Box | Effect |
+|---|---|
+| Armor-Piercing Rounds | Go through two more enemies and through every vest, 15% more damage |
+| Incendiary Rounds | Set the target on fire for 4 seconds |
+| Tracer Rounds | 30% tighter shots, and whoever is hit stays marked for you, even behind walls |
+
+Hold a box and use it to choose it: from the next reload, each magazine uses one box together with the normal rounds. Use it again to go back to normal rounds. The counter shows what is loaded. Numbers are in `SPECIAL_AMMO` (`scripts/config.js`).
+
+## Settings
+
+Open them from the first page of the Field Manual, or with `/ucge:settings`.
+
+- **Yours**: weapon crosshairs, hit marks, sprint pose, camera shake.
+- **Of the world**, only for whoever runs it: damage to mobs and to players, blocks broken by explosions, walls opened by plastic explosive, fires from the flamethrower, endless ammo.
+
+They are saved in the world and need no file editing. What they don't cover is in `scripts/config.js`.
+
 ## Unique weapons
 
 ![Unique weapons](docs/unique-weapons.png)
@@ -170,10 +193,15 @@ A **unique module** turns a plain weapon into a one of a kind version, with its 
 | Polaris | Brenner Alpine .308 | **Deep Freeze**: hits slow the target for 4 seconds, headshots freeze it in place. It has its own reticle |
 | Cinder | Harlan PG-12 | **Embers**: sets targets on fire; an enemy that falls to it spreads the flames to everyone within 4 blocks |
 | Hanami | Tamahagane Katana | **Petal Storm**: every kill gives back 1.5 hearts and recharges the dash at once |
+| Fiend | Volkov VK-62 | **Meltdown**: 12 hits fill the core. Then, for 5 seconds, every round burns and bursts for 3 blocks around, without using ammo |
 
 ![Opus](docs/unique-opus.png)
 
-The Opus is a CR-556 that broke and was mended with gold: it is the weapon of Claude, the AI that builds this add-on together with its author and that designed these five. All the values are in `UNIQUES`, in `scripts/config.js`.
+The Opus is a CR-556 that broke and was mended with gold: it is the weapon of Claude, the AI that builds this add-on together with its author and that designed the first five. All the values are in `UNIQUES`, in `scripts/config.js`.
+
+![Fiend](docs/unique-fiend.png)
+
+The Fiend is the weapon of Blackstrat67, the author of the add-on, and follows his skin: dark stone, a red cape, fire at the feet and a glowing core.
 
 ## Carrying a second weapon
 
@@ -220,11 +248,11 @@ A block that shows the damage of every shot, falloff included. The yellow centre
 - **Norden PX-4 Plastic Explosive**: use it on a wall, floor or ceiling within reach. It stays there, even after you leave the world, until you fire it. Hit a charge of yours to take it back. If its block is removed it drops as an item. Up to 16 charges for each player.
 - **Norden RD-2 Remote Detonator**: while you hold it, it finds your own charges within 64 blocks: marks point to them, also through walls, and the counter shows how many there are and how far the nearest is. Use fires them all, crouch and use fires only the one you are facing.
 
-This is the only explosive that breaks blocks by default. Set `breaks` to `false` in `gr_sticky` (`scripts/config.js`) to change that; it also follows the `tntExplodes` game rule.
+This is the only explosive that breaks blocks by default. It can be turned off in the [settings](#settings); it also follows the `tntExplodes` game rule.
 
 ## Launchers
 
-The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rockets. By default their explosions do not destroy blocks: set `breakBlocks` to `true` in `scripts/config.js` to change that. The flamethrower does burn blocks: set `burnBlocks` to `false` to stop it.
+The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rockets. By default their explosions do not destroy blocks, while the flamethrower does burn them: both can be changed in the [settings](#settings).
 
 ## Controls
 
@@ -237,10 +265,11 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 | Throw a grenade | Use. Crouch for a short toss |
 | Place plastic explosive | Use, facing a surface within reach |
 | Detonate | Use, with the detonator in hand. Crouch to fire only the charge you are facing |
+| Choose special ammo | Use, with a box in hand. Again to go back |
 | Heal | Use, with a healing item in hand |
 | Melee combo | Attack repeatedly: three different swings in a row |
 | Melee special move | Use |
-| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments`, `coatings`, `uniques`, `grenades`, `medical`, `materials`, `manual` |
+| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments`, `coatings`, `uniques`, `ammo`, `grenades`, `medical`, `materials`, `manual` |
 
 All brands and model names are fictional.
 

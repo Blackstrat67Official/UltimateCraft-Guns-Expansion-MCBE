@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.0
+- New unique weapon: the Fiend (Volkov VK-62), made after the skin of Blackstrat67. Its core heats up with every hit and then melts down.
+- Special ammo in boxes: armor-piercing, incendiary and tracer rounds, for every gun that fires bullets or shells. Made in the Ammunition tab of the Gunsmith Parts Bench. New `/ucge:kit ammo`.
+- Settings inside the game, from the first page of the Field Manual or with `/ucge:settings`: personal ones for everybody, rules of the world for whoever runs it.
+- Field Manual: new pages for special ammo and settings.
+
 ## 2.6.0
 - Four new unique weapons: Last Word (Cordell Ranger .357), Polaris (Brenner Alpine .308), Cinder (Harlan PG-12) and Hanami (Tamahagane Katana), each with its own model, sound, module and gift.
 - Melee weapons can take a unique module too.

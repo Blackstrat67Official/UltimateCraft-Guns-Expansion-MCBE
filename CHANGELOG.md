@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0
+- Unique weapons: a unique module, made and mounted on the Weapon Mod Bench, turns a plain weapon into a version with its own model, colors, sound, values and gift. They cannot be modified or painted; taking the module off gives the plain weapon back.
+- First unique weapon: the Opus, made from the Arden CR-556.
+- New chapter in the Field Manual, new `/ucge:kit uniques`.
+
 ## 2.4.1
 - The black around the scope view now covers the whole screen, on wide phones too.
 

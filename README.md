@@ -1,6 +1,6 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 56 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, sounds from real recordings, six hand grenades, plastic explosive with a remote detonator, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
+Minecraft Bedrock add-on (26.0 or newer): 56 weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, unique weapons, sounds from real recordings, six hand grenades, plastic explosive with a remote detonator, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
 
 Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
@@ -157,6 +157,18 @@ The Kessler Plate Carrier stops 30%, the Bulwark Armor 45%. This comes on top of
 | Norden RG-1 Railgun | Charges for almost a second, then pierces up to six enemies |
 | Kessler P9 Burst | Three shots per pull |
 
+## Unique weapons
+
+![Opus](docs/unique-opus.png)
+
+A **unique module** turns a plain weapon into a one of a kind version, with its own model, colors, sound, values and gift. Make the module in the last tab of the Weapon Mod Bench, then mount it in the first tab: whatever was on the weapon comes back to you. Unique weapons take no attachments and no coatings; tap the module to take it off and get the plain weapon back.
+
+| Unique weapon | Made from | Gift |
+|---|---|---|
+| Opus | Arden CR-556 | **Iteration**: every hit in a row on the same target does 5% more damage, up to 40%. Half of the missed rounds go back into the magazine |
+
+The Opus is a CR-556 that broke and was mended with gold. It was designed by Claude, the AI that builds this add-on together with its author. Its values are in `UNIQUES`, in `scripts/config.js`.
+
 ## Carrying a second weapon
 
 ![Weapons carried on the back and on the leg](docs/carried.png)
@@ -222,7 +234,7 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 | Heal | Use, with a healing item in hand |
 | Melee combo | Attack repeatedly: three different swings in a row |
 | Melee special move | Use |
-| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments`, `coatings`, `grenades`, `medical`, `materials`, `manual` |
+| Get the weapons | `/ucge:kit <group>` with cheats on: `handguns`, `smgs`, `rifles`, `snipers`, `shotguns`, `heavy`, `melee`, `benches`, `gear`, `attachments`, `coatings`, `uniques`, `grenades`, `medical`, `materials`, `manual` |
 
 All brands and model names are fictional.
 

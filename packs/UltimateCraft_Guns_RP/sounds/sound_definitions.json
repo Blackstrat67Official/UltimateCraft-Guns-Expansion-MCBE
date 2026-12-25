@@ -2244,6 +2244,76 @@
     }
    ]
   },
+  "arsenale.segno_colpo": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/segno_colpo",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.segno_testa": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/segno_testa",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.segno_ucciso": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/segno_ucciso",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.grado": {
+   "category": "player",
+   "min_distance": 2.0,
+   "max_distance": 16.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/grado",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
+  "arsenale.bersaglio": {
+   "category": "player",
+   "min_distance": 6.0,
+   "max_distance": 48.0,
+   "sounds": [
+    {
+     "name": "sounds/arsenale/bersaglio_1",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/bersaglio_2",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    },
+    {
+     "name": "sounds/arsenale/bersaglio_3",
+     "volume": 1.0,
+     "load_on_low_memory": true
+    }
+   ]
+  },
   "arsenale.med_benda": {
    "category": "player",
    "min_distance": 2.0,

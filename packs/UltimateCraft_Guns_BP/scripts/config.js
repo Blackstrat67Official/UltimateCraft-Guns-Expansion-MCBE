@@ -93,6 +93,9 @@ export const MEDICINE = {
   med_antitoxin: {"name": "Antitoxin Syringe", "hud": 69, "time": 2.8, "heal": 2, "cure": 30, "sounds": [[0.42, "med_iniezione"]]},
 };
 
+// Kills needed for each rank of a weapon (monsters and players), and what every rank gives: 0.03 = 3% less
+export const MASTERY = { kills: [10, 30, 75, 150, 300], names: ["Trained", "Skilled", "Veteran", "Elite", "Legend"], reload: .03, recoil: .04, spread: .04, cooldown: .05 };
+
 export const MATERIALS = ["steel_blend", "steel_ingot", "brass_ingot", "polymer", "carbon_fiber", "raw_titanium", "titanium_ingot", "circuit_board"];
 
 // Chance to find Raw Titanium in a block of ore mined without Silk Touch

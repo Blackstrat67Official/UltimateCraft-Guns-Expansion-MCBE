@@ -136,7 +136,7 @@ function gas(o, at) {
     if (z.age % 20 !== 10) return;
     for (const e of inside(z, 3)) {
       if (e.typeId === "minecraft:player") { const q = /** @type {any} */ (e); if (perksOf(q).breathes || (q.id !== z.p.id && !world.gameRules.pvp)) continue; attempt(() => q.addEffect("poison", 60, { amplifier: 1 })); attempt(() => q.addEffect("nausea", 140)); }
-      else if (game.isTarget(e, z.p)) { game.hurt(e, 2.5, z.p); attempt(() => e.addEffect("slowness", 40, { amplifier: 1, showParticles: false })); }
+      else if (game.isTarget(e, z.p)) { game.hurt(e, 2.5, z.p, true); attempt(() => e.addEffect("slowness", 40, { amplifier: 1, showParticles: false })); }
     }
   });
 }
@@ -155,7 +155,7 @@ function fire(o, at) {
     if (z.age % 45 === 0 && !fading && !small) sound(dim, "gran_fuoco", at, 1.2);
     if (z.age % 10 === 5) for (const e of inside(z, 1)) {
       if (e.typeId === "minecraft:player") { const q = /** @type {any} */ (e); if (perksOf(q).fireproof || q.getGameMode() === GameMode.Creative || q.getGameMode() === GameMode.Spectator || (q.id !== z.p.id && !world.gameRules.pvp)) continue; attempt(() => q.setOnFire(3, true)); attempt(() => q.applyDamage(2, { cause: EntityDamageCause.fire })); }
-      else if (game.isTarget(e, z.p)) { attempt(() => e.setOnFire(4, true)); game.hurt(e, 2, z.p); }
+      else if (game.isTarget(e, z.p)) { attempt(() => e.setOnFire(4, true)); game.hurt(e, 2, z.p, true); }
     }
   });
 }

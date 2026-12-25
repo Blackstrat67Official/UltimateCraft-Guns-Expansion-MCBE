@@ -4,6 +4,9 @@
   1,
   0
  ],
+ "arsenale:range_target": {
+  "sound": "metal"
+ },
  "arsenale:parts_bench": {
   "sound": "metal"
  },

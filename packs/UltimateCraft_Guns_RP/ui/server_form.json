@@ -25835,15 +25835,15 @@
      "type": "stack_panel",
      "orientation": "horizontal",
      "size": [
-      30,
-      10
+      88,
+      18
      ],
      "layer": 6,
      "anchor_from": "top_left",
      "anchor_to": "top_left",
      "offset": [
-      64,
-      160
+      35,
+      158
      ],
      "collection_name": "form_buttons",
      "controls": [
@@ -25851,8 +25851,8 @@
        "numero39": {
         "type": "panel",
         "size": [
-         30,
-         10
+         88,
+         18
         ],
         "collection_index": 39,
         "controls": [
@@ -25860,7 +25860,7 @@
           "t": {
            "type": "label",
            "size": [
-            30,
+            88,
             "default"
            ],
            "layer": 2,
@@ -25879,7 +25879,7 @@
             0.11
            ],
            "text_alignment": "center",
-           "font_scale_factor": 0.8,
+           "font_scale_factor": 0.75,
            "bindings": [
             {
              "binding_name": "#form_button_text",

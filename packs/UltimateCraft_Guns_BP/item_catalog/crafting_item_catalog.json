@@ -296,6 +296,7 @@
        "arsenale:parts_bench",
        "arsenale:assembly_bench",
        "arsenale:mod_bench",
+       "arsenale:range_target",
        "arsenale:field_manual"
       ]
      }

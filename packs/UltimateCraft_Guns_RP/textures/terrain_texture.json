@@ -4,6 +4,9 @@
  "padding": 8,
  "num_mip_levels": 4,
  "texture_data": {
+  "arsenale_range_target": {
+   "textures": "textures/blocks/arsenale/range_target"
+  },
   "arsenale_parts_bench": {
    "textures": "textures/blocks/arsenale/parts_bench"
   },

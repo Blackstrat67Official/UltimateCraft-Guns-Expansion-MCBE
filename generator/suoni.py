@@ -174,6 +174,12 @@ def tutti(c):
         return y*np.minimum(1,t/.25)*np.minimum(1,(d-t)/.5)
     M('gran_fuoco',[brace(1),brace(2)],-22)
     t=t_(1.1); n=rum(1.1); S('paracadute',pb(n,1300)*(np.exp(-((t-.07)/.03)**2)*2.2+np.exp(-((t-.3)/.05)**2)*3)+grave(58,1.1,.5)*0+bp(n,300,2600)*np.exp(-((t-.42)/.2)**2)*.6,-16)
+    # segno di colpo, gradi, bersaglio
+    def tic(f,d,g=1): t=t_(d); return (np.sin(2*np.pi*f*t)+.45*np.sin(2*np.pi*f*2.4*t))*np.exp(-t/(d*.18))*g+pa(rum(d),4200)*np.exp(-t/.0012)*.5*g
+    S('segno_colpo',tic(1750,.07),-24); S('segno_testa',mett([(0,tic(2600,.10)),(.018,metallo(.32,((3400,1,.09),(5150,.6,.06),(7900,.3,.03)),.2)*.7)]),-21)
+    S('segno_ucciso',mett([(0,tic(1500,.06)),(.07,np.tanh(grave(118,.22,.9)+tic(760,.22)*.8))]),-19)
+    S('grado',mett([(i*.11,(np.sin(2*np.pi*f*t_(.5))+.4*np.sin(2*np.pi*f*2*t_(.5))+.2*np.sin(2*np.pi*f*3*t_(.5)))*np.exp(-t_(.5)/(.10 if i<2 else .22))*np.minimum(1,t_(.5)/.004)) for i,f in enumerate((523.25,659.25,987.77))]),-20)
+    M('bersaglio',[metallo(.9,[(f*r_,a,q) for f,a,q in((820,.8,.10),(1730,1,.16),(2870,.8,.12),(4390,.5,.08),(6700,.3,.04))],1.2) for r_ in(.97,1.0,1.04)],-19)
     # oggetti curativi
     def stoffa(k,d,c):   # fruscio di tessuto: soffi irregolari
         r=np.random.default_rng(110+k); t=t_(d); y=bp(r.standard_normal(len(t)),700,5200); return y*sum(a*np.exp(-((t-p)/w)**2) for p,w,a in c)*(1+.5*pb(r.standard_normal(len(t)),45)*14)

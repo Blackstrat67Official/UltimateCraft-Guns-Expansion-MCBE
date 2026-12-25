@@ -84,7 +84,16 @@ def banco_modifiche(m):
     for i in range(6): m.b((-6.4+i*2.5,16.2,6.5),(1.7,1.9,.7),('arancio','polimero_grigio','rosso','polimero_grigio','arancio','polimero_grigio')[i]); m.b((-6.4+i*2.5,16.6,6.1),(1.1,.5,.1),'bianco',bordo=False)
     m.bb((-3.0,26.9,4.6),(3.0,27.5,7.6),'acciaio_medio'); m.bb((-2.6,26.75,4.8),(2.6,26.95,7.0),'luce_lampada')
 MAT['blu_m']=((44,74,108),.10,.40,.25,'polimero')
-BANCHI={'parts_bench':("Gunsmith Parts Bench",banco_parti,'metal','#5A6470',4,(["III","WTW","WRW"],{'I':'minecraft:iron_ingot','W':'#planks','T':'minecraft:crafting_table','R':'minecraft:redstone'})),
+def bersaglio(m):
+    """bersaglio tondo su un telaio di legno; il centro del disco sta a 8.6 pixel da terra"""
+    MAT.setdefault('bianco_t',((226,222,210),.10,.15,.10,'polimero')); MAT.setdefault('rosso_t',((186,40,34),.10,.15,.12,'polimero')); MAT.setdefault('giallo_t',((240,196,60),.06,.15,.15,'polimero'))
+    for s in(1,-1):
+        m.b((s*5.2,7.4,1.6),(1.3,14.9,1.2),'legno_chiaro'); m.b((s*5.2,4.1,3.5),(1.1,8.2,1.0),'legno_chiaro',(26,0,0)); m.bb((s*5.2-.9,0,-1.6),(s*5.2+.9,.9,6.4),'legno'); m.vite(s*5.2+(.65 if s>0 else -.65),2.0,1.6,.5)
+    m.bb((-6.4,13.4,.9),(6.4,14.7,2.3),'legno_chiaro'); m.bb((-6.0,2.0,1.0),(6.0,3.1,2.2),'legno_chiaro'); m.cil((0,8.6,.55),13.6,.7,'acciaio_medio','z',16)
+    for i,(d,c) in enumerate(((12.9,'bianco_t'),(10.4,'rosso_t'),(7.9,'bianco_t'),(5.4,'rosso_t'),(2.9,'giallo_t'))): m.cil((0,8.6,.16-i*.07),d,.12,c,'z',16)
+    for x,y in((-3.6,11.0),(2.1,5.2),(4.2,9.3),(-1.9,8.0)): m.cil((x,y,-.22),.55,.06,'nero','z',8)
+BANCHI={'range_target':("Range Target",bersaglio,'metal','#C8C4B8',0,(["PRP","PWP","S S"],{'P':'#planks','R':'minecraft:red_dye','W':'minecraft:iron_ingot','S':'minecraft:stick'})),
+ 'parts_bench':("Gunsmith Parts Bench",banco_parti,'metal','#5A6470',4,(["III","WTW","WRW"],{'I':'minecraft:iron_ingot','W':'#planks','T':'minecraft:crafting_table','R':'minecraft:redstone'})),
  'assembly_bench':("Weapon Assembly Bench",banco_assemblaggio,'wood','#6B4A30',7,(["ILI","WTW","WCW"],{'I':'minecraft:iron_ingot','L':'minecraft:leather','W':'#planks','T':'minecraft:crafting_table','C':'minecraft:chest'})),
  'mod_bench':("Weapon Mod Bench",banco_modifiche,'metal','#2C4A6C',8,(["IRI","ITI","WCW"],{'I':'minecraft:iron_ingot','R':'minecraft:redstone','W':'#planks','T':'minecraft:crafting_table','C':'minecraft:chest'}))}
 def modello_banco(k):
@@ -108,6 +117,8 @@ def scrivi_banchi(BP,RP,J,PNG,lang):
           "components":{"minecraft:geometry":f"geometry.arsenale.{k}","minecraft:material_instances":{"*":{"texture":f"arsenale_{k}","render_method":"opaque","ambient_occlusion":0.0}},"minecraft:collision_box":{"origin":[-8,0,-8],"size":[16,14,16]},"minecraft:selection_box":{"origin":[-8,0,-8],"size":[16,16,16]},
             "minecraft:destructible_by_mining":{"seconds_to_destroy":1.5},"minecraft:destructible_by_explosion":{"explosion_resistance":6},"minecraft:light_dampening":0,"minecraft:light_emission":luce,"minecraft:map_color":colore,"arsenale:bench":{}},
           "permutations":[{"condition":f"q.block_state('minecraft:cardinal_direction') == '{d}'","components":{"minecraft:transformation":{"rotation":[0,r,0]}}} for d,r in(('north',0),('west',90),('south',180),('east',-90))]}})
+        if k=='range_target':
+            p=f"{BP}/blocks/{k}.json"; b=json.load(open(p)); c=b['minecraft:block']['components']; c.pop('arsenale:bench'); c['minecraft:collision_box']=c['minecraft:selection_box']={"origin":[-7,0,-7],"size":[14,16,14]}; c['minecraft:destructible_by_mining']={"seconds_to_destroy":.8}; J(p,b)
         J(f"{BP}/recipes/{k}.json",{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":f"arsenale:{k}"},"tags":["crafting_table"],"pattern":forma,"key":{c:({"tag":"minecraft:planks"} if v=='#planks' else {"item":v}) for c,v in chiavi.items()},"unlock":[{"item":"minecraft:iron_ingot"}],"result":{"item":f"arsenale:{k}","count":1}}})
     J(f"{RP}/textures/terrain_texture.json",{"resource_pack_name":"ultimatecraft_guns","texture_name":"atlas.terrain","padding":8,"num_mip_levels":4,"texture_data":terr}); J(f"{RP}/blocks.json",suoni); return out
 if __name__=='__main__':

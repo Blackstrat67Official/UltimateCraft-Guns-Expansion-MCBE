@@ -1,6 +1,7 @@
 // UltimateCraft: Guns Expansion - binoculars: crouch to look, use to change the zoom or to mark a target. Values are in BINOCULARS (scripts/config.js)
 import { world, system } from "@minecraft/server";
 import { BINOCULARS } from "./config.js";
+import { bar } from "./gear.js";
 
 /** @type {{ playSound: Function, isTarget: Function, markLiving: Function, trace: Function, scopeView: Function }} */
 let game;
@@ -11,7 +12,7 @@ const attempt = (f) => { try { return f(); } catch { return undefined; } };
 const looking = new Map(); // player id -> { id, step, used, text }
 const POINTS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 const stateOf = (p) => { let s = looking.get(p.id); if (!s) looking.set(p.id, s = { id: "", on: false, step: 0, used: -99, text: "" }); return s; };
-const write = (p, id, text, on) => attempt(() => p.onScreenDisplay.setActionBar(`ars:${String(BINOCULARS[id].hud).padStart(3, "0")}§f${text}${on ? game.scopeView(BINOCULARS[id].view) : ""}`));
+const write = (p, id, text, on) => attempt(() => bar(p, `ars:${String(BINOCULARS[id].hud).padStart(3, "0")}§f${text}${on ? game.scopeView(BINOCULARS[id].view) : ""}`));
 const zoom = (p, id, s) => attempt(() => p.camera.setFov({ fov: BINOCULARS[id].zoom[s.step % BINOCULARS[id].zoom.length], easeOptions: { easeTime: .15 } }));
 
 /** first thing on the line of sight: a living target, or a block */
@@ -33,7 +34,7 @@ export function useBinoculars(p, id) {
   if (!p.isSneaking) { write(p, id, "\n§7Crouch to look", false); return; }
   if (!b.mark) { s.step++; zoom(p, id, s); game.playSound(p, "arsenale.selettore", .5, 1.2); return; }
   const { target, far } = sight(p, b.reach); if (!target) { game.playSound(p, "arsenale.vuoto", .4, 1.3); return; }
-  const near = attempt(() => p.dimension.getPlayers({ location: p.location, maxDistance: 32 })) ?? [p]; for (const q of near) if (q.id !== target.id) { game.trace(q, target, b.mark * 20); if (q.id !== p.id) attempt(() => q.onScreenDisplay.setActionBar(`§e${p.name}§r marked ${nameOf(target)}, ${far.toFixed(0)} m from them`)); }
+  const near = attempt(() => p.dimension.getPlayers({ location: p.location, maxDistance: 32 })) ?? [p]; for (const q of near) if (q.id !== target.id) { game.trace(q, target, b.mark * 20); if (q.id !== p.id) attempt(() => bar(q, `§e${p.name}§r marked ${nameOf(target)}, ${far.toFixed(0)} m from them`)); }
   attempt(() => p.playSound("arsenale.gran_bip", { volume: .5, pitch: 1.2 }));
 }
 /** every tick, while a pair is in the hand */

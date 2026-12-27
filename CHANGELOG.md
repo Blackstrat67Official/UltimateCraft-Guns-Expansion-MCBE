@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.0
+- Four new unique weapons with their own 3D models and gifts: Stormglass (from the Varga PDW-9), Event Horizon (Norden RG-1), Leviathan (Varga XS-12) and Eclipse (Reaper War Scythe).
+- Night vision goggles: green screen while they are on. Crouch and look straight up, or use `/ucge:goggles`, to switch them on or off. The green screen can be turned off in the settings.
+- Smoke and gas grenades: each cloud is now drawn with about a quarter of the particles and looks the same. A second grenade in the same cloud makes it last longer instead of adding another one.
+- Fixed armor that was invisible while worn.
+- Fixed attachments: the drum magazine sits straight on every rifle, the cooled barrel of the Cyclone XM-9 is round again, extended magazines have the right edges, holo sights have straight side guards and their dot follows the slide.
+
 ## 2.8.1
 - Fixed the bows: string, limbs, cams and arrow now move together with the hand that draws, and the arrow leaves the bow when you let go. A bow without arrows shows none.
 - Arrows and crossbow bolts are now visible in flight, from the bow to the target.

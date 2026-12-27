@@ -326,7 +326,7 @@ def marchi(m,L,ao,na,sl,d):
     """cerca su ogni fianco la zona libera piu' larga e ci incide le scritte (m.info['marchi']={'west':[righe],'east':[righe]})"""
     out={}; fatti=set()
     for lato,righe in [(l,r) for l,r in m.info['marchi'].items()]+[(l,r[1:] if l=='west' else r[:1]) for l,r in m.info['marchi'].items()]+[(l,[r]) for l,r in m.info.get('marchi_corti',{}).items()]:
-        if lato in fatti: continue
+        if lato in fatti or not righe: continue
         ms=[_testo(r) for r in righe]; tw=max(x.shape[1] for x in ms); th=sum(x.shape[0] for x in ms)+2*(len(ms)-1); T=np.zeros((th,tw),bool); y=0
         for x in ms: T[y:y+x.shape[0],:x.shape[1]]=x; y+=x.shape[0]+2
         best=None

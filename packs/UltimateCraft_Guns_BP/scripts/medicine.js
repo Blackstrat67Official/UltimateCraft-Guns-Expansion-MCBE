@@ -1,6 +1,7 @@
 // UltimateCraft: Guns Expansion - healing items. Times and amounts are in MEDICINE (scripts/config.js)
 import { world, system, EquipmentSlot } from "@minecraft/server";
 import { MEDICINE } from "./config.js";
+import { bar } from "./gear.js";
 
 const NS = "arsenale:";
 /** @type {{ playSound: Function, playOnce: Function, isCreative: Function, held: Function }} */
@@ -18,7 +19,7 @@ const missing = (p) => { const h = health(p); return h ? h.effectiveMax - h.curr
 function supply(p, id) {
   const c = p.getComponent("minecraft:inventory")?.container; let n = 0; if (c) for (let i = 0; i < c.size; i++) { const it = c.getItem(i); if (it?.typeId === NS + id) n += it.amount; } return n;
 }
-const write = (p, id, text) => attempt(() => p.onScreenDisplay.setActionBar(`ars:${String(MEDICINE[id].hud).padStart(3, "0")}${text}`));
+const write = (p, id, text) => attempt(() => bar(p, `ars:${String(MEDICINE[id].hud).padStart(3, "0")}${text}`));
 export const showSupply = (p, id, note = "") => write(p, id, `§f${game.isCreative(p) ? "∞" : supply(p, id)}${note}`);
 
 export function useMedicine(p, id) {

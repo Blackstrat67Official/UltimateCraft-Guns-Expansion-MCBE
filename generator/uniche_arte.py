@@ -8,6 +8,10 @@ MAT.update({'u_avorio':((232,224,208),.05,.10,.22,'polimero'),'u_terra':((190,98
  'c_basalto':((46,42,42),.14,.25,.10,'polimero'),'c_ferro':((58,54,54),.14,.6,.4,'metallo'),'c_rame':((170,88,50),.12,.45,.7,'metallo'),'c_brace':((255,140,40),0,0,.2,'piatto'),'c_brace_s':((214,60,22),0,0,.2,'piatto'),
  'f_pietra':((58,60,92),.03,.10,.18,'polimero'),'f_cappa':((128,8,4),.03,.10,.10,'polimero'),'f_fuoco':((222,110,10),.0,.06,.15,'polimero'),'f_braccia':((160,30,6),.03,.10,.15,'polimero'),'f_scuro':((40,41,60),.08,.45,.40,'metallo'),'f_viola':((104,106,168),.06,.35,.45,'metallo'),
  'f_giallo':((255,244,60),0,0,.1,'piatto'),'f_chiaro':((254,250,225),0,0,.1,'piatto'),'f_arancio':((236,132,8),0,0,.2,'piatto'),'f_gemma':((44,214,30),0,0,.5,'piatto'),'f_gemma_c':((226,250,222),0,0,.5,'piatto'),'f_nucleo':((40,14,20),0,0,.2,'piatto'),
+ 't_blu':((30,36,84),.06,.10,.28,'polimero'),'t_ott':((210,160,76),.08,.35,.8,'metallo'),'t_bianco':((228,232,242),.04,.08,.30,'polimero'),'t_vetro':((44,54,130),.03,.05,.7,'polimero'),'t_lampo':((176,232,255),0,0,.3,'piatto'),'t_viola':((146,116,255),0,0,.3,'piatto'),
+ 'e_nero':((20,18,26),.06,.30,.45,'metallo'),'e_vuoto':((14,12,20),.02,.05,.4,'polimero'),'e_grigio':((74,72,86),.08,.45,.5,'metallo'),'e_disco':((255,164,58),0,0,.2,'piatto'),'e_caldo':((255,232,170),0,0,.2,'piatto'),'e_rosso':((206,70,30),0,0,.2,'piatto'),'e_buco':((2,2,4),0,0,0,'piatto'),
+ 'v_scaglia':((24,96,104),.04,.12,.45,'polimero'),'v_mare':((16,52,66),.08,.35,.5,'metallo'),'v_osso':((224,214,186),.08,.15,.2,'polimero'),'v_guscio':((236,222,196),.05,.10,.35,'polimero'),'v_ruggine':((178,84,44),.06,.12,.35,'polimero'),'v_luce':((86,255,214),0,0,.3,'piatto'),'v_pelle':((92,46,88),.08,.12,.35,'polimero'),'v_ventosa':((224,168,186),.04,.05,.3,'polimero'),
+ 'n_asta':((26,24,34),.08,.12,.25,'polimero'),'n_lama':((24,22,34),.03,.35,.8,'lama'),'n_oro':((236,186,84),.05,.3,.9,'metallo'),'n_corona':((255,206,110),0,0,.3,'piatto'),'n_viola':((84,56,130),.08,.1,.12,'seta'),
  'h_lama':((214,216,226),.04,.4,.8,'lama'),'h_seta':((74,24,46),.08,.1,.12,'seta'),'h_oro':((222,150,130),.06,.3,.8,'metallo'),'h_rosa':((240,164,186),.03,.1,.4,'polimero'),'h_nastro':((214,84,120),.08,.1,.08,'corda')})
 _h=lambda K,w,s=0:np.abs(np.sin(K@np.array(w)+s)*43758.5453)%1
 W3=((127.1,311.7,74.7),(269.5,183.3,246.1),(113.5,271.9,124.6))
@@ -55,6 +59,25 @@ def petali(P):
                 K=np.stack([np.floor(a)+i,np.floor(b)+j,np.full(len(P),q*7.)],1); h=[_h(K,w) for w in W3]; x0,z0=a-K[:,0]-h[0],b-K[:,1]-h[1]; g=h[2]*6.28; u,v=x0*np.cos(g)+z0*np.sin(g),-x0*np.sin(g)+z0*np.cos(g); vivo=_h(K,(41.3,289.1,97.7))<np.clip(.95-(K[:,0]/f-3)/15,.06,.9)
                 dentro=((u/.40)**2+(v/(.24*(1-.35*(u/.4))))**2<1)&~((u>.24)&(np.abs(v)<(u-.24)*.8)); c=np.where((dentro&vivo)[:,None],np.array([238,128,160.]) if q==0 else np.array([250,172,192.]),c); c=np.where((dentro&vivo&(np.abs(v)<.022)&(u<.1))[:,None],np.array([204,84,124.]),c)
     return c
+def temporale(P):
+    """un temporale chiuso nel vetro: nubi indaco e fulmini"""
+    k=rumore(_storto(P,.9,.8),.55,.8,.45); c=mischia_(np.tile(np.array([26,30,82.]),(len(P),1)),np.array([96,108,206.]),(k-.3)*1.7); d=_celle(_storto(P,.75,2.0),(.42,.34,.36),4.); vivo=rumore(P+13,.4,.4,.4)>.40; g=.045
+    c=np.where(((d<g*3.4)&vivo)[:,None],mischia_(c,np.array([120,150,255.]),np.clip(1.2-d/(g*3.4),0,1)),c); return np.where(((d<g)&vivo)[:,None],np.array([214,244,255.]),c)
+def spazio(P):
+    """stelle, polvere viola e archi di materia che cade verso il buco nero"""
+    k=rumore(_storto(P,1.1,.6),.30,.36,.26); c=mischia_(np.tile(np.array([10,8,18.]),(len(P),1)),np.array([92,38,120.]),(k-.48)*2.1); q=rumore(P+41,.34,.34,.30); c=mischia_(c,np.array([190,64,60.]),(q-.66)*2.2)
+    r=np.hypot(P[:,1]-1.6,(P[:,2]+14.2)*.55); a=np.abs((r*.62+.9*(rumore(P+7,.2,.2,.2)-.5))%1-.5); s=np.clip((a-.40)*9,0,1)*np.clip(rumore(P+19,.28,.28,.28)*2.4-.72,0,1); c=mischia_(c,np.array([255,158,58.]),s)
+    K=np.floor(P*2.3); f=P*2.3-K-.5; d=np.sqrt(((f-(np.stack([_h(K,w) for w in W3],1)-.5)*.5)**2).sum(1)); h=_h(K,(41.3,289.1,97.7)); return np.where(((h>.78)&(d<.10+.10*(h>.95)))[:,None],np.array([250,242,232.]),c)
+def scaglie(P):
+    """scaglie di mostro marino, piu' chiare verso il ventre"""
+    u,v=P[:,2]*1.25+P[:,0]*.35,P[:,1]*1.45+P[:,0]*.2; best=np.full(len(P),9.); col=np.zeros((len(P),3))
+    for q in(1,0):   # la fila sotto, poi quella sopra che la copre
+        R=np.floor(v)+q; uu=u+.5*(R%2); C=np.floor(uu); x,y=uu-C-.5,v-R; d=np.hypot(x*1.05,y); dentro=d<.98; h=_h(np.stack([C,R,R*0],1),W3[0]); b=mischia_(np.tile(np.array([14,66,84.]),(len(P),1)),np.array([48,160,150.]),h*.75+.18*(1-d)); b=mischia_(b,np.array([120,216,186.]),np.where((d>.74)&(d<.88),.55,0)); b=np.where((d>.88)[:,None],np.array([8,34,46.]),b); col=np.where(dentro[:,None],b,col); best=np.where(dentro,d,best)
+    return np.where((best>5)[:,None],np.array([10,40,54.]),col)
+def eclissi(P):
+    """ossidiana con falci di luna e polvere d'oro"""
+    c=mischia_(np.tile(np.array([20,18,30.]),(len(P),1)),np.array([66,48,104.]),(rumore(P,.5,.5,.5)-.45)*1.5); Q=np.stack([P[:,1],P[:,2]],1)*.62; K=np.floor(Q); f=Q-K-.5; k=np.stack([K[:,0],K[:,1],K[:,0]*0],1); g=_h(k,W3[1])*6.28; r=np.hypot(f[:,0],f[:,1]); r2=np.hypot(f[:,0]-.15*np.cos(g),f[:,1]-.15*np.sin(g)); luna=(r<.33)&(r2>.27)&(_h(k,W3[0])>.45)
+    c=np.where(luna[:,None],np.array([242,194,92.]),c); K=np.floor(P*3); s=_h(K,(41.3,289.1,97.7))>.955; return np.where((s&~luna)[:,None],np.array([214,170,96.]),c)
 # colori presi dalla skin dell'autore dell'addon, a pixel grandi come quelli della skin
 _q=lambda P,k=2.3:np.floor(P*k)
 _pal=lambda s:np.array([[int(h[i:i+2],16) for i in(0,2,4)] for h in s.split()],float)
@@ -197,6 +220,100 @@ def fiend(m):
         m.b((s*.700,1.0,-3.95),(.05,.92,.66),'f_nucleo',bordo=False); m.b((s*.716,1.0,-3.95),(.05,.72,.46),'f_gemma',bordo=False); m.b((s*.730,1.20,-4.05),(.05,.26,.22),'f_gemma_c',bordo=False)
     fiamma(m,y,-18.8,4.4); mano_destra(m,-18,1.05,1.6); mano_sinistra(m,.0,-8.0,1.7)
     m.info['marchi_lisci']=0
+def stormglass(m):
+    """Varga PDW-9 'Stormglass': un temporale chiuso in una bottiglia, con le bobine di ottone e due rebbi attorno alla canna"""
+    y=1.35; impugnatura(m,3.6,1.15,2.0,-4,'t_blu','zigrino'); m.bb((-.64,-.1,-5.0),(.64,.42,3.4),'t_blu'); m.bb((-.70,-.16,-1.2),(.70,.30,3.2),'t_blu')
+    # la bottiglia: vetro, cerchi di ottone, tappo
+    m.cil((0,1.18,-.9),1.80,7.0,'t_vetro',n=12); [m.cil((0,1.18,z),d,l,'t_ott',n=12) for z,d,l in((-4.5,2.02,.40),(-2.3,1.94,.22),(.3,1.94,.22),(2.7,2.02,.46),(3.1,1.50,.50))]
+    for s in(1,-1): m.bb((s*.84,.80,-4.3),(s*.98,1.56,2.5),'t_ott'); m.vite(.70,.10,2.6,.30,'t_ott'); m.b((s*.72,.05,-3.4),(.18,.16,1.4),'t_lampo',bordo=False)
+    m.bb((-.42,1.95,-4.8),(.42,2.28,2.9),'t_ott'); guardia(m,-3.4,-.8,0,1.55,.45,'t_ott'); grilletto(m,-1.75,mat='t_ott')
+    # canna corta fra le bobine, che si stringono verso la bocca
+    canna(m,y,-7.4,-4.6,.70,'t_ott'); [m.tubo((0,y,-5.05-i*.46),1.86-.17*i,.26,.30,'t_ott',n=12) for i in range(5)]; [m.cil((0,y,-5.28-i*.46),1.05-.05*i,.16,'t_viola',n=12) for i in range(4)]
+    for s in(1,-1):
+        m.b((s*1.18,y,-5.6),(.30,.62,2.2),'t_bianco'); m.b((s*1.10,y,-7.35),(.24,.46,1.9),'t_ott',(0,s*7,0)); m.cil((s*.98,y,-8.45),.62,.50,'t_ott',n=8); m.cil((s*.98,y,-8.74),.40,.12,'t_lampo',n=8); m.b((s*.60,y,-8.46),(.42,.07,.07),'t_lampo',(0,0,s*24),bordo=False)
+    # impugnatura anteriore con il pomo
+    m.b((0,-1.2,-4.7),(.92,2.2,1.05),'t_blu',(6,0,0)); m.cil((0,-2.42,-4.58),1.30,.36,'t_ott','y',12); [m.b((0,-.75-i*.5,-4.72),(.98,.12,1.10),'t_ott',(6,0,0)) for i in range(3)]
+    # mirino: un anello con il punto
+    y0,z=2.28,-.2; Y=3.65; m.info['ott']=(y0,z); m.bb((-.40,y0,z-1.4),(.40,y0+.34,z+.8),'t_ott'); m.bb((-.16,y0+.3,z-1.25),(.16,Y-.74,z-.85),'t_ott'); m.tubo((0,Y,z-1.05),1.72,.36,.17,'t_ott',n=12); m.cil((0,Y+.92,z-1.05),.26,.30,'t_lampo',n=8)
+    with m.osso('punto',(0,Y,z-1)): m.b((0,Y,z-1.0),(.08,.08,.02),'t_lampo',(0,0,45),bordo=False); [m.b((.30*math.cos(a*D),Y+.30*math.sin(a*D),z-1.0),(.12,.03,.02),'t_lampo',(0,0,a),bordo=False) for a in(210,330,90)]
+    m.info['mira']=Y
+    with m.osso('caricatore',(0,-3,0)):
+        with m.tr((-4,0,0)): m.bb((-.42,-6.9,-.72),(.42,-.5,.68),'t_vetro'); m.bb((-.52,-7.4,-.86),(.52,-6.9,.80),'t_ott'); [m.bb((-.47,-6.0+i*1.1,-.78),(.47,-5.82+i*1.1,.74),'t_ott') for i in range(3)]; [m.b((s*.435,-5.4+i*1.1,-.02),(.03,.62,.16),'t_lampo',(28 if i%2 else -28,0,0),bordo=False) for i in range(3) for s in(1,-1)]
+    # calcio ad anello, con un'asta che lo tiene
+    m.cil((0,1.18,4.2),.62,2.0,'t_ott',n=8); m.b((0,.55,4.6),(.46,.40,2.6),'t_ott',(24,0,0)); m.tubo((0,-.15,6.9),4.0,.62,.46,'t_bianco','x',12); m.tubo((0,-.15,6.9),4.12,.30,.26,'t_ott','x',12); m.cil((0,-.15,6.9),1.10,.40,'t_ott','x',12); m.cil((0,-.15,6.9),.70,.48,'t_lampo','x',12); [m.b((0,-.15,6.9),(.16,3.5,.20),'t_ott',(a,0,0)) for a in(30,90,150)]; m.bb((-.46,-2.0,8.72),(.46,1.7,9.02),'gomma')
+    m.info['marchi_lisci']=1; fiamma(m,y,-7.5,3.6); mano_destra(m,-4,1.15,2.0); mano_sinistra(m,-1.9,-4.7,.9,(34,-28))
+def event_horizon(m):
+    """Norden RG-1 'Event Horizon': un buco nero al centro della canna, con il disco di materia che gli gira attorno"""
+    y=1.7; impugnatura(m,3.9,1.25,2.0,-14,'e_nero','zigrino'); m.bb((-.84,-.1,-6.0),(.84,1.0,4.2),'e_nero'); m.b((0,1.85,-.9),(1.72,1.72,9.6),'e_vuoto',(0,0,0)); [m.b((s*.86,1.85,-.9),(.62,.62,9.2),'e_nero',(0,0,45)) for s in(1,-1)]; m.bb((-.7,2.6,-6.0),(.7,3.0,4.0),'e_nero'); [m.bb((s*.84,.12,-5.6),(s*.94,.96,3.8),'e_grigio') for s in(1,-1)]
+    guardia(m,-3.0,-.6,0,1.6,.6,'e_grigio'); grilletto(m,-1.6,mat='e_disco'); [m.vite(.84,.40,zz,.34,'e_grigio') for zz in(-5.2,3.4)]; [m.b((s*1.20,1.85,-1.0),(.05,.12,7.6),'e_disco',bordo=False) for s in(1,-1)]
+    # tre lame che si aprono attorno al buco nero e si richiudono in punta
+    for a in(0,120,240):
+        with m.tr((0,0,a),(0,y,0)):
+            for z0,h0,z1,h1,w,mat in((-5.6,.95,-11.0,1.72,.92,'e_nero'),(-10.8,1.72,-16.4,1.72,.92,'e_grigio'),(-16.2,1.72,-22.2,1.02,.80,'e_nero')): a_=math.degrees(math.atan2(h1-h0,z0-z1)); m.b((0,y+(h0+h1)/2,(z0+z1)/2),(w,.44,math.hypot(h1-h0,z1-z0)+.16),mat,(a_,0,0))
+            m.b((0,y+1.96,-13.6),(.34,.10,5.0),'e_disco',bordo=False); m.b((0,y+1.16,-19.2),(.24,.06,4.6),'e_caldo',(-6.6,0,0),bordo=False)
+    # il buco nero: sfera, alone e disco inclinato
+    zc=-13.6; [m.cil((0,y,zc),d,l,'e_buco',n=12) for d,l in((1.70,.70),(1.40,1.20),(.90,1.56))]; m.cil((0,y,zc),1.86,.10,'e_caldo',n=12)
+    with m.tr((62,0,14),(0,y,zc)): m.tubo((0,y,zc),2.72,.07,.34,'e_caldo',n=16); m.tubo((0,y,zc),3.42,.06,.32,'e_disco',n=16); m.tubo((0,y,zc),4.02,.05,.24,'e_rosso',n=16)
+    canna(m,y,-9.9,-5.6,1.10,'e_grigio'); m.cil((0,y,-6.4),1.8,.5,'e_grigio',n=12); m.cil((0,y,-10.0),.60,.16,'e_disco',n=12); m.tubo((0,y,-21.8),2.30,1.4,.34,'e_grigio',n=12); m.tubo((0,y,-22.7),2.10,.50,.30,'e_nero',n=12); m.cil((0,y,-22.4),1.2,.1,'e_buco',n=12); m.info['bocca']=(0,y,-23.3)
+    m.b((0,-.42,-10.4),(1.1,.7,5.0),'e_nero'); [m.b((s*.98,.24,-10.4),(.34,1.75,3.4),'e_nero',(0,0,s*-38)) for s in(1,-1)]; m.b((0,-.10,-7.0),(1.0,.60,3.4),'e_nero'); m.b((0,-1.6,-10.0),(1.02,2.4,1.2),'e_nero',(-8,0,0)); [m.b((0,-1.0-i*.45,-9.98-i*.06),(1.08,.12,1.24),'e_disco' if i==1 else 'e_grigio',(-8,0,0)) for i in range(3)]
+    with m.osso('caricatore',(0,-.6,-4.4)):
+        m.bb((-.86,-3.3,-5.8),(.86,.2,-3.1),'e_vuoto'); m.bb((-.98,-3.8,-5.95),(.98,-3.25,-2.95),'e_nero'); [m.cil((s*.88,-1.55,-4.45),1.70,.08,c,'x',12) for s in(1,-1) for c in('e_disco',)]; [m.cil((s*.90,-1.55,-4.45),1.36,.10,'e_buco','x',12) for s in(1,-1)]
+    # calcio: due archi che non si toccano
+    m.b((0,1.9,5.6),(.86,.86,3.0),'e_nero'); m.b((0,2.1,8.0),(.98,.80,3.8),'e_vuoto',(-6,0,0)); m.b((0,-.10,6.4),(.90,.70,4.6),'e_nero',(26,0,0)); m.bb((-.60,-1.8,8.9),(.60,2.4,9.8),'e_nero'); m.bb((-.64,-1.9,9.8),(.64,2.6,10.3),'gomma'); m.b((0,1.35,7.4),(.18,1.2,.22),'e_grigio'); m.cil((0,1.0,7.4),1.05,.30,'e_disco','x',12); m.cil((0,1.0,7.4),.80,.36,'e_buco','x',12)
+    m.slitta(0,3.0,-5.2,3.4,1.05,'e_grigio'); m.info['mira']=cannocchiale(m,3.4,-.6,8.0,1.15,mat='e_nero',campana=1.6); m.info['zoom']=2; Y=m.info['mira']; [m.cil((0,Y,z),d,.14,'e_disco',n=12) for z,d in((-4.55,1.74),(3.1,1.50))]
+    with m.osso('fiamma',(0,y,-23.4)): m.b((0,y,-23.6),(3.0,3.0,.02),'fiamma',facce=['south','north'],bordo=False)
+    for q in m.cubi:
+        if q.mat in('acciaio_chiaro','acciaio'): q.mat='e_grigio'
+    m.info['marchi_lisci']=1; mano_destra(m,-14,1.25,2.0); mano_sinistra(m,-.6,-10.0,1.4)
+def leviathan(m):
+    """Varga XS-12 'Leviathan': pelle a scaglie, una conchiglia di nautilo per caricatore, tentacoli stretti alla canna"""
+    base_ar(m,'v_scaglia','v_mare','v_mare',car=False); y=1.45; cy,cz=-2.7,-3.75; m.bb((-.70,.98,-4.7),(-.60,1.84,2.2),'v_mare'); m.bb((.60,.02,-4.5),(.70,.86,2.2),'v_mare')
+    with m.osso('caricatore',(0,-1,-3.6)):
+        m.bb((-.60,-1.5,-4.9),(.60,.2,-2.5),'v_mare'); n=30
+        for i in range(n):   # la spirale: ogni camera piu' grande della precedente
+            t=i/(n-1); a=(150-t*640)*D; r=.10+1.52*t**1.15; d=.42+1.36*t**1.1; m.cil((0,cy+r*math.sin(a),cz+r*math.cos(a)),d,.66+1.30*t+.01*(i%2),'v_ruggine' if i%3==1 else 'v_guscio','x',12)
+        m.cil((0,cy+r*math.sin(a),cz+r*math.cos(a)),1.30,2.04,'v_pelle','x',12); [m.cil((s*.40,cy,cz),.44,.30,'v_luce','x',8) for s in(1,-1)]
+    # astina a scaglie, con le costole di osso e le luci sul fianco
+    m.bb((-.86,.55,-12.6),(.86,2.35,-5.0),'v_scaglia'); m.b((0,.50,-8.8),(1.30,.50,7.4),'v_osso'); [m.b((s*.86,1.45,-8.8),(.46,.46,7.4),'v_scaglia',(0,0,45)) for s in(1,-1)]; [m.b((s*1.20,1.45,-11.8+i*1.15),(.05,.24,.24),'v_luce',(45,0,0),bordo=False) for i in range(6) for s in(1,-1)]
+    # cresta: pinne che crescono verso il tiratore, basse abbastanza da non coprire la mira
+    [m.b((0,2.42+.04*i,-12.0+i*1.15),(.16,.60+.08*i,.86),'v_pelle',(-34,0,0)) for i in range(6)]
+    canna(m,y,-17.0,-12.6,1.05,'v_mare',foro=.74); m.cil((0,.75,-13.4),.7,1.6,'v_osso',n=8); m.cil((0,y,-17.3),1.40,1.2,'v_mare',n=12)
+    # la bocca: zanne
+    for a in range(0,360,60):
+        with m.tr((0,0,a),(0,y,0)): m.b((0,y+.74,-17.75),(.34,.26,1.0),'v_osso',(-10,0,0)); m.b((0,y+.62,-18.45),(.20,.16,.60),'v_osso',(-22,0,0))
+    bocca(m,y,-17.92,.8)
+    # due tentacoli a spirale sulla canna, con le ventose
+    for fase in(0,180):
+        for i in range(15):
+            t=i/14; a=(fase+t*400)*D; r=.64+.10*(1-t); z=-12.7-t*4.3; d=.62-.34*t; m.b((r*math.cos(a),y+r*math.sin(a),z),(d,d,.52),'v_pelle',(0,0,a/D+45)); 
+            if i%2==0 and i<13: m.b(((r+d*.52)*math.cos(a),y+(r+d*.52)*math.sin(a),z),(.10,d*.42,d*.42),'v_ventosa',(0,0,a/D),bordo=False)
+    # calcio: una spina dorsale con le costole
+    m.cil((0,1.2,5.6),.80,6.4,'v_osso',n=8); [m.b((0,1.2,3.4+i*1.05),(1.05,1.10,.46),'v_osso') for i in range(6)]; [m.b((0,.10-.28*i,4.2+i*1.05),(.34,1.5+.42*i,.34),'v_osso',(24,0,0)) for i in range(5)]; m.b((0,2.02,6.6),(.70,.42,4.6),'v_scaglia'); m.bb((-.54,-2.6,9.2),(.54,1.9,9.9),'v_scaglia'); m.bb((-.60,-2.8,9.9),(.60,2.0,10.3),'gomma')
+    # mirino: un occhio
+    y0,z=2.42,-1.0; Y=3.62; m.info['ott']=(y0,z); m.bb((-.60,y0,z-1.5),(.60,y0+.34,z+1.3),'v_mare'); [m.b((s*.80,Y,z-1.1),(.22,1.16,.62),'v_scaglia',(0,0,s*9)) for s in(1,-1)]; [m.b((s*.44,Y+.68,z-1.1),(.80,.24,.62),'v_scaglia',(0,0,s*-24)) for s in(1,-1)]; m.b((0,y0+.42,z-1.1),(1.3,.24,.60),'v_scaglia'); m.b((0,Y+.98,z-1.0),(.18,.40,.70),'v_osso',(-30,0,0)); [m.b((s*.93,Y,z-1.1),(.04,.30,.30),'v_luce',(45,0,0),bordo=False) for s in(1,-1)]
+    with m.osso('punto',(0,Y,z-1)): m.b((0,Y,z-1.0),(.08,.08,.02),'v_luce',(0,0,45),bordo=False); [m.b((.36*math.cos(a*D),Y+.36*math.sin(a*D),z-1.0),(.03,.22,.02),'v_luce',(0,0,a),bordo=False) for a in(0,45,135,180,225,315)]
+    m.info['mira']=Y; m.b((0,-.5,-10.6),(.9,2.2,1.05),'v_mare',(-8,0,0)); m.b((0,-1.66,-10.44),(1.0,.3,1.2),'v_osso',(-8,0,0))
+    for q in m.cubi:
+        if q.bone=='grilletto': q.mat='v_osso'
+        elif q.mat in('acciaio','acciaio_medio','acciaio_chiaro','acciaio_nero') : q.mat='v_osso' if max(q.s)<.5 else 'v_mare'
+    m.info['marchi_lisci']=1; fiamma(m,y,-18.3,6); mano_destra(m,-20,1.12,1.8); mano_sinistra(m,.4,-8.6,2.0)
+def eclipse(m):
+    """Reaper War Scythe 'Eclipse': la luna nera davanti al sole, con la corona d'oro e una seconda falce piu' piccola dietro"""
+    m.cil((0,3.5,0),.82,30,'n_asta','y',8); [m.cil((0,yy,0),1.05,.42,'n_oro','y',12) for yy in(-11.2,-3.3,3.3,9.4,15.4)]; m.cil((0,0,0),.98,6.0,'n_viola','y',8)
+    for i in range(16): a=i*48*D; m.b((.43*math.cos(a),4.2+i*.66,.43*math.sin(a)),(.16,.62,.16),'n_oro',(0,-i*48,0),bordo=False)
+    m.b((0,-12.0,0),(.62,1.4,.62),'n_oro',(0,45,0)); m.b((0,-13.0,0),(.30,1.0,.30),'n_oro',(0,45,0))
+    # il sole coperto: disco nero, anello, raggi
+    cy=18.3; m.cil((0,cy,0),3.70,.62,'n_lama','x',12); m.cil((0,cy,0),4.24,.44,'n_corona','x',12); m.cil((0,cy,0),4.60,.26,'n_oro','x',12)
+    for i in range(16):
+        a=i*22.5; l=1.5 if i%4==0 else 1.0 if i%2==0 else .66
+        if 235<a<330: continue   # da questa parte c'e' l'asta
+        with m.tr((a,0,0),(0,cy,0)): m.b((0,cy,2.2+l/2),(.20,.34,l),'n_oro'); m.b((0,cy,2.2+l+.12),(.14,.16,.5),'n_corona',bordo=False)
+    pt=[];la=[]
+    for i in range(14): t=i/13; a=(90-t*78)*D; pt.append((18.8-13.5*(1-math.sin(a))*.75,-13.5*math.cos(a)*1.02-.3)); la.append(2.7*(1-t**2.0)+.08)
+    nastro(m,pt,la,.24,'n_lama',1,lf=.42,matf='n_oro'); pt=[];la=[]
+    for i in range(8): t=i/7; a=(90-t*62)*D; pt.append((19.4-5.6*(1-math.sin(a))*.9,5.6*math.cos(a)+.4)); la.append(1.35*(1-t**1.8)+.06)
+    nastro(m,pt,la,.22,'n_lama',1,lf=.30,matf='n_oro')
+    m.info['punta']=17; mano_m(m,.98,.98); mano_m(m,.85,.85,-7.4,(50,-34),'mano_s',-1)
 # ---- segni disegnati sul modulo (piano x-y, davanti = -z), uno per variante
 def s_opus(m): [m.b((-2.0+i*.5,.6,-.92),(.24,h,.04),'u_segno',bordo=False) for i,h in enumerate((.2,.45,.9,.55,1.2,.75,.35,.6,.25))]
 def s_last(m): [m.cil((.62*math.cos(a*D),.6+.62*math.sin(a*D),-.92),.44,.04,'l_rubino' if a==90 else 'l_arg',n=8) for a in range(30,390,60)]
@@ -206,3 +323,9 @@ def s_hanami(m): [m.cil((.40*math.cos((a+90)*D),.6+.40*math.sin((a+90)*D),-.92),
 def s_fiend(m):
     [m.b((s*.95,.78,-.92),(.62,.30,.04),'f_giallo',(0,0,s*-24),bordo=False) for s in(1,-1)]; [m.b((s*.80,.70,-.95),(.26,.24,.04),'f_chiaro',(0,0,s*-24),bordo=False) for s in(1,-1)]
     m.b((0,.12,-.92),(.72,.22,.04),'f_arancio',bordo=False); [m.b((s*.48,-.02,-.92),(.22,.20,.04),'f_giallo',bordo=False) for s in(1,-1)]; m.b((0,1.18,-.92),(.24,.28,.04),'f_gemma',bordo=False)
+def s_storm(m): [m.b((x,yy,-.92-.006*i),(.17,l,.04),'t_lampo' if i<3 else 't_viola',(0,0,r),bordo=False) for i,(x,yy,l,r) in enumerate(((.18,1.02,.72,-32),(0,.62,.62,58),(-.18,.20,.72,-32),(1.35,.85,.42,-32),(1.35,.45,.42,-32),(-1.5,.75,.42,-32),(-1.5,.35,.42,-32)))]
+def s_event(m): [m.cil((0,.6,-.92-.012*i),d,.04,c,n=12) for i,(d,c) in enumerate(((1.36,'e_rosso'),(1.20,'e_disco'),(1.0,'e_caldo'),(.86,'e_buco')))]; m.b((0,.6,-.975),(2.9,.10,.04),'e_disco',(0,0,14),bordo=False)
+def s_leviathan(m):
+    for i in range(12): t=i/11; a=(200-t*520)*D; r=.05+.55*t; m.cil((r*math.cos(a),.62+r*math.sin(a),-.90-.006*i),.16+.40*t,.06,'v_ruggine' if i%3==0 else 'v_guscio',n=8)
+    [m.b((s*1.6,.6,-.92),(.18,.18,.04),'v_luce',(0,0,45),bordo=False) for s in(1,-1)]
+def s_eclipse(m): m.cil((0,.6,-.92),1.30,.04,'n_corona',n=12); m.cil((.10,.66,-.95),1.10,.04,'e_buco',n=12); [m.b((.98*math.cos(a*D),.6+.80*math.sin(a*D),-.92),(.30,.08,.04),'n_corona',(0,0,a),bordo=False) for a in range(0,360,45)]

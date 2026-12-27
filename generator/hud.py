@@ -44,6 +44,11 @@ def segno(k):
         t=t[:,::1]
     for q,c in((m,col),(t,(250,250,250))): bb=cv2.dilate(q.astype(np.uint8),np.ones((3,3),np.uint8)); o[bb>0]=(16,10,10,170); o[q]=(*c,250)
     return o
+VISORE='§3§1§3§r'   # lo stesso segno sta in equip.js (GREEN)
+def visore(H=400,A=2.4):
+    """verde fosforo, righe sottili, grana e bordo scuro come dentro a un tubo"""
+    W=round(H*A); y,x=np.mgrid[0:H,0:W]; X=np.abs(x-W/2+.5)/(H/2)/2.0; Y=np.abs(y-H/2+.5)/(H/2); S=lambda a,b,t:(lambda q:q*q*(3-2*q))(np.clip((t-a)/(b-a),0,1)); v=np.maximum(S(.42,1.55,(X/1.05)**2.6+(Y/1.08)**2.6),S(1.09,1.19,X)); g=np.random.default_rng(4).random((H//2,W//2)).repeat(2,0).repeat(2,1); r=(y%4<2)*1.
+    c=np.array([44,250,96.])*(1-v)[...,None]*(.90+.10*r)[...,None]+np.array([0,22,8.])*v[...,None]; a=.30+.56*v+(1-v)*(.05*(1-r)+.07*(g-.5)); return np.dstack([c,a*255]).clip(0,255).astype(np.uint8),np.full((4,4,4),(0,22,8,round(.86*255)),np.uint8)
 def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
     from rivestimenti import vestito, RIVESTIMENTI; from uniche import UNICHE; from binocoli import BINOCOLI
     TUTTI=[hud_id(i,r) for r in(0,*SKIN) for i in IDS]+[hud_granata(k) for k in GRANATE]+[hud_medica(k) for k in MEDICHE]+[hud_detonatore()]+[hud_binocolo(k) for k in BINOCOLI]+[str(u['hud']) for u in UNICHE.values()]
@@ -59,6 +64,7 @@ def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
     MM=[(n,l) for n in range(1,len(MIRINI)+1) for l in range(1 if n in(8,12,13,14) else APERTURE)]
     for n,l in MM: PNG(f"{RP}/textures/ui/arsenale/mirino_{n}_{l}.png",mirino(n,l))
     for k in(1,2,3): PNG(f"{RP}/textures/ui/arsenale/colpo_{k}.png",segno(k))
+    v,l=visore(); PNG(f"{RP}/textures/ui/arsenale/visore.png",v); PNG(f"{RP}/textures/ui/arsenale/visore_lato.png",l)
     J(f"{RP}/ui/hud_screen.json",{"namespace":"hud",
      "hud_actionbar_text":{"$atext":"$actionbar_text","visible":"(($atext - 'ars:') = $atext)"},
      "ars_svanisci":{"anim_type":"alpha","easing":"in_expo","duration":3,"from":1.0,"to":0,"destroy_at_end":"hud_actionbar_text","end_event":"hud_actionbar_text_complete"},
@@ -71,7 +77,10 @@ def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
         {k:{"type":"image","size":s,"texture":"textures/ui/arsenale/nero","anchor_from":a,"anchor_to":b,"offset":o}} for k,s,a,b,o in(("sinistra",["300%","300%"],"left_middle","right_middle",[1,0]),("destra",["300%","300%"],"right_middle","left_middle",[-1,0]),("sopra",["300%","300%"],"top_middle","bottom_middle",[0,0]),("sotto",["300%","300%"],"bottom_middle","top_middle",[0,0]))]},
      "ars_vista_larga":{"type":"image","size":[f"{round(LARGO*100)}%","100%"],"$segno|default":"§2§1§2§r","$tex|default":"textures/ui/arsenale/ottica_1","texture":"$tex","bilinear":True,"propagate_alpha":True,"visible":"(not (($atext - $segno) = $atext))","controls":[
         {k:{"type":"image","size":[f"{round(300/LARGO)}%","300%"],"texture":"textures/ui/arsenale/nero","anchor_from":a,"anchor_to":b,"offset":o}} for k,a,b,o in(("sinistra","left_middle","right_middle",[1,0]),("destra","right_middle","left_middle",[-1,0]))]},   # binocoli: i quadrati neri restano quadrati
-     "ars_viste":{"type":"panel","size":["100%y","100%"],"anchor_from":"center","anchor_to":"center","layer":0,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[{f"v{k}@hud.ars_vista":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(1,len(OTTICHE)+1)]+[{f"v{k}@hud.ars_vista_larga":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(len(OTTICHE)+1,len(OTTICHE)+len(BINO)+1)]},
+     # schermo verde del visore notturno: largo 2,4 volte l'altezza, oltre e' tinta unita. Sta sotto alle viste dei cannocchiali
+     "ars_visore":{"type":"image","size":["240%","100%"],"anchor_from":"center","anchor_to":"center","texture":"textures/ui/arsenale/visore","bilinear":True,"propagate_alpha":True,"visible":f"(not (($atext - '{VISORE}') = $atext))","controls":[
+        {k:{"type":"image","size":["125%","300%"],"texture":"textures/ui/arsenale/visore_lato","anchor_from":a,"anchor_to":b,"offset":[0,0]}} for k,a,b in(("sinistra","left_middle","right_middle"),("destra","right_middle","left_middle"))]},
+     "ars_viste":{"type":"panel","size":["100%y","100%"],"anchor_from":"center","anchor_to":"center","layer":0,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[{"visore@hud.ars_visore":{}}]+[{f"v{k}@hud.ars_vista":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(1,len(OTTICHE)+1)]+[{f"v{k}@hud.ars_vista_larga":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(len(OTTICHE)+1,len(OTTICHE)+len(BINO)+1)]},
      "ars_fabbrica_viste":{"type":"panel","layer":0,"factory":{"name":"hud_actionbar_text_factory","control_ids":{"hud_actionbar_text":"hud_actionbar_text@hud.ars_viste"}}},
      "ars_hud":{"type":"panel","size":["100%","100%"],"layer":31,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[
         {"riquadro":{"type":"panel","size":[120,90],"anchor_from":"top_right","anchor_to":"top_right","offset":[-6,6],"propagate_alpha":True,"controls":[{f"a{n}@hud.ars_arma":{"$id":"ars:"+n,"$tex":"textures/ui/arsenale/"+n}} for n in TUTTI]}},

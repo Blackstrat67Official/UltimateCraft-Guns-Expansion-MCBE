@@ -207,5 +207,18 @@ def neri(h,W,H,px=4):
             w,z=[float(x[:-1])/100*H for x in v['size']]; a,b=P(v['anchor_from']),P(v['anchor_to']); o=v.get('offset',[0,0]); x=L[0]+a[0]*H-b[0]*w+o[0]*px; y=L[1]+a[1]*H-b[1]*z+o[1]*px; q=min(w,z); x+=(w-q)/2; y+=(z-q)/2; m[max(0,round(y)):max(0,round(y+q)),max(0,round(x)):max(0,round(x+q))]=True
     return m
 def scoperto(h,W,H): m=neri(h,W,H); l=(W-H)//2; return int((~m[:,:l]).sum()+(~m[:,l+H:]).sum())
+# armature: il modello indossato non deve dipendere da c.item_slot (nella 2.8.1 le rendeva invisibili addosso)
+print('armature nascoste per errore',[k for k,v in rc.items() if ('equip' in k or 'paracadute' in k) and 'item_slot' in json.dumps(v)] or [k for p in glob.glob(RP+'/render_controllers/*equip*.json')+glob.glob(RP+'/render_controllers/*paracadute*.json') for k,v in J(p)['render_controllers'].items() if 'item_slot' in json.dumps(v)])
+# modificatori montati: i file ridanno la posizione voluta, e i caricatori a tamburo sono dritti
+import modificatori as MO_; sb=0
+for id in ARMI_FUOCO:
+    m=arma_modello(id); cuoci(m,8)
+    for k in MO_.adatti(id):
+        o=MO_.monta(m,k); g=geo[f'geometry.arsenale.mod.{id}.{k}']; C=[(b['name'],c) for b in g['bones'] for c in b.get('cubes',[])]; Q=[q for n in dict.fromkeys(n for n,_ in C) for q in o.cubi if q.bone==n]
+        if len(C)!=len(Q): sb=9; continue
+        for q,(n,c) in zip(Q,C):
+            r=c.get('rotation',[0,0,0]); R=euler(-r[0],-r[1],r[2]); s_=np.array(c['size']); ce=(np.array(c['origin'])+s_/2)*[-1,1,1]; pv=np.array(c.get('pivot',[0,0,0]))*[-1,1,1]; ce=R@(ce-pv)+pv-[0,24,0]; sb=max(sb,*(np.abs(R@(np.array(t)*s_/2)+ce-(q.R@(np.array(t)*q.s/2)+q.c)).max() for t in((1,1,1),(-1,1,1),(1,-1,1),(1,1,-1))))
+        if k=='a_mag' and not all(abs(q.R[2,2])>.999 or abs(q.R[1,1])>.999 for q in o.cubi if min(q.s)>1): print('tamburo storto',id)
+print('modificatori montati, scarto massimo',round(float(sb),4))
 if __name__=='__main__':
     h=J(RP+'/ui/hud_screen.json'); print('nero attorno alla vista, pixel scoperti',{f'{w}x{a}':scoperto(h,w,a) for w,a in((2340,1080),(3120,1440),(1920,1080),(1600,1200),(3440,1440))})

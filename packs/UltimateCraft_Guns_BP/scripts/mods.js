@@ -47,13 +47,13 @@ export function statsOf(id, code, unique = 0) {
     const { stats: m } = UNIQUES[unique]; for (const v of ["damage", "spread", "recoil", "range", "aimSpread", "hipSpread"]) if (m[v]) g[v] *= m[v];
     if (m.magazine) g.magazine = Math.round(g.magazine * m.magazine); if (m.fov) g.fov = Math.max(30, g.fov + m.fov);
     if (m.reload) { g.reloadPace = g.reload; g.reload *= m.reload; }
-    for (const v of ["aimDot", "sound", "view", "streak", "refund", "lastRound", "frost", "ember", "core"]) if (m[v] !== undefined) g[v] = m[v]; // from streak on they are gifts: see fire() in main.js
+    for (const v of ["aimDot", "sound", "view", "streak", "refund", "lastRound", "frost", "ember", "core", "storm", "collapse", "undertow"]) if (m[v] !== undefined) g[v] = m[v]; // from streak on they are gifts: see fire() in main.js
   }
   cache.set(key, g); return g;
 }
 /** the values of a melee weapon, plain or unique */
 export function bladeOf(id, unique = 0) {
-  const w = MELEE[id]; if (!unique) return w; const m = UNIQUES[unique].stats; return { ...w, damage: w.damage * (m.damage ?? 1), cooldown: w.cooldown * (m.cooldown ?? 1), bloom: m.bloom };
+  const w = MELEE[id]; if (!unique) return w; const m = UNIQUES[unique].stats; return { ...w, damage: w.damage * (m.damage ?? 1), cooldown: w.cooldown * (m.cooldown ?? 1), bloom: m.bloom, reap: m.reap };
 }
 const clamp = (v) => Math.max(.05, Math.min(1, v));
 /** 0..1 bars shown by the benches */

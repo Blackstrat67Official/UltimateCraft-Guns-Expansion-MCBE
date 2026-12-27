@@ -1,6 +1,7 @@
 // UltimateCraft: Guns Expansion - plastic explosive and its detonator. Numbers are in GRENADES.gr_sticky and DETONATOR (scripts/config.js)
 import { world, system, ItemStack, EquipmentSlot } from "@minecraft/server";
 import { GRENADES, DETONATOR } from "./config.js";
+import { bar } from "./gear.js";
 import { explode } from "./grenades.js";
 
 const NS = "arsenale:", ITEM = "gr_sticky", ENTITY = `${NS}charge`, REACH = 4.5, OWNER = "ucge_owner", BASE = "ucge_base", FACE = "ucge_face";
@@ -17,7 +18,7 @@ const LOWER = { Up: 0, Down: .4 }; // the entity stands a little lower than the 
 const sound = (dim, id, at, volume = 1, pitch = 1) => attempt(() => dim.playSound(`arsenale.${id}`, at, { volume, pitch }));
 const busy = new Map(), leaving = new Set(); // charges already told to explode
 const ready = (p, ticks) => { const now = system.currentTick; if (now < (busy.get(p.id) ?? 0)) return false; busy.set(p.id, now + ticks); return true; };
-const write = (p, hud, text) => attempt(() => p.onScreenDisplay.setActionBar(`ars:${String(hud).padStart(3, "0")}${text}`));
+const write = (p, hud, text) => attempt(() => bar(p, `ars:${String(hud).padStart(3, "0")}${text}`));
 
 /** where the charge really is, and the direction away from the wall */
 const outward = (e) => NORMALS[/** @type {string} */ (e.getDynamicProperty(FACE))] ?? NORMALS.Up;
@@ -51,7 +52,7 @@ export function placeCharge(p) {
 /** the owner takes it back by hitting or touching it */
 export function takeCharge(p, e) {
   if (e.typeId !== ENTITY || !e.isValid || leaving.has(e.id)) return;
-  if (e.getDynamicProperty(OWNER) !== p.id) { attempt(() => p.onScreenDisplay.setActionBar("§7This charge is not yours")); return; }
+  if (e.getDynamicProperty(OWNER) !== p.id) { attempt(() => bar(p, "§7This charge is not yours")); return; }
   const at = centre(e), dim = e.dimension; e.remove(); sound(dim, "gran_adesiva", at, .7, 1.2); if (game.isCreative(p)) return;
   const left = p.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(NS + ITEM, 1)); if (left) dim.spawnItem(left, at);
 }

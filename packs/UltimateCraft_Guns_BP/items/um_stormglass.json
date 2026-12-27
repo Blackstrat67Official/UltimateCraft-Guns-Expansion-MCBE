@@ -1,0 +1,22 @@
+{
+ "format_version": "1.21.100",
+ "minecraft:item": {
+  "description": {
+   "identifier": "arsenale:um_stormglass",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "arsenale_um_stormglass"
+    }
+   },
+   "minecraft:display_name": {
+    "value": "item.arsenale.um_stormglass.name"
+   },
+   "minecraft:max_stack_size": 1
+  }
+ }
+}

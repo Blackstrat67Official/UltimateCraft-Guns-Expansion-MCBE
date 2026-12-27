@@ -40,7 +40,31 @@ UNICHE={1:{'base':'lupo','nome':"Opus",'crea':opus,'hud':901,'motivo':({'u_avori
   'modulo':'um_fiend','modulo_nome':"Fiend Unique Module",'costo':{'coal':16,'gunpowder':16,'titanium_ingot':2,'steel_ingot':4,'redstone_block':1,'diamond':2},
   'testo':"Turns a Volkov VK-62 into the Fiend.",'corto':"12 hits fill the core: then every shot erupts.",'righe':["Meltdown: 12 hits fill the core. Then, for 5 seconds,","shots burn everything around and use no ammo"],'dono':"Meltdown: every hit warms the core. After 12 it melts: for 5 seconds your shots burn whoever stands near the target and use no ammo.",
   'dettagli':"40 rounds, harder hits and much less kick than the VK-62.",'segno':s_fiend,'piastra':('f_scuro','f_pietra','f_viola','f_arancio'),
-  'storia':"Stone skin, a hood of embers, a furnace for a heart. It belongs to the one who dreamed up all of this."}}
+  'storia':"Stone skin, a hood of embers, a furnace for a heart. It belongs to the one who dreamed up all of this."},
+ 7:{'base':'vespa','nome':"Stormglass",'crea':stormglass,'hud':907,'motivo':({'t_vetro'},temporale),'marchi':{'west':['STORMGLASS'],'east':['No. 007']},'corti':{'west':'No. 007','east':'No. 007'},
+  'valori':{'damage':1.1,'spread':.8,'recoil':.7,'range':1.2,'magazine':1.25,'aimDot':14,'sound':'stormglass','storm':{'every':5,'jumps':3,'reach':6,'share':2}},
+  'modulo':'um_stormglass','modulo_nome':"Stormglass Unique Module",'costo':{'copper':12,'glass':6,'circuit_board':3,'gold':4,'redstone':12,'diamond':2},
+  'testo':"Turns a Varga PDW-9 into the Stormglass.",'corto':"Every fifth hit throws lightning at three enemies nearby.",'righe':["Chain Lightning: every fifth hit jumps","to three enemies within 6 blocks"],'dono':"Chain Lightning: every fifth hit throws a bolt that jumps to three enemies within 6 blocks. Best served to a crowd.",
+  'dettagli':"40 rounds, less recoil and more range than the PDW-9.",'segno':s_storm,'piastra':('t_ott','t_blu','t_ott','t_lampo'),
+  'storia':"Somebody bottled a thunderstorm and put a trigger on it. Do not shake."},
+ 8:{'base':'rg1','nome':"Event Horizon",'crea':event_horizon,'hud':908,'motivo':({'e_vuoto'},spazio),'marchi':{'west':['EVENT HORIZON'],'east':['No. 008']},'corti':{'west':'No. 008','east':'No. 008'},
+  'valori':{'damage':1.1,'recoil':.7,'reload':.85,'magazine':1.5,'collapse':{'radius':8,'damage':14}},
+  'modulo':'um_event_horizon','modulo_nome':"Event Horizon Unique Module",'costo':{'titanium_ingot':4,'circuit_board':4,'obsidian':4,'ender_pearl':4,'gold':4,'diamond':3},
+  'testo':"Turns a Norden RG-1 Railgun into the Event Horizon.",'corto':"Whoever falls to it collapses and drags the others in.",'righe':["Collapse: a kill pulls every enemy within","8 blocks to that spot and crushes them"],'dono':"Collapse: an enemy that falls to it becomes a black hole for a moment. Everyone within 8 blocks is pulled in and crushed.",
+  'dettagli':"6 charges, a quicker reload and less kick than the RG-1.",'segno':s_event,'piastra':('e_nero','e_vuoto','e_grigio','e_disco'),
+  'storia':"There is a very small black hole in the barrel. The manual says it is safe. The manual was pulled in."},
+ 9:{'base':'bufalo','nome':"Leviathan",'crea':leviathan,'hud':909,'motivo':({'v_scaglia'},scaglie),'marchi':{'west':['LEVIATHAN'],'east':['No. 009']},'corti':{'west':'No. 009','east':'No. 009'},
+  'valori':{'damage':1.1,'spread':.85,'recoil':.7,'range':1.25,'magazine':1.25,'aimDot':14,'sound':'leviathan','undertow':{'force':.9,'shells':2}},
+  'modulo':'um_leviathan','modulo_nome':"Leviathan Unique Module",'costo':{'prismarine_shard':12,'steel_ingot':4,'polymer':4,'quartz':4,'slime':4,'diamond':2},
+  'testo':"Turns a Varga XS-12 into the Leviathan.",'corto':"Hits drag the target to you, kills give shells back.",'righe':["Undertow: hits drag the target to you","A kill puts 2 shells back in the shell"],'dono':"Undertow: whoever is hit gets dragged towards you. Every kill puts two shells back into the magazine.",
+  'dettagli':"15 shells, tighter pattern and less kick than the XS-12.",'segno':s_leviathan,'piastra':('v_mare','v_scaglia','v_osso','v_luce'),
+  'storia':"It came up with the nets one night, already loaded. The magazine is a nautilus. Nobody has asked it to leave."},
+ 10:{'base':'falce','nome':"Eclipse",'crea':eclipse,'hud':910,'motivo':({'n_lama'},eclissi),'seta':(236,186,84),'marchi':{},'corti':{},
+  'valori':{'damage':1.15,'cooldown':.8,'durability':1.5,'reap':{'step':.15,'max':4,'seconds':12}},
+  'modulo':'um_eclipse','modulo_nome':"Eclipse Unique Module",'costo':{'obsidian':6,'gold':8,'steel_ingot':4,'ender_pearl':2,'quartz':4,'diamond':3},
+  'testo':"Turns a Reaper War Scythe into the Eclipse.",'corto':"Every kill makes the next blows stronger.",'righe':["Totality: each kill gives +15% damage","up to +60%, for 12 seconds"],'dono':"Totality: every kill gives 15% more damage, up to 60%. Twelve seconds without a kill and the light comes back.",
+  'dettagli':"Sharper and tougher than the war scythe, with a shorter wait for the special move.",'segno':s_eclipse,'piastra':('n_oro','n_lama','n_oro','n_viola'),
+  'storia':"The moon stands in front of the sun, and somebody made a handle for it. It gets darker with every swing."}}
 _U={}
 import contextlib
 @contextlib.contextmanager

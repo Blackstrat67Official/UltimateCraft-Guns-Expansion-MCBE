@@ -197,6 +197,53 @@
    }
   ]
  },
+ "ars_visore": {
+  "type": "image",
+  "size": [
+   "240%",
+   "100%"
+  ],
+  "anchor_from": "center",
+  "anchor_to": "center",
+  "texture": "textures/ui/arsenale/visore",
+  "bilinear": true,
+  "propagate_alpha": true,
+  "visible": "(not (($atext - '§3§1§3§r') = $atext))",
+  "controls": [
+   {
+    "sinistra": {
+     "type": "image",
+     "size": [
+      "125%",
+      "300%"
+     ],
+     "texture": "textures/ui/arsenale/visore_lato",
+     "anchor_from": "left_middle",
+     "anchor_to": "right_middle",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "destra": {
+     "type": "image",
+     "size": [
+      "125%",
+      "300%"
+     ],
+     "texture": "textures/ui/arsenale/visore_lato",
+     "anchor_from": "right_middle",
+     "anchor_to": "left_middle",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ]
+ },
  "ars_viste": {
   "type": "panel",
   "size": [
@@ -210,6 +257,9 @@
   "propagate_alpha": true,
   "$atext": "$actionbar_text",
   "controls": [
+   {
+    "visore@hud.ars_visore": {}
+   },
    {
     "v1@hud.ars_vista": {
      "$segno": "§2§1§2§r",
@@ -2274,6 +2324,30 @@
        "a906@hud.ars_arma": {
         "$id": "ars:906",
         "$tex": "textures/ui/arsenale/906"
+       }
+      },
+      {
+       "a907@hud.ars_arma": {
+        "$id": "ars:907",
+        "$tex": "textures/ui/arsenale/907"
+       }
+      },
+      {
+       "a908@hud.ars_arma": {
+        "$id": "ars:908",
+        "$tex": "textures/ui/arsenale/908"
+       }
+      },
+      {
+       "a909@hud.ars_arma": {
+        "$id": "ars:909",
+        "$tex": "textures/ui/arsenale/909"
+       }
+      },
+      {
+       "a910@hud.ars_arma": {
+        "$id": "ars:910",
+        "$tex": "textures/ui/arsenale/910"
        }
       }
      ]

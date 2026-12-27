@@ -13,9 +13,9 @@ def segno(m,y,z,r=0):
         if r: [m.b((r*math.cos(a*D),y+r*math.sin(a*D),z),(.05,.13,.02),'punto_rosso',(0,0,a),bordo=False) for a in range(0,360,45)]
 def h_dot(m): y=.72; m.bb((-.42,-.05,-.85),(.42,.24,.75),'polimero'); vetro(m,y,-.55,.72,.62,'polimero',.1,.34); m.bb((-.34,.2,-.2),(.34,.36,.7),'acciaio_nero'); m.vite(.42,.1,.35,.2); segno(m,y,-.5); m.info['asse']=y
 def s_holo(m):
-    y=1.12; m.bb((-.6,-.02,-1.25),(.6,.5,1.25),'polimero_grigio'); m.bb((-.68,.05,-.2),(.68,.38,1.0),'polimero'); vetro(m,y,-.75,1.05,.95,'polimero_grigio',.14,.7); [m.b((s*.6,.72,.05),(.12,.5,1.1),'polimero_grigio',(-24,0,0)) for s in(1,-1)]; [m.b((-.3+i*.3,.3,1.27),(.18,.18,.06),'gomma') for i in range(3)]; segno(m,y,-.7,.28); m.info['asse']=y
+    y=1.12; m.bb((-.6,-.02,-1.25),(.6,.5,1.25),'polimero_grigio'); m.bb((-.68,.05,-.2),(.68,.38,1.0),'polimero'); vetro(m,y,-.75,1.05,.95,'polimero_grigio',.14,.7); [m.b((s*.6,.66,.05),(.12,.36,1.1),'polimero_grigio') for s in(1,-1)]; [m.b((-.3+i*.3,.3,1.27),(.18,.18,.06),'gomma') for i in range(3)]; segno(m,y,-.7,.28); m.info['asse']=y
 def a_holo(m):
-    y=1.3; m.bb((-.78,-.02,-1.9),(.78,.62,1.7),'polimero_sabbia'); m.bb((-.86,.08,-.6),(.86,.5,1.2),'polimero'); vetro(m,y,-1.15,1.35,1.15,'polimero_sabbia',.18,.95); [m.b((s*.76,.95,-.2),(.16,.6,1.6),'polimero_sabbia',(-22,0,0)) for s in(1,-1)]; m.cil((.95,.3,.3),.6,.25,'acciaio_medio','x',8); [m.b((-.45+i*.45,.34,1.72),(.28,.2,.06),'gomma') for i in range(3)]; segno(m,y,-1.0,.36); m.info['asse']=y
+    y=1.3; m.bb((-.78,-.02,-1.9),(.78,.62,1.7),'polimero_sabbia'); m.bb((-.86,.08,-.6),(.86,.5,1.2),'polimero'); vetro(m,y,-1.15,1.35,1.15,'polimero_sabbia',.18,.95); [m.b((s*.76,.82,-.1),(.16,.44,1.5),'polimero_sabbia') for s in(1,-1)]; m.cil((.95,.3,.3),.6,.25,'acciaio_medio','x',8); [m.b((-.45+i*.45,.34,1.72),(.28,.2,.06),'gomma') for i in range(3)]; segno(m,y,-1.0,.36); m.info['asse']=y
 def tubo_ottico(m,y,l,d,camp,mat,lente='lente'):
     m.cil((0,y,0),d,l*.6,mat,n=12); m.cil((0,y,-l*.36),camp,l*.28,mat,n=12); m.cil((0,y,l*.36),camp*.92,l*.26,mat,n=12); m.cil((0,y,l*.5),camp*.98,l*.05,'gomma',n=12); m.cil((0,y,-l*.505),camp*.8,.03,lente,n=12); m.cil((0,y,l*.53),camp*.72,.03,lente,n=12)
 def reticolo(m,mat='',quattro=False): pass   # vedi ottiche.py
@@ -25,7 +25,7 @@ def n_thermal(m):
     y=1.7; [m.bb((-.55,-.02,z-.45),(.55,.7,z+.45),'acciaio') for z in(-2.4,2.0)]; m.bb((-1.05,.6,-3.6),(1.05,2.75,2.6),'polimero_sabbia'); m.cil((0,y,-4.3),2.3,1.8,'polimero',n=12); m.cil((0,y,-5.22),1.9,.04,'lente_rossa',n=12); m.cil((0,y,3.3),1.7,1.6,'gomma',n=12); m.cil((0,y,4.12),1.2,.04,'lente_rossa',n=12)
     m.bb((-1.25,1.0,-1.4),(-1.0,2.3,1.6),'acciaio_nero'); m.bb((1.0,1.2,-.8),(1.35,2.2,1.4),'polimero'); [m.b((-.6+i*.6,2.8,.6),(.36,.12,.6),'gomma') for i in range(3)]; m.b((0,2.82,-2.0),(1.2,.1,1.2),'arancio'); reticolo(m,'reticolo_t'); m.info.update(asse=y,zoom=2)
 def g_reflex(m): y=1.05; m.bb((-.7,-.02,-1.0),(.7,.34,1.2),'acciaio_nero'); vetro(m,y,-.7,1.3,1.05,'acciaio_nero',.16,.45); m.b((0,.4,.6),(.9,.3,.8),'rosso'); m.vite(.7,.16,.5,.26); segno(m,y,-.6,.3); m.info['asse']=y
-def v_sight(m): y=1.5; m.bb((-1.0,-.02,-1.8),(1.0,.5,1.8),'oliva_s'); vetro(m,y,-1.0,1.9,1.5,'acciaio_nero',.22,.8); [m.b((s*1.05,1.0,.2),(.2,1.0,2.0),'oliva_s',(-20,0,0)) for s in(1,-1)]; m.cil((1.15,.5,.6),.7,.4,'acciaio','x',8); segno(m,y,-.9,.5); m.info['asse']=y
+def v_sight(m): y=1.5; m.bb((-1.0,-.02,-1.8),(1.0,.5,1.8),'oliva_s'); vetro(m,y,-1.0,1.9,1.5,'acciaio_nero',.22,.8); [m.b((s*1.05,.78,.2),(.2,.62,2.0),'oliva_s') for s in(1,-1)]; m.cil((1.15,.5,.6),.7,.4,'acciaio','x',8); segno(m,y,-.9,.5); m.info['asse']=y
 MAT['oliva_s']=((70,76,52),.10,.30,.16,'polimero')
 # ---- bocca: origine sulla punta della canna, asse z; info['punta'] = nuova punta
 def punta(m,z,d=4,vampa=True):
@@ -70,7 +70,7 @@ def prolunga(l,mat,base,segni='ottone'):
     return f
 h_mag=prolunga(1.7,'acciaio','arancio'); s_mag=prolunga(2.8,'polimero_grigio','polimero'); n_mag=prolunga(2.0,'acciaio','polimero_sabbia'); g_box=prolunga(2.3,'polimero','polimero_grigio','rosso')
 def a_mag(m):
-    m.b((0,.2,0),(1.3,2.2,2.0),'polimero')
+    m.b((0,1.2,0),(1.3,4.2,2.0),'polimero')
     for s in(1,-1): m.cil((s*1.5,-.3,0),2.7,2.3,'polimero',n=12); m.cil((s*1.5,-.3,-1.2),2.0,.1,'polimero_grigio',n=12); m.cil((s*1.5,-.3,-1.27),.7,.1,'acciaio',n=8); m.cil((s*1.5,-.3,1.2),2.0,.1,'polimero_grigio',n=12)
 def g_tube(m): m.cil((0,0,-1.6),1.06,3.2,'acciaio_nero',n=12); m.cil((0,0,-.1),1.16,.4,'ottone',n=12); m.cil((0,0,-3.2),1.14,.4,'acciaio',n=12); m.b((0,.6,-2.6),(1.1,1.3,.4),'acciaio')
 def v_belt(m): m.b((0,-.9,0),(3.0,1.9,4.2),'oliva_s'); m.b((0,.12,0),(3.1,.3,4.3),'acciaio_nero'); m.b((0,-.9,-2.14),(2.0,.9,.06),'ottone'); [m.b((s*1.54,-.9,0),(.08,1.4,.5),'cuoio_nero') for s in(1,-1)]
@@ -157,7 +157,8 @@ def attacco(m,k):
     if id=='tempesta': return mm,'corpo',M4(euler(0,0,-90),(-3.4,-3.8,-6.2)),(1.1,1,1)
     if id=='ks12': mm=cassa_ks()
     c=[q for q in m.cubi if q.bone=='caricatore' and q.s[0]>.75 and q.s[2]>1.2]; q=min(c,key=lambda q:q.c[1]); R=q.R if abs(np.linalg.det(q.R)-1)<.01 else np.eye(3); giu=R@np.array([0,-1,0])
-    if k=='a_mag': return mm,'caricatore',M4(R,q.c-giu*1.7),un
+    if k=='a_mag':   # prende il posto del caricatore di serie (nascosto) e sta sempre dritto, anche dove quello e' curvo
+        alto=max(c,key=lambda q:q.c[1]); z=alto.c[2]; y=next(fondo(m,z+d)[0] for d in(0,-.6,.6,-1.2,1.2) if any(a[2]<z+d+.4 and b[2]>z+d-.4 and b[0]-a[0]>=.55 and a[0]<0<b[0] for _,a,b in scatole(m))); return mm,'caricatore',M4(None,(0,y-1.9,z)),un
     return mm,'caricatore',M4(R,q.c+giu*(q.s[1]/2-.02)),(q.s[0]/1.2,1,q.s[2]/1.94)
 def monta(m,k):
     """copia dei cubi del modificatore nello spazio dell'arma, con gli ossi dell'arma"""
@@ -165,13 +166,14 @@ def monta(m,k):
     for q in mm.cubi:
         n=Cubo(); n.facce=list(q.facce); n.uv=dict(q.uv); n.mat=q.mat; n.bordo=q.bordo; n.lum=q.lum; n.dec=None; n.lungo=None
         if q.bone=='ottica': n.R,n.s,n.c,n.bone=q.R,q.s.copy(),q.c.copy(),'ottica'
-        else: n.R=R@q.R; n.s=q.s*(np.abs(q.R.T)@sc if not np.allclose(sc,1) else 1); n.c=R@(q.c*sc)+T[:3,3]; n.bone=q.bone if q.bone in('punto','fiamma') else osso
+        else: n.R=R@q.R; n.s=q.s*np.sqrt((q.R.T**2)@(sc**2)); n.c=R@(q.c*sc)+T[:3,3]; n.bone=q.bone if q.bone in('punto','fiamma') else osso
         o.cubi.append(n)
     for b in('punto','fiamma'):
         if b in mm.pivot: p=np.array(mm.pivot[b])*sc; o.pivot[b]=tuple(R@p+T[:3,3])
     if 'asse' in o.info: o.info['asse']+=T[1,3]
+    if 'punto' in mm.pivot: o.genitore['punto']=osso   # il punto rosso segue il pezzo su cui sta il mirino
     return o
-NASCOSTI=lambda id,mods: (['ott0','punto','ottica'] if any(MODS[k][2]==0 for k in mods) else [])+(['imp0'] if any(k in('a_grip','g_grip') for k in mods) else [])+(['fiamma'] if any(MODS[k][2]==1 for k in mods) else [])
+NASCOSTI=lambda id,mods: (['ott0','punto','ottica'] if any(MODS[k][2]==0 for k in mods) else [])+(['imp0'] if any(k in('a_grip','g_grip') for k in mods) else [])+(['fiamma'] if any(MODS[k][2]==1 for k in mods) else [])+(['caricatore'] if 'a_mag' in mods else [])
 # ---- file del pacchetto
 def rivestita(BP,RP,J,id,cod,r,a,t):
     """la stessa arma (attachable a, oggetto t) con le texture del rivestimento r; vale anche per i modificatori montati"""

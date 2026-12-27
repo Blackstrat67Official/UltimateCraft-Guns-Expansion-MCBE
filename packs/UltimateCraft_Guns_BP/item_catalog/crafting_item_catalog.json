@@ -142,12 +142,20 @@
        "arsenale:rinoceronte_u4",
        "arsenale:katana_u5",
        "arsenale:orso_u6",
+       "arsenale:vespa_u7",
+       "arsenale:rg1_u8",
+       "arsenale:bufalo_u9",
+       "arsenale:falce_u10",
        "arsenale:um_opus",
        "arsenale:um_last_word",
        "arsenale:um_polaris",
        "arsenale:um_cinder",
        "arsenale:um_hanami",
-       "arsenale:um_fiend"
+       "arsenale:um_fiend",
+       "arsenale:um_stormglass",
+       "arsenale:um_event_horizon",
+       "arsenale:um_leviathan",
+       "arsenale:um_eclipse"
       ]
      },
      {

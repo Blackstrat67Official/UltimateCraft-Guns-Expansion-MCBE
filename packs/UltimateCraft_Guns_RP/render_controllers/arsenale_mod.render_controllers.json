@@ -993,6 +993,37 @@
     }
    ]
   },
+  "controller.render.arsenale.base_caricatore": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "fiamma": "Material.luce"
+    },
+    {
+     "punto": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "fiamma": "query.main_hand_item_use_duration > 0.0"
+    },
+    {
+     "ottica": "q.is_sneaking && !(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)"
+    },
+    {
+     "caricatore": false
+    }
+   ]
+  },
   "controller.render.arsenale.base_imp0": {
    "geometry": "Geometry.default",
    "materials": [
@@ -1024,6 +1055,71 @@
     }
    ]
   },
+  "controller.render.arsenale.base_caricatore_imp0": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "fiamma": "Material.luce"
+    },
+    {
+     "punto": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "fiamma": "query.main_hand_item_use_duration > 0.0"
+    },
+    {
+     "ottica": "q.is_sneaking && !(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)"
+    },
+    {
+     "caricatore": false
+    },
+    {
+     "imp0": false
+    }
+   ]
+  },
+  "controller.render.arsenale.base_caricatore_fiamma": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "fiamma": "Material.luce"
+    },
+    {
+     "punto": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "ottica": "q.is_sneaking && !(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)"
+    },
+    {
+     "caricatore": false
+    },
+    {
+     "fiamma": false
+    }
+   ]
+  },
   "controller.render.arsenale.base_fiamma_imp0": {
    "geometry": "Geometry.default",
    "materials": [
@@ -1052,6 +1148,77 @@
     },
     {
      "imp0": false
+    }
+   ]
+  },
+  "controller.render.arsenale.base_caricatore_fiamma_imp0": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "fiamma": "Material.luce"
+    },
+    {
+     "punto": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "ottica": "q.is_sneaking && !(q.cooldown_time_remaining('slot.weapon.mainhand') > 0.06)"
+    },
+    {
+     "caricatore": false
+    },
+    {
+     "fiamma": false
+    },
+    {
+     "imp0": false
+    }
+   ]
+  },
+  "controller.render.arsenale.base_caricatore_ott0_ottica_punto": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "fiamma": "Material.luce"
+    },
+    {
+     "punto": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "fiamma": "query.main_hand_item_use_duration > 0.0"
+    },
+    {
+     "caricatore": false
+    },
+    {
+     "ott0": false
+    },
+    {
+     "ottica": false
+    },
+    {
+     "punto": false
     }
    ]
   },
@@ -1092,6 +1259,83 @@
     }
    ]
   },
+  "controller.render.arsenale.base_caricatore_imp0_ott0_ottica_punto": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "fiamma": "Material.luce"
+    },
+    {
+     "punto": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "fiamma": "query.main_hand_item_use_duration > 0.0"
+    },
+    {
+     "caricatore": false
+    },
+    {
+     "imp0": false
+    },
+    {
+     "ott0": false
+    },
+    {
+     "ottica": false
+    },
+    {
+     "punto": false
+    }
+   ]
+  },
+  "controller.render.arsenale.base_caricatore_fiamma_ott0_ottica_punto": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "fiamma": "Material.luce"
+    },
+    {
+     "punto": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "caricatore": false
+    },
+    {
+     "fiamma": false
+    },
+    {
+     "ott0": false
+    },
+    {
+     "ottica": false
+    },
+    {
+     "punto": false
+    }
+   ]
+  },
   "controller.render.arsenale.base_fiamma_imp0_ott0_ottica_punto": {
    "geometry": "Geometry.default",
    "materials": [
@@ -1111,6 +1355,46 @@
    "part_visibility": [
     {
      "*": true
+    },
+    {
+     "fiamma": false
+    },
+    {
+     "imp0": false
+    },
+    {
+     "ott0": false
+    },
+    {
+     "ottica": false
+    },
+    {
+     "punto": false
+    }
+   ]
+  },
+  "controller.render.arsenale.base_caricatore_fiamma_imp0_ott0_ottica_punto": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "fiamma": "Material.luce"
+    },
+    {
+     "punto": "Material.luce"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "caricatore": false
     },
     {
      "fiamma": false

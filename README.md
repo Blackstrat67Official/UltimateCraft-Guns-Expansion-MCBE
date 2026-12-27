@@ -119,7 +119,7 @@ Use throws, crouching makes a short toss. Numbers are in `scripts/config.js`.
 |---|---|
 | Kessler set (helmet, plate carrier, pants, boots) | Full set: Speed I. The night vision helmet counts too |
 | Ravelin Bulwark set (helmet, armor, leg plates, boots) | The strongest protection. Three or more pieces slow you down, full set: Resistance I |
-| Norden NV-4 Night Vision | See in the dark |
+| Norden NV-4 Night Vision | See in the dark through a green screen. Crouch and look straight up for a moment, or use `/ucge:goggles`, to switch it on or off; the green has its own switch in the settings |
 | Norden GM-12 Gas Mask | Removes poison and nausea |
 
 Special sets:
@@ -220,10 +220,16 @@ A **unique module** turns a plain weapon into a one of a kind version, with its 
 | Cinder | Harlan PG-12 | **Embers**: sets targets on fire; an enemy that falls to it spreads the flames to everyone within 4 blocks |
 | Hanami | Tamahagane Katana | **Petal Storm**: every kill gives back 1.5 hearts and recharges the dash at once |
 | Fiend | Volkov VK-62 | **Meltdown**: 12 hits fill the core. Then, for 5 seconds, every round burns and bursts for 3 blocks around, without using ammo |
+| Stormglass | Varga PDW-9 | **Chain Lightning**: every fifth hit throws a bolt that jumps to three enemies within 6 blocks |
+| Event Horizon | Norden RG-1 Railgun | **Collapse**: a kill opens a black hole that pulls in every enemy within 8 blocks and crushes them |
+| Leviathan | Varga XS-12 | **Undertow**: hits drag the target towards you, every kill puts two shells back into the magazine |
+| Eclipse | Reaper War Scythe | **Totality**: every kill gives 15% more damage, up to 60%, for 12 seconds |
+
+![Stormglass, Event Horizon, Leviathan and Eclipse](docs/unique-weapons-2.png)
 
 ![Opus](docs/unique-opus.png)
 
-The Opus is a CR-556 that broke and was mended with gold: it is the weapon of Claude, the AI that builds this add-on together with its author and that designed the first five. All the values are in `UNIQUES`, in `scripts/config.js`.
+The Opus is a CR-556 that broke and was mended with gold: it is the weapon of Claude, the AI that builds this add-on together with its author and that designed all of them but the Fiend. All the values are in `UNIQUES`, in `scripts/config.js`.
 
 ![Fiend](docs/unique-fiend.png)
 
@@ -308,9 +314,9 @@ All brands and model names are fictional.
 
 | | Normal | Compressed |
 |---|---|---|
-| Download | 51.8 MB | 28.1 MB |
-| Installed | 70.6 MB | 51.0 MB |
-| Weapon and gear textures, if all loaded in memory | 371 MB | 208 MB |
+| Download | 52.8 MB | 28.7 MB |
+| Installed | 71.9 MB | 52.0 MB |
+| Weapon and gear textures, if all loaded in memory | 375 MB | 211 MB |
 
 Images use 256-color palettes where the difference can't be seen (full color for the scopes), and model textures are repacked without empty space. It has its own identifiers, so it can be installed next to the normal version, but turn on **only one of the two in a world**: the items are the same. Kill counts, settings and loaded rounds are saved per version and don't move from one to the other.
 

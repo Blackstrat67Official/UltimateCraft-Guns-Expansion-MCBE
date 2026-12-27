@@ -127,23 +127,28 @@ function flash(o, at) {
 
 // ---------------------------------------------------------------- clouds and flames
 const zones = [];
-const zone = (o, at, run) => zones.push({ dim: o.dim, p: o.p, g: o.g, at, run, age: 0, ticks: o.g.lasts * 20, spots: [] });
+const zone = (o, at, run) => zones.push({ dim: o.dim, p: o.p, g: o.g, at, run, age: 0, ticks: o.g.lasts * 20, spots: [], cloud: o.g.kind === "smoke" || o.g.kind === "gas" ? o.g.kind : "" });
 const inside = (z, down = 2) => (attempt(() => z.dim.getEntities({ location: z.at, maxDistance: z.g.radius + 1 })) ?? []).filter((e) => Math.hypot(e.location.x - z.at.x, e.location.z - z.at.z) < z.g.radius && Math.abs(e.location.y - z.at.y) < down + 1);
-function puff(z, name, amount) {
-  const grown = Math.min(1, .3 + z.age / 30) * z.g.radius; if (z.ticks - z.age < 50) amount = Math.ceil(amount / 3);
-  for (let i = 0; i < amount; i++) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * grown * .85; attempt(() => z.dim.spawnParticle(`${NS}${name}`, { x: z.at.x + Math.cos(a) * r, y: z.at.y + Math.random() * grown * .45, z: z.at.z + Math.sin(a) * r })); }
+/** A cloud is a single particle emitter, called again every two seconds: few large puffs that last long. Many small ones cover each other and weigh on phones.
+ * With more than two clouds in the world each one thins out a little */
+function puff(z, name, rate) {
+  const start = z.age === 0; if (!start && (z.age < 20 || (z.age - 20) % 40)) return; const left = z.ticks - z.age; if (left < 30) return;
+  const clouds = zones.filter((q) => q.cloud).length; if (clouds > 2) rate *= 2 / clouds;
+  game.particle(z.dim, name, z.at, { x: 0, y: 1, z: 0 }, start ? { raggio: z.g.radius * .45, ritmo: rate * 2, durata: 1 } : { raggio: z.g.radius * .85, ritmo: left < 70 ? rate / 2 : rate, durata: 2 });
 }
+/** a second grenade in the same cloud makes it last longer, instead of adding another cloud on top */
+function sameCloud(o, at, kind) { const old = zones.find((z) => z.cloud === kind && z.dim.id === o.dim.id && distance(z.at, at) < o.g.radius * .6); if (!old) return false; if (old.age > 60) old.age = 20; old.p = o.p; return true; }
 function smoke(o, at) {
-  sound(o.dim, "gran_fumo", at, 1.5);
+  sound(o.dim, "gran_fumo", at, 1.5); if (sameCloud(o, at, "smoke")) return;
   zone(o, at, (z) => {
-    if (z.age % 5 === 0) puff(z, "fumogeno", 8); if (z.age % 50 === 0 && z.age && z.ticks - z.age > 60) sound(z.dim, "gran_fumo", z.at, .7);
+    puff(z, "nube_fumo", 6.5); if (z.age % 50 === 0 && z.age && z.ticks - z.age > 60) sound(z.dim, "gran_fumo", z.at, .7);
     if (z.age % 20 === 10) for (const e of inside(z, 3)) if (e.typeId !== "minecraft:player" && attempt(() => e.matches({ families: ["monster"] }))) { attempt(() => e.addEffect("slowness", 40, { amplifier: 2, showParticles: false })); attempt(() => e.addEffect("weakness", 40, { amplifier: 1, showParticles: false })); }
   });
 }
 function gas(o, at) {
-  sound(o.dim, "gran_fumo", at, 1.5, .85);
+  sound(o.dim, "gran_fumo", at, 1.5, .85); if (sameCloud(o, at, "gas")) return;
   zone(o, at, (z) => {
-    if (z.age % 5 === 0) puff(z, "gas", 6); if (z.age % 50 === 0 && z.age && z.ticks - z.age > 60) sound(z.dim, "gran_fumo", z.at, .6, .85);
+    puff(z, "nube_gas", 4.5); if (z.age % 50 === 0 && z.age && z.ticks - z.age > 60) sound(z.dim, "gran_fumo", z.at, .6, .85);
     if (z.age % 20 !== 10) return;
     for (const e of inside(z, 3)) {
       if (e.typeId === "minecraft:player") { const q = /** @type {any} */ (e); if (perksOf(q).breathes || (q.id !== z.p.id && !world.gameRules.pvp)) continue; attempt(() => q.addEffect("poison", 60, { amplifier: 1 })); attempt(() => q.addEffect("nausea", 140)); }

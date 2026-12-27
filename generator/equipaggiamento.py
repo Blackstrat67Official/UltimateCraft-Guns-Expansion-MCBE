@@ -139,7 +139,7 @@ EQUIP={
  'vest_patrol':("Patrol Vest IIIA",'chest',giubbotto_s(3),4,380,"Police vest with radio. Stops 25% of bullet damage.",{'kevlar_fabric':4,'iron':1}),
  'vest_tactical':("Tactical Vest III",'chest',giubbotto_s(4),6,520,"Steel plates and pouches. Stops 35% of bullet damage.",{'kevlar_fabric':4,'ballistic_plate':2,'leather':1}),
  'vest_ceramic':("Ceramic Vest IV",'chest',giubbotto_s(5),7,640,"Ceramic plates, collar and shoulders. Stops 50% of bullet damage.",{'kevlar_fabric':4,'ballistic_plate':3,'quartz':4}),
- 'nv_helmet':("Norden NV-4 Night Vision",'head',elmo_nvg,2,340,"Lets you see in the dark.",{'kevlar_fabric':2,'ballistic_plate':1,'optic_tube':2}),
+ 'nv_helmet':("Norden NV-4 Night Vision",'head',elmo_nvg,2,340,"Lets you see in the dark. Crouch and look straight up to switch it on or off.",{'kevlar_fabric':2,'ballistic_plate':1,'optic_tube':2}),
  'gas_mask':("Norden GM-12 Gas Mask",'head',maschera,1,260,"Stops poison and nausea.",{'kevlar_fabric':1,'glass':2,'coal':4,'iron':1}),
 }
 PROIETTILI={'vest_soft':.15,'vest_patrol':.25,'vest_tactical':.35,'vest_ceramic':.5,'plate_carrier':.3,'bulwark_armor':.45}   # parte dei danni da proiettile fermata
@@ -160,7 +160,7 @@ def scrivi_equip(BP,RP,J,PNG,oggetto,icona,lang):
         m=modello_equip(k); mod[k]=m; J(f"{RP}/models/entity/arsenale/equip_{k}.geo.json",geo_equip(m,k)); PNG(f"{RP}/textures/entity/arsenale/equip_{k}.png",m.tex); PNG(f"{RP}/textures/items/arsenale/{k}.png",icona(m,VF)); lang.append((f"item.arsenale.{k}.name",nome)); slot,inc,strato=POSTI_E[posto]
         oggetto(k,{"minecraft:max_stack_size":1,"minecraft:wearable":{"slot":slot,"protection":pro},"minecraft:durability":{"max_durability":dur},"minecraft:enchantable":{"slot":inc,"value":12},"minecraft:repairable":{"repair_items":[{"items":["arsenale:kevlar_fabric" if 'bulwark' not in k else "arsenale:ballistic_plate"],"repair_amount":"q.max_durability * 0.3"}]}})
         J(f"{RP}/attachables/equip/{k}.json",{"format_version":"1.10.0","minecraft:attachable":{"description":{"identifier":f"arsenale:{k}","materials":{"default":"armor","enchanted":"armor_enchanted"},"textures":{"default":f"textures/entity/arsenale/equip_{k}","enchanted":"textures/misc/enchanted_actor_glint"},"geometry":{"default":f"geometry.arsenale.equip.{k}"},"scripts":{"parent_setup":f"variable.{strato}_layer_visible = 0.0;"},"render_controllers":["controller.render.arsenale.equip"]}}})
-    J(f"{RP}/render_controllers/arsenale_equip.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.arsenale.equip":{"geometry":"Geometry.default","materials":[{"*":"(variable.is_enchanted ?? 0.0) ? Material.enchanted : Material.default"}],"textures":["Texture.default","Texture.enchanted"],"part_visibility":[{"*":"!(c.is_first_person ?? 0.0) && c.item_slot != 'main_hand'"}]}}}); return mod
+    J(f"{RP}/render_controllers/arsenale_equip.render_controllers.json",{"format_version":"1.8.0","render_controllers":{"controller.render.arsenale.equip":{"geometry":"Geometry.default","materials":[{"*":"(variable.is_enchanted ?? 0.0) ? Material.enchanted : Material.default"}],"textures":["Texture.default","Texture.enchanted"],"part_visibility":[{"*":"!(c.is_first_person ?? 0.0)"}]}}}); return mod
 def omino():
     m=Modello('o'); m.info['classe']='x'
     with m.osso('head'): m.bb((-4,24,-4),(4,32,4),'pelle')

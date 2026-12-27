@@ -21,6 +21,7 @@ const PLAYER_SETTINGS = [
   { key: "crosshair", label: "Weapon crosshairs", tip: "Off: the crosshair of the game stays", start: true },
   { key: "marks", label: "Hit marks", tip: "The X on the crosshair and its sound", start: true },
   { key: "sprint", label: "Lower the weapon while sprinting", tip: "First person only", start: true },
+  { key: "green", label: "Green night vision screen", tip: "Off: the NV-4 goggles light up the dark without the green", start: true },
   { key: "shake", label: "Camera shake, %", tip: "Lower it if it bothers you", start: 100, max: 100, step: 10 },
 ];
 const read = (owner, key, list) => {
@@ -31,7 +32,7 @@ const read = (owner, key, list) => {
 /** @type {any} */ let rules; const prefs = new Map();
 /** @returns {{ damage: number, playerDamage: number, breakBlocks: boolean, openWalls: boolean, burnBlocks: boolean, supplies: boolean, freeAmmo: boolean }} */
 export const worldRules = () => (rules ??= read(world, WORLD, WORLD_SETTINGS));
-/** @returns {{ crosshair: boolean, marks: boolean, sprint: boolean, shake: number }} */
+/** @returns {{ crosshair: boolean, marks: boolean, sprint: boolean, green: boolean, shake: number }} */
 export function prefsOf(p) { let v = prefs.get(p.id); if (!v) prefs.set(p.id, v = read(p, PLAYER, PLAYER_SETTINGS)); return v; }
 /** what a hit is worth in this world */
 export const scaled = (amount, target) => amount * (target?.typeId === "minecraft:player" ? worldRules().playerDamage : worldRules().damage) / 100;

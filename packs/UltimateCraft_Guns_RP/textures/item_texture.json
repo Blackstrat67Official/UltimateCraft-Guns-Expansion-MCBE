@@ -1856,6 +1856,30 @@
   "arsenale_um_fiend": {
    "textures": "textures/items/arsenale/um_fiend"
   },
+  "arsenale_vespa_u7": {
+   "textures": "textures/items/arsenale/vespa_u7"
+  },
+  "arsenale_um_stormglass": {
+   "textures": "textures/items/arsenale/um_stormglass"
+  },
+  "arsenale_rg1_u8": {
+   "textures": "textures/items/arsenale/rg1_u8"
+  },
+  "arsenale_um_event_horizon": {
+   "textures": "textures/items/arsenale/um_event_horizon"
+  },
+  "arsenale_bufalo_u9": {
+   "textures": "textures/items/arsenale/bufalo_u9"
+  },
+  "arsenale_um_leviathan": {
+   "textures": "textures/items/arsenale/um_leviathan"
+  },
+  "arsenale_falce_u10": {
+   "textures": "textures/items/arsenale/falce_u10"
+  },
+  "arsenale_um_eclipse": {
+   "textures": "textures/items/arsenale/um_eclipse"
+  },
   "arsenale_combat_helmet": {
    "textures": "textures/items/arsenale/combat_helmet"
   },

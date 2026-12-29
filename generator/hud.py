@@ -18,7 +18,7 @@ MIRINI=['pistola','mitraglietta','fucile','cecchino','pompa','pesante','lancio',
 segno_mirino=lambda n,l=0:f"§0§{n:x}§{l}§r"; segno_colpo=lambda k:f"§1§{k}§1§r"; segno_vista=lambda k:f"§2§{k:x}§2§r"; APERTURE=4
 def tipo_mirino(id):
     if id in ARMI_MISCHIA: return 8
-    return {'ft2':9,'xb4':10,'rg1':11,'gl6':7,'rl7':7,'sp12':7}.get(id) or {'archi':15,'pistole':1,'mitragliette':2,'assalto':3,'precisione':4,'pompa':5,'pesanti':6}[ARMI_FUOCO[id][1]]
+    return {'ft2':9,'xb4':10,'rg1':11,'gl6':7,'rl7':7,'sp12':7,'tromb':5}.get(id) or {'archi':15,'pistole':1,'mitragliette':2,'assalto':3,'precisione':4,'pompa':5,'pesanti':6}[ARMI_FUOCO[id][1]]
 def mirino(n,l=0):
     """96 pixel per 48 unita' dello schermo: linee bianche da una unita' con contorno scuro. l = quanto e' aperto (0 fermo, 3 in corsa o a raffica)"""
     if 11<n<15:   # in mira: solo un puntino, bianco con le tacche dell'arma e rosso con i mirini a punto
@@ -44,6 +44,18 @@ def segno(k):
         t=t[:,::1]
     for q,c in((m,col),(t,(250,250,250))): bb=cv2.dilate(q.astype(np.uint8),np.ones((3,3),np.uint8)); o[bb>0]=(16,10,10,170); o[q]=(*c,250)
     return o
+# ---- riquadro regolabile: i segni invisibili li scrive displayMarks() in impostazioni.js. Senza segni valgono i valori di partenza
+DIM=[.5,.75,1,1.25,1.5,1.75,2]; DISPOSIZIONI=5; ANGOLI=['top_right','bottom_right','top_left','bottom_left']; PASSO_X,PASSO_Y=8,10
+segno_forma=lambda i:f"§4§{i>>4:x}§{i&15:x}§4§r"; segno_disp=lambda n,c:f"§{n}§{c:x}§{n}§r"
+def forma(s,d,sin):
+    """variabili del riquadro per grandezza, disposizione (sotto, di lato, solo colpi, solo arma, niente) e lato dello schermo"""
+    v=1 if sin else -1; r=lambda x:int(x) if float(x).is_integer() else round(x,2); L='top_left' if sin else 'top_right'
+    return {"$icona":[r(88*s),r(44*s)],"$icona_si":d in(0,1,3),"$colpi_si":d in(0,1,2),"$lato":L,"$allinea":'left' if sin else 'right',"$carattere":r(1.5*s),
+      "$colpi_off":[r(2*v),r(44*s)] if d==0 else [r(92*s*v),r(12*s)] if d==1 else [r(2*v),0],"$quadro":[r(120*s),r(74*s)] if d==0 else [r(160*s),r(44*s)] if d in(1,3) else [r(70*s),r(30*s)]}
+def regole():
+    ha=lambda g:f"(not (($atext - '{g}') = $atext))"; F=[{"requires":ha(segno_forma(i+7*(d+DISPOSIZIONI*l))),**forma(s,d,l)} for l in(0,1) for d in range(DISPOSIZIONI) for i,s in enumerate(DIM) if (i,d,l)!=(2,0,0)]
+    A=[{"requires":ha(segno_disp(5,k)),"$dove":a,"$bordo":[6 if 'left' in a else -6,-6 if 'bottom' in a else 6]} for k,a in enumerate(ANGOLI) if k]
+    return F+A,[{"requires":ha(segno_disp(n,k)),"$sx":[k*PASSO_X*v,0]} for n,v in((6,-1),(7,1)) for k in range(1,16)],[{"requires":ha(segno_disp(n,k)),"$sy":[0,k*PASSO_Y*v]} for n,v in((8,1),(9,-1)) for k in range(1,16)],[{"requires":ha(segno_disp('a',i)),"$mira":[round(48*s),round(48*s)]} for i,s in enumerate(DIM) if s!=1]
 VISORE='§3§1§3§r'   # lo stesso segno sta in equip.js (GREEN)
 def visore(H=400,A=2.4):
     """verde fosforo, righe sottili, grana e bordo scuro come dentro a un tubo"""
@@ -65,13 +77,14 @@ def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
     for n,l in MM: PNG(f"{RP}/textures/ui/arsenale/mirino_{n}_{l}.png",mirino(n,l))
     for k in(1,2,3): PNG(f"{RP}/textures/ui/arsenale/colpo_{k}.png",segno(k))
     v,l=visore(); PNG(f"{RP}/textures/ui/arsenale/visore.png",v); PNG(f"{RP}/textures/ui/arsenale/visore_lato.png",l)
+    R_F,R_X,R_Y,R_M=regole()
     J(f"{RP}/ui/hud_screen.json",{"namespace":"hud",
      "hud_actionbar_text":{"$atext":"$actionbar_text","visible":"(($atext - 'ars:') = $atext)"},
      "ars_svanisci":{"anim_type":"alpha","easing":"in_expo","duration":3,"from":1.0,"to":0,"destroy_at_end":"hud_actionbar_text","end_event":"hud_actionbar_text_complete"},
      "ars_arma":{"type":"panel","size":["100%","100%"],"$id|default":"ars:000","$tex|default":"textures/ui/arsenale/001","visible":"(not (($atext - $id) = $atext))","controls":[
-        {"icona":{"type":"image","texture":"$tex","size":[88,44],"anchor_from":"top_right","anchor_to":"top_right","layer":1}},
-        {"colpi":{"type":"label","text":"($atext - $id)","localize":False,"shadow":True,"font_scale_factor":1.5,"text_alignment":"right","color":[1.0,1.0,1.0],"anchor_from":"top_right","anchor_to":"top_right","offset":[-2,44],"layer":2}}]},
-     "ars_mirino":{"type":"image","size":[48,48],"$segno|default":"§0§1§0§r","$tex|default":"textures/ui/arsenale/mirino_1_0","texture":"$tex","visible":"(not (($atext - $segno) = $atext))"},
+        {"icona":{"type":"image","texture":"$tex","size":"$icona","visible":"$icona_si","anchor_from":"$lato","anchor_to":"$lato","layer":1}},
+        {"colpi":{"type":"label","text":"($atext - $id)","localize":False,"shadow":True,"font_scale_factor":"$carattere","visible":"$colpi_si","text_alignment":"$allinea","color":[1.0,1.0,1.0],"anchor_from":"$lato","anchor_to":"$lato","offset":"$colpi_off","layer":2}}]},
+     "ars_mirino":{"type":"image","size":"$mira","$segno|default":"§0§1§0§r","$tex|default":"textures/ui/arsenale/mirino_1_0","texture":"$tex","visible":"(not (($atext - $segno) = $atext))"},
      # vista del cannocchiale: quadrata, alta quanto lo schermo, con il nero tutto attorno (quadrati anche quelli: il gioco non deforma le immagini, le tiene in proporzione). Sta sotto a cuori e barra degli oggetti
      "ars_vista":{"type":"image","size":["100%","100%"],"$segno|default":"§2§1§2§r","$tex|default":"textures/ui/arsenale/ottica_1","texture":"$tex","bilinear":True,"propagate_alpha":True,"visible":"(not (($atext - $segno) = $atext))","controls":[
         {k:{"type":"image","size":s,"texture":"textures/ui/arsenale/nero","anchor_from":a,"anchor_to":b,"offset":o}} for k,s,a,b,o in(("sinistra",["300%","300%"],"left_middle","right_middle",[1,0]),("destra",["300%","300%"],"right_middle","left_middle",[-1,0]),("sopra",["300%","300%"],"top_middle","bottom_middle",[0,0]),("sotto",["300%","300%"],"bottom_middle","top_middle",[0,0]))]},
@@ -83,7 +96,8 @@ def scrivi_hud(RP,modelli,J,PNG,SKIN=()):
      "ars_viste":{"type":"panel","size":["100%y","100%"],"anchor_from":"center","anchor_to":"center","layer":0,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[{"visore@hud.ars_visore":{}}]+[{f"v{k}@hud.ars_vista":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(1,len(OTTICHE)+1)]+[{f"v{k}@hud.ars_vista_larga":{"$segno":segno_vista(k),"$tex":f"textures/ui/arsenale/ottica_{k}"}} for k in range(len(OTTICHE)+1,len(OTTICHE)+len(BINO)+1)]},
      "ars_fabbrica_viste":{"type":"panel","layer":0,"factory":{"name":"hud_actionbar_text_factory","control_ids":{"hud_actionbar_text":"hud_actionbar_text@hud.ars_viste"}}},
      "ars_hud":{"type":"panel","size":["100%","100%"],"layer":31,"alpha":"@hud.ars_svanisci","propagate_alpha":True,"$atext":"$actionbar_text","controls":[
-        {"riquadro":{"type":"panel","size":[120,90],"anchor_from":"top_right","anchor_to":"top_right","offset":[-6,6],"propagate_alpha":True,"controls":[{f"a{n}@hud.ars_arma":{"$id":"ars:"+n,"$tex":"textures/ui/arsenale/"+n}} for n in TUTTI]}},
-        {"mirini":{"type":"panel","size":[48,48],"anchor_from":"center","anchor_to":"center","propagate_alpha":True,"controls":[{f"m{n}_{l}@hud.ars_mirino":{"$segno":segno_mirino(n,l),"$tex":f"textures/ui/arsenale/mirino_{n}_{l}"}} for n,l in MM]+[{f"c{k}@hud.ars_mirino":{"$segno":segno_colpo(k),"$tex":f"textures/ui/arsenale/colpo_{k}"}} for k in(1,2,3)]}}]},
+        {"riquadro":{"type":"panel","size":"$quadro","anchor_from":"$dove","anchor_to":"$dove","offset":"$bordo","propagate_alpha":True,"$dove|default":"top_right","$bordo|default":[-6,6],**{k+"|default":v for k,v in forma(1,0,0).items()},"variables":R_F,"controls":[
+          {"di_lato":{"type":"panel","size":["100%","100%"],"offset":"$sx","$sx|default":[0,0],"variables":R_X,"propagate_alpha":True,"controls":[{"in_altezza":{"type":"panel","size":["100%","100%"],"offset":"$sy","$sy|default":[0,0],"variables":R_Y,"propagate_alpha":True,"controls":[{f"a{n}@hud.ars_arma":{"$id":"ars:"+n,"$tex":"textures/ui/arsenale/"+n}} for n in TUTTI]}}]}}]}},
+        {"mirini":{"type":"panel","size":[96,96],"$mira|default":[48,48],"variables":R_M,"anchor_from":"center","anchor_to":"center","propagate_alpha":True,"controls":[{f"m{n}_{l}@hud.ars_mirino":{"$segno":segno_mirino(n,l),"$tex":f"textures/ui/arsenale/mirino_{n}_{l}"}} for n,l in MM]+[{f"c{k}@hud.ars_mirino":{"$segno":segno_colpo(k),"$tex":f"textures/ui/arsenale/colpo_{k}"}} for k in(1,2,3)]}}]},
      "ars_fabbrica":{"type":"panel","factory":{"name":"hud_actionbar_text_factory","control_ids":{"hud_actionbar_text":"hud_actionbar_text@hud.ars_hud"}}},
      "root_panel":{"modifications":[{"array_name":"controls","operation":"insert_front","value":[{"ars_fabbrica_viste@hud.ars_fabbrica_viste":{}},{"ars_fabbrica@hud.ars_fabbrica":{}}]}]}})

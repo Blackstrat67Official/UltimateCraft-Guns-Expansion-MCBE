@@ -1,4 +1,5 @@
-"""Versione [Compressed]: legge packs/ e scrive due pacchetti gemelli piu leggeri, con le stesse armi, gli stessi modelli e gli stessi suoni.
+"""Ultimo passo: legge build/ (pacchetti grandi, scritti da costruisci.py) e scrive in packs/ quelli ufficiali, piu leggeri, con le stesse armi, gli stessi modelli e gli stessi suoni.
+Fino alla 2.9.0 era una versione a parte, "[Compressed]": dalla 3.0.0 e' quella ufficiale e ne tiene gli identificativi, cosi chi la usava aggiorna senza perdere nulla.
 Cosa cambia: 1) le texture dei modelli sono reimpacchettate senza spazi vuoti (stessi pixel, UV aggiornate); 2) PNG a tavolozza di 256 colori, dove la differenza non si vede;
 3) JSON senza spazi; 4) nel .mcaddon i due .mcpack stanno senza compressione propria, cosi il file esterno comprime insieme migliaia di JSON quasi uguali.
 Uso, dopo costruisci.py: python3 comprimi.py. Serve: pillow, numpy, numba, imagequant, pyoxipng"""
@@ -6,9 +7,10 @@ import os,sys,json,glob,shutil,uuid,zipfile,io,collections
 import numpy as np, imagequant, oxipng
 from numba import njit
 from PIL import Image
-from multiprocessing import Pool
-QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.dirname(QUI)+'/packs'; DA={'BP':OUT+'/UltimateCraft_Guns_BP','RP':OUT+'/UltimateCraft_Guns_RP'}; A={'BP':OUT+'/UltimateCraft_Guns_Compressed_BP','RP':OUT+'/UltimateCraft_Guns_Compressed_RP'}
-NOME='UltimateCraft: Guns Expansion [Compressed]'
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor
+QUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.dirname(QUI)+'/packs'; DA={k:f'{os.path.dirname(QUI)}/build/UltimateCraft_Guns_{k}' for k in('BP','RP')}; A={k:f'{OUT}/UltimateCraft_Guns_{k}' for k in('BP','RP')}
+NOME='UltimateCraft: Guns Expansion'
 SOGLIA_MEDIA,SOGLIA_MAX=2.6,26   # differenza su 255: media di tutti i pixel e del millesimo peggiore. Oltre, l'immagine resta a colori pieni
 J=lambda p:json.load(open(p,encoding='utf8'))
 def W(p,j): open(p,'w',encoding='utf8').write(json.dumps(j,ensure_ascii=False,separators=(',',':')))
@@ -132,11 +134,11 @@ def impacchetta_zip(arc):
             b=io.BytesIO(); ff=[os.path.relpath(os.path.join(r,f),A[k]) for r,_,L in os.walk(A[k]) for f in L]; ff.sort(key=lambda p:(p!='manifest.json',os.path.splitext(p)[1],p))
             with zipfile.ZipFile(b,'w',zipfile.ZIP_STORED) as y:
                 for p in ff: y.writestr(zipfile.ZipInfo(p,(2026,1,1,0,0,0)),open(f'{A[k]}/{p}','rb').read())
-            z.writestr(zipfile.ZipInfo(f'UltimateCraft_Guns_Compressed_{k}.mcpack',(2026,1,1,0,0,0)),b.getvalue(),zipfile.ZIP_DEFLATED,9)
+            z.writestr(zipfile.ZipInfo(f'UltimateCraft_Guns_{k}.mcpack',(2026,1,1,0,0,0)),b.getvalue(),zipfile.ZIP_DEFLATED,9)
 def main():
     for k in DA: shutil.rmtree(A[k],ignore_errors=True); shutil.copytree(DA[k],A[k])
     u=lambda n:str(uuid.uuid5(uuid.NAMESPACE_URL,'arsenale-realistico/compressed/'+n)); m={k:J(A[k]+'/manifest.json') for k in A}; vecchi={}
-    for k in A:   # identificativi propri: si puo' installare accanto alla versione normale
+    for k in A:   # gli stessi identificativi della vecchia [Compressed]
         for x in [m[k]['header']]+m[k]['modules']: x['uuid']=vecchi.setdefault(x['uuid'],u(x['uuid']))
     for k in A:
         for x in m[k]['dependencies']:
@@ -148,11 +150,11 @@ def main():
             if not f.endswith('manifest.json'): W(f,J(f))
     reimpacchetta(A['RP'])
     L=glob.glob(A['RP']+'/**/*.png',recursive=True)+glob.glob(A['BP']+'/**/*.png',recursive=True)
-    with Pool(2) as p: R=p.map(una,L,8)
+    with ProcessPoolExecutor(2,mp_context=multiprocessing.get_context('spawn'),max_tasks_per_child=3) as p: R=list(p.map(una,L,chunksize=8))   # processi rinnovati: la memoria non cresce, e se uno muore si ferma con un errore
     json.dump(R,open('/tmp/compresse.json','w')); g=collections.defaultdict(lambda:[0,0,0,0,0,0])
     for f,a,b,med,mx,pi in R: x=g[os.path.dirname(f)]; x[0]+=1;x[1]+=a;x[2]+=b;x[3]=max(x[3],med);x[4]=max(x[4],mx);x[5]+=pi
     for k,x in g.items(): print(f"{k:40} {x[0]:4} {x[1]/1e6:6.2f} -> {x[2]/1e6:6.2f} MB  media peggiore {x[3]:.2f} massimo {x[4]} a colori pieni {x[5]}")
-    v='.'.join(map(str,m['BP']['header']['version'])); arc=f'{os.path.dirname(QUI)}/dist/UltimateCraft-Guns-Expansion-Compressed-v{v}.mcaddon'; impacchetta_zip(arc)
+    v='.'.join(map(str,m['BP']['header']['version'])); arc=f'{os.path.dirname(QUI)}/dist/UltimateCraft-Guns-Expansion-v{v}.mcaddon'; os.makedirs(os.path.dirname(arc),exist_ok=True); impacchetta_zip(arc)
     for k in A: print(k,*(round(sum(os.path.getsize(os.path.join(r,f)) for r,_,L in os.walk(D[k]) for f in L)/1e6,1) for D in(DA,A)),'MB installato')
     print(arc,os.path.getsize(arc)/1e6,'MB')
 if __name__=='__main__': main()

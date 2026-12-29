@@ -44,7 +44,7 @@ COLPI={
 for _n,(_L,_K) in list(COLPI.items()):
     if _n[-1].isdigit(): _a=_K[0][0]; _f=lambda t,a=_a:t*.5 if t<=a else a*.5+(t-a)*(1-a*.5)/(1-a); COLPI[_n]=(_L,[(round(_f(k[0]),4),)+k[1:] for k in _K])
 COLPI['mietitura']=(.95,COLPI['giro'][1])
-SERIE={'coltello':'lama','artiglio':'lama','machete':'spada','katana':'spada','templare':'spada','ascia':'pesante','mazza_ferrata':'pesante','maglio':'pesante','alabarda':'asta','mazza_chiodata':'pesante','piede_di_porco':'spada','falce':'asta'}
+SERIE={'coltello':'lama','artiglio':'lama','machete':'spada','katana':'spada','templare':'spada','ascia':'pesante','mazza_ferrata':'pesante','maglio':'pesante','alabarda':'asta','mazza_chiodata':'pesante','piede_di_porco':'spada','falce':'asta','sciabola':'spada'}
 def combo(id):
     s=SERIE[id]
     return ['asta1','asta2','asta1'] if id=='alabarda' else ['asta2','pesante2','asta2'] if id=='falce' else [s+str(i) for i in(1,2,3)]

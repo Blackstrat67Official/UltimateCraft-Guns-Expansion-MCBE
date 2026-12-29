@@ -1,5 +1,5 @@
 import subprocess,os; from fendenti import *
-RP=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'packs','UltimateCraft_Guns_RP')
+RP=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'build','UltimateCraft_Guns_RP')
 D_=json.loads(subprocess.run(['node','verifica_pose.mjs',RP,','.join(DUE_MANI)],capture_output=True,text=True,check=True).stdout)
 W_=lambda c,piv,par=None:M4v(euler(-c['rotation'][0],-c['rotation'][1],c['rotation'][2]),np.array(piv)+np.array([-c['position'][0],c['position'][1],c['position'][2]]),c['scale'])
 def scena_file(id,C):

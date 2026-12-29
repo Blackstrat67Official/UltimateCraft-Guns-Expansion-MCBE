@@ -59,7 +59,7 @@ function takeAmmo(p, type, amount) {
   return amount - left;
 }
 // special ammo: a box chosen by using it goes into the next magazines, one box each, together with the normal rounds
-const takesSpecial = (g) => !(g.blast || g.arrow || g.charge || g.flames || g.flare);
+const takesSpecial = (g) => !(g.blast || g.arrow || g.charge || g.flames || g.flare || g.smoke);
 /** bows and the flare gun: their special rounds take the place of the normal ones */
 const familyOf = (g) => (g.draw ? "arrow" : g.flare ? "flare" : "");
 const roundOf = (k) => SPECIAL_AMMO[k] ?? SPECIAL_ROUNDS[k];
@@ -291,7 +291,9 @@ function scatter(d, degrees) {
   const r = Math.tan(degrees * Math.PI / 180) * Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2;
   return normalize(add(add(d, right, Math.cos(a) * r), up, Math.sin(a) * r));
 }
+const DECOR = new Set(["fumo", "fumogeno", "scintille", "foro", "bossolo", "colpito", "brace", "petalo", "gelo", "spruzzo"]), SHARE = [1, .5, .15]; // what the "effects" setting thins out
 function particle(dim, id, pos, dir, extra = {}) {
+  if (DECOR.has(id)) { const share = SHARE[worldRules().effects] ?? 1; if (share < 1 && Math.random() > share) return; }
   attempt(() => {
     const m = new MolangVariableMap(); m.setFloat("variable.dx", dir.x); m.setFloat("variable.dy", dir.y); m.setFloat("variable.dz", dir.z);
     for (const k in extra) m.setFloat(`variable.${k}`, extra[k]);
@@ -331,7 +333,7 @@ function gunshot(p, s, g, head, now) {
     if (!quiet) farAway(dim, head, `arsenale.lontano_${g.tail}`, 1);
   }
   // revolvers and double barrels keep their cases
-  if (!(g.blast || g.arrow || g.charge || g.flare) && !/^(tamburo|canne)/.test(g.reloadSounds[0][1]) && now - s.casingAt >= 6) { s.casingAt = now; system.runTimeout(() => { if (p.isValid) playSound(p, g.pellets > 1 ? "arsenale.bossolo_cal12" : "arsenale.bossolo", .8, .94 + Math.random() * .12); }, (g.action ? 19 : 9) + (Math.random() * 4 | 0)); }
+  if (!(g.blast || g.arrow || g.charge || g.flare || g.smoke) && !/^(tamburo|canne)/.test(g.reloadSounds[0][1]) && now - s.casingAt >= 6) { s.casingAt = now; system.runTimeout(() => { if (p.isValid) playSound(p, g.pellets > 1 ? "arsenale.bossolo_cal12" : "arsenale.bossolo", .8, .94 + Math.random() * .12); }, (g.action ? 19 : 9) + (Math.random() * 4 | 0)); }
 }
 /** heard by whoever is too far for the real sound: played near them, in the right direction */
 function farAway(dim, from, id, volume) {
@@ -379,7 +381,7 @@ function shotGift(g, dim, { e, point, headshot }) {
 function fire(p, id, follows = false) {
   const s = stateOf(p), g = gunOf(p, id), now = system.currentTick, dim = p.dimension;
   if (s.reload || (!follows && now - s.lastShot < g.fireDelay)) return;
-  if (rounds(p, id) <= 0) { if (!follows) startReload(p, id); return; }
+  if (rounds(p, id) <= 0) { if (follows) return; if (prefsOf(p).autoReload || now - s.lastShot > 6 && !s.held) startReload(p, id); else playSound(p, "arsenale.vuoto", .5); return; }
   if (g.draw) return; // bows have their own way: startDraw and loose
   if (g.charge && !follows) { charge(p, s, g, id, now); return; }
   const signal = g.flare && SPECIAL_ROUNDS[loadedAmmo(p, id)]?.supply, no = signal ? supplyBlocked(p) : ""; if (no) { if (now - s.told > 20) { s.told = now; playSound(p, "arsenale.vuoto", .5); attempt(() => p.sendMessage(`§eSupply§r  ${no}`)); } return; }
@@ -427,13 +429,13 @@ function fire(p, id, follows = false) {
   if (g.storm && landed && ++s.volts >= g.storm.every) { s.volts = 0; chainLightning(p, g, dim, hits.values().next().value); }
   if (g.refund && !struck && Math.random() < g.refund) setRounds(p, id, rounds(p, id) + 1); // a miss can come back
   if (!g.auto || now - s.lastKick >= 4) { s.lastKick = now; playOnce(p, `${id}.sparo`, "azione"); }
-  const cased = !(g.blast || g.arrow || g.flames || g.charge || g.flare);
-  if (!g.flames) { gunshot(p, s, g, head, now); if (!g.arrow) particle(dim, "fumo", muzzle, view); } if (cased) particle(dim, "bossolo", add(muzzle, view, -.6), add(right, { x: 0, y: .9, z: 0 }), { cal: g.pellets > 1 ? 1 : 0 });
+  const cased = !(g.blast || g.arrow || g.flames || g.charge || g.flare || g.smoke);
+  if (!g.flames) { gunshot(p, s, g, head, now); if (g.smoke) for (let k = 0; k < g.smoke; k++) particle(dim, "fumogeno", add(add(muzzle, view, .5 + k * .55), { x: (Math.random() - .5) * .5, y: Math.random() * .3, z: (Math.random() - .5) * .5 }), view); else if (!g.arrow) particle(dim, "fumo", muzzle, view); } if (cased) particle(dim, "bossolo", add(muzzle, view, -.6), add(right, { x: 0, y: .9, z: 0 }), { cal: g.pellets > 1 ? 1 : 0 });
   const f = (kick * (p.isSneaking ? .05 : .09) * prefsOf(p).shake / 100).toFixed(3); if (Number(f) > 0) attempt(() => p.runCommand(`camerashake add @s ${f} 0.12 rotational`));
   if (g.action) playClick(p, g.action, 9, () => heldWeapon(p) === id && !s.reload);
   if (kick >= 3) attempt(() => p.applyKnockback({ x: -view.x * .25 * (kick - 2), z: -view.z * .25 * (kick - 2) }, 0));
   showHud(p, id);
-  if (rounds(p, id) === 0) { s.held = false; s.burst = -999; system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id) startReload(p, id); }, Math.max(6, g.fireDelay)); }
+  if (rounds(p, id) === 0) { s.held = false; s.burst = -999; if (prefsOf(p).autoReload) system.runTimeout(() => { if (p.isValid && heldWeapon(p) === id) startReload(p, id); }, Math.max(6, g.fireDelay)); }
 }
 
 // ---------------------------------------------------------------- Range Target
@@ -767,11 +769,11 @@ system.runInterval(() => {
     if (w) { if (id === "motosega" && pressed) chainsaw(p, now); if (now % 20 === 0) showBlade(p, id); return; }
     if (s.reload && now >= s.reload.end) finishReload(p);
     const aiming = p.isSneaking && !s.reload;
-    if (aiming !== s.aiming) { if (aiming) { s.aiming = true; if (!g.scope) playLoop(p, `${id}.mira${sightPose(g)}`, "mira"); attempt(() => p.camera.setFov({ fov: g.fov, easeOptions: { easeTime: .15 } })); } else stopAiming(p, s, id); if (!s.reload) showHud(p, id); }
+    if (aiming !== s.aiming) { if (aiming) { s.aiming = true; if (!g.scope) playLoop(p, `${id}.mira${sightPose(g)}`, "mira"); attempt(() => p.camera.setFov({ fov: Math.max(30, Math.min(110, 70 - (70 - g.fov) * prefsOf(p).zoom / 100)), easeOptions: { easeTime: .15 } })); } else stopAiming(p, s, id); if (!s.reload) showHud(p, id); }
     if (g.draw) {
       if (s.drawAt >= 0) { if (now - s.drawAt === g.draw) attempt(() => p.playSound("arsenale.arco_pieno", { volume: .7 })); if (s.drawTap && now >= s.drawTap) loose(p, id); }
       else if (!s.reload && now - s.posed === 9 && now - s.lastShot > 20 && wantsOther(p, id, g) && rounds(p, id) > 0) startReload(p, id); // other arrows were chosen meanwhile
-      else if (!s.reload && now % 10 === 0 && rounds(p, id) <= 0 && (endless(p) || stock(p, id) > 0)) startReload(p, id);
+      else if (!s.reload && now % 10 === 0 && rounds(p, id) <= 0 && (g.draw || prefsOf(p).autoReload) && (endless(p) || stock(p, id) > 0)) startReload(p, id);
     }
     if (pressed && g.spinUp) { if (s.spin < g.spinUp) { if (s.spin === 0) playSound(p, "arsenale.canne_giro", 1); s.spin++; } }
     else if (s.spin > 0) s.spin = Math.max(0, s.spin - 2);

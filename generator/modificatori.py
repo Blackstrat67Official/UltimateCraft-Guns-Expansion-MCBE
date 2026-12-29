@@ -109,7 +109,8 @@ MODS={
  'v_guid':("Rocket Guidance Unit",'pesanti',2,2,v_guid,{'guided':1},"Rockets follow your crosshair in flight.",{ST:1,CB:3,QZ:2}),
  'v_belt':("Heavy Ammo Box",'pesanti',3,1,v_belt,{'magazine':1.5},"50% more rounds.",{I:4,LE:1}),
 }
-ESCLUSI={'sp12':'h_dot h_sup h_comp h_laser h_mag','ombra':'h_sup h_comp h_laser','sceriffo':'h_sup h_mag','mastino':'h_sup h_mag','scorpione':'h_mag','gangster':'s_mag','mantide':'s_mag','spettro':'a_sup a_brake','av9':'a_sup a_brake','tuono':'n_bipod','cacciatore':'n_mag n_bipod','bufalo':'g_mag','doppietta':'g_choke g_duck g_mag',
+_V=lambda p,L:' '.join(p+x for x in L.split())
+ESCLUSI={'flint':_V('h_','dot sup comp laser mag'),'musket':_V('n_','thermal sup brake bipod mag'),'tromb':_V('g_','reflex choke duck grip mag'),'tri12':'g_choke g_duck g_mag','hx64':'s_mag','p57':'h_laser','sp12':'h_dot h_sup h_comp h_laser h_mag','ombra':'h_sup h_comp h_laser','sceriffo':'h_sup h_mag','mastino':'h_sup h_mag','scorpione':'h_mag','gangster':'s_mag','mantide':'s_mag','spettro':'a_sup a_brake','av9':'a_sup a_brake','tuono':'n_bipod','cacciatore':'n_mag n_bipod','bufalo':'g_mag','doppietta':'g_choke g_duck g_mag',
  'tempesta':'v_sight v_he v_guid','martello_mg':'v_he v_guid','gl6':'v_barrel v_belt v_guid','ft2':'v_barrel v_he v_guid v_belt','xb4':'n_sup n_brake n_mag n_bipod','stub12':'g_choke g_duck g_mag g_grip','p9b':'h_laser h_comp','lmg7':'v_he v_guid v_belt','rg1':'v_barrel v_he v_guid v_belt','rl7':'v_barrel v_belt'}
 def adatti(id): return [k for k,v in MODS.items() if v[1]==ARMI_FUOCO[id][1] and k not in ESCLUSI.get(id,'').split()]
 def combinazioni(id):
@@ -126,7 +127,7 @@ def cassa_ks():
     if _box[0] is None: m=Modello('g_box'); m.info['classe']='parte'; g_box(m); smussa(m); cuoci(m,16,256); _box[0]=m
     return _box[0]
 # ---- punti di attacco
-OTT_Z={'titano':-4.6,'sceriffo':-1.4,'mastino':-1.4,'orso':-.2,'veterano':-1.4,'cobra':-1.0,'gangster':-1.4,'cacciatore':-1.6,'rinoceronte':-1.4,'doppietta':-5.6,'martello_mg':-1.8,'rl7':1.2,'ft2':-.6,'stub12':-.6}
+OTT_Z={'tri12':-1.6,'titano':-4.6,'sceriffo':-1.4,'mastino':-1.4,'orso':-.2,'veterano':-1.4,'cobra':-1.0,'gangster':-1.4,'cacciatore':-1.6,'rinoceronte':-1.4,'doppietta':-5.6,'martello_mg':-1.8,'rl7':1.2,'ft2':-.6,'stub12':-.6}
 def scatole(m,ossa=('corpo','carrello','canne','pompa')):
     for q in m.cubi:
         if q.bone in ossa: h=np.abs(q.R)@(q.s/2); yield q,q.c-h,q.c+h
@@ -151,7 +152,7 @@ def attacco(m,k):
         if g=='mitragliette': z=mano[2]-.4 if id!='mantide' else -2.0; y=by+.05; x,o=fianco(m,y,z); return mm,'corpo',M4(euler(0,0,-90),(x+.05,y,z)),un
         if k in('v_he','v_guid'): z=-9.6 if id=='gl6' else -8.4; y=by+(.0 if id=='rl7' else 1.0); x,o=fianco(m,y,-13.6 if id=='gl6' else z); return mm,'corpo',M4(euler(0,0,-90),(x+.05,y,-14.2 if id=='gl6' else z)),un
         if 'imp0' in m.info and k!='n_bipod': y,z=m.info['imp0']; y,o=fondo(m,z); return mm,'corpo',M4(None,(0,y,z)),un
-        z=mano[2]-(3.0 if k=='n_bipod' else 2.0); y,o=fondo(m,z); return mm,('pompa' if id=='rinoceronte' else 'canne' if id=='doppietta' else 'corpo'),M4(None,(0,y,z)),un
+        z=mano[2]-(3.0 if k=='n_bipod' else 2.0); y,o=fondo(m,z); return mm,('pompa' if id=='rinoceronte' else 'canne' if id in('doppietta','tri12') else 'corpo'),M4(None,(0,y,z)),un
     if id=='rinoceronte': return mm,'corpo',M4(None,(0,.55,-16.4)),un
     if id=='martello_mg': return mm,'caricatore',M4(None,(-.15,-4.0,-3.4)),un
     if id=='tempesta': return mm,'corpo',M4(euler(0,0,-90),(-3.4,-3.8,-6.2)),(1.1,1,1)

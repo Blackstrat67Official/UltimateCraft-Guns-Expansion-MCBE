@@ -3,7 +3,7 @@ Uso: python3 verifica_addosso.py uscita.png oggetto[+equip] ..."""
 import sys, re, json, glob; sys.argv,A=sys.argv[:1],sys.argv[1:]
 from equipaggiamento import *; import equip_nuovi; import addosso as AD
 MAT.setdefault('pelle',((196,150,122),.05,.0,.05,'polimero')); MAT.setdefault('maglia',((58,74,96),.08,0,.05,'polimero'))
-RP='../packs/UltimateCraft_Guns_RP/'; J=lambda p:json.load(open(p)); GEO={g['description']['identifier']:g for p in glob.glob(RP+'models/**/*.json',recursive=True) for g in J(p)['minecraft:geometry']}; RC={k:v for p in glob.glob(RP+'render_controllers/*.json') for k,v in J(p)['render_controllers'].items()}
+RP='../build/UltimateCraft_Guns_RP/'; J=lambda p:json.load(open(p)); GEO={g['description']['identifier']:g for p in glob.glob(RP+'models/**/*.json',recursive=True) for g in J(p)['minecraft:geometry']}; RC={k:v for p in glob.glob(RP+'render_controllers/*.json') for k,v in J(p)['render_controllers'].items()}
 def molang(e,ind):
     if not isinstance(e,str): return e
     e=re.sub(r"q\.is_item_name_any\('([^']*)', ([^)]*)\)",lambda m:str(any(x.strip(" '") in ind for x in m.group(2).split(','))),e)

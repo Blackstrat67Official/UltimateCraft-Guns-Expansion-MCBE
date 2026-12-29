@@ -2,7 +2,7 @@
 Uso: vedi_finestra.py forms.json cartella_texture_vanilla uscita.png"""
 import json,sys,re,cv2,numpy as np,os
 from PIL import Image,ImageDraw,ImageFont
-RP=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'packs/UltimateCraft_Guns_RP'); UI=json.load(open(RP+'/ui/server_form.json')); K=4
+RP=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'build/UltimateCraft_Guns_RP'); UI=json.load(open(RP+'/ui/server_form.json')); K=4
 class T(str):
     def __sub__(s,o): return T(s.replace(o,''))
 def val(e,v):

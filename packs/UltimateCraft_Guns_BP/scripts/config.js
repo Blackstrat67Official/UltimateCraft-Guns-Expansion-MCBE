@@ -50,6 +50,12 @@ export const GUNS = {
   bow70: {"name": "Norden Longshot 70", "group": "bows", "damage": 28, "fireDelay": 6, "auto": false, "magazine": 1, "reload": 1.05, "ammo": "arrow", "range": 140, "spread": 0.3, "pellets": 1, "fov": 36, "sound": "arco", "tail": "silenziata", "quiet": "pistola", "recoil": 0.4, "pierce": 1, "scope": false, "hud": 59, "crosshair": 15, "aimDot": 12, "reloadSounds": [[0.46, "freccia_via"], [0.88, "freccia_dentro"]], "draw": 19, "arrow": {"speed": 4.3, "gravity": 0.016, "recover": 0.9}, "mods": []},
   bow90: {"name": "Ravelin Ironhorn 90", "group": "bows", "damage": 40, "fireDelay": 6, "auto": false, "magazine": 1, "reload": 1.3, "ammo": "arrow", "range": 110, "spread": 0.7, "pellets": 1, "fov": 48, "sound": "arco", "tail": "silenziata", "quiet": "pistola", "recoil": 0.9, "pierce": 1, "scope": false, "hud": 60, "crosshair": 15, "aimDot": 12, "reloadSounds": [[0.46, "freccia_via"], [0.88, "freccia_dentro"]], "draw": 26, "arrow": {"speed": 3.7, "gravity": 0.02, "recover": 0.8}, "mods": []},
   sp12: {"name": "Falk SP-12 Flare Gun", "group": "handguns", "damage": 5, "fireDelay": 10, "auto": false, "magazine": 1, "reload": 1.8, "ammo": "flare", "range": 60, "spread": 1.0, "pellets": 1, "fov": 58, "sound": "sp12", "tail": "pistola", "quiet": "pistola", "recoil": 1.4, "pierce": 1, "scope": false, "hud": 61, "crosshair": 7, "aimDot": 12, "reloadSounds": [[0.2, "canne_apri"], [0.52, "cartuccia"], [0.86, "canne_chiudi"]], "flare": {"speed": 1.5, "gravity": 0.03}, "mods": []},
+  flint: {"name": "Brenner 1777 Flintlock", "group": "handguns", "damage": 20, "fireDelay": 8, "auto": false, "magazine": 1, "reload": 2.6, "ammo": "ball", "range": 36, "spread": 2.4, "pellets": 1, "fov": 56, "sound": "flint", "tail": "pistola", "quiet": "pistola", "recoil": 2.4, "pierce": 1, "scope": false, "hud": 62, "crosshair": 1, "aimDot": 12, "reloadSounds": [[0.24, "med_strappo"], [0.33, "cartuccia"], [0.47, "estrai_lama"], [0.58, "cartuccia"], [0.67, "cartuccia"], [0.8, "via_ak"], [0.88, "leva_azione"]], "smoke": 2, "mods": []},
+  musket: {"name": "Harlan 1766 Musket", "group": "snipers", "damage": 44, "fireDelay": 10, "auto": false, "magazine": 1, "reload": 3.4, "ammo": "ball", "range": 120, "spread": 1.3, "pellets": 1, "fov": 42, "sound": "musket", "tail": "pesante", "quiet": "grosso", "recoil": 3.2, "pierce": 3, "scope": false, "hud": 63, "crosshair": 4, "aimDot": 12, "reloadSounds": [[0.24, "med_strappo"], [0.33, "cartuccia"], [0.47, "estrai_lama"], [0.58, "cartuccia"], [0.67, "cartuccia"], [0.8, "via_ak"], [0.88, "leva_azione"]], "smoke": 3, "mods": []},
+  tromb: {"name": "Cordell Blunderbuss", "group": "shotguns", "damage": 3.6, "fireDelay": 10, "auto": false, "magazine": 1, "reload": 3.0, "ammo": "ball", "range": 18, "spread": 11.0, "pellets": 14, "fov": 60, "sound": "tromb", "tail": "pompa", "quiet": "pompa", "recoil": 3.8, "pierce": 1, "scope": false, "hud": 64, "crosshair": 5, "aimDot": 12, "reloadSounds": [[0.24, "med_strappo"], [0.33, "cartuccia"], [0.47, "estrai_lama"], [0.58, "cartuccia"], [0.67, "cartuccia"], [0.8, "via_ak"], [0.88, "leva_azione"]], "smoke": 4, "mods": []},
+  tri12: {"name": "Falk Trident 12", "group": "shotguns", "damage": 3.4, "fireDelay": 5, "auto": false, "magazine": 3, "reload": 2.3, "ammo": "cal12", "range": 24, "spread": 7.0, "pellets": 9, "fov": 56, "sound": "tri12", "tail": "pompa", "quiet": "pompa", "recoil": 3.0, "pierce": 1, "scope": false, "hud": 65, "crosshair": 5, "aimDot": 12, "reloadSounds": [[0.15, "canne_apri"], [0.38, "cartuccia"], [0.5, "cartuccia"], [0.62, "cartuccia"], [0.86, "canne_chiudi"]], "mods": ["g_reflex", "g_grip"]},
+  p57: {"name": "Norden P-57 Tactical", "group": "handguns", "damage": 6, "fireDelay": 3, "auto": false, "magazine": 20, "reload": 1.6, "ammo": "9mm", "range": 72, "spread": 1.4, "pellets": 1, "fov": 54, "sound": "p57", "tail": "pistola", "quiet": "pistola", "recoil": 0.8, "pierce": 2, "scope": false, "hud": 66, "crosshair": 1, "aimDot": 12, "reloadSounds": [[0.2, "via_pistola"], [0.62, "dentro_pistola"], [0.84, "arma_pistola"]], "mods": ["h_dot", "h_sup", "h_comp", "h_mag"]},
+  hx64: {"name": "Varga HX-64 Helical", "group": "smgs", "damage": 4.5, "fireDelay": 2, "auto": true, "magazine": 64, "reload": 2.7, "ammo": "9mm", "range": 54, "spread": 2.7, "pellets": 1, "fov": 52, "sound": "hx64", "tail": "pistola", "quiet": "mitra", "recoil": 0.6, "pierce": 1, "scope": false, "hud": 67, "crosshair": 2, "aimDot": 13, "reloadSounds": [[0.2, "via_mitra"], [0.62, "dentro_mitra"], [0.84, "arma_mitra"]], "mods": ["s_holo", "s_sup", "s_barrel", "s_laser"]},
 };
 
 // cooldown = seconds between two special moves
@@ -67,9 +73,10 @@ export const MELEE = {
   piede_di_porco: {"damage": 7, "special": "homerun", "cooldown": 5, "heavy": true, "hud": 38, "name": "Forged Steel Crowbar", "twoHanded": false},
   falce: {"damage": 12, "special": "reap", "cooldown": 7, "heavy": false, "hud": 39, "name": "Reaper War Scythe", "twoHanded": true},
   motosega: {"damage": 5, "special": "chainsaw", "cooldown": 0, "heavy": false, "hud": 40, "name": "Timberline CS-50 Chainsaw", "twoHanded": true},
+  sciabola: {"damage": 9, "special": "spin", "cooldown": 4, "heavy": false, "hud": 68, "name": "Boarding Cutlass", "twoHanded": false},
 };
 
-export const AMMO = {"9mm": "9mm Ammo", "magnum": ".357 Magnum / .45 Ammo", "556": "5.56mm Ammo", "762": "7.62mm Ammo", "cal12": "12 Gauge Shells", "50": ".50 Cal Ammo", "40mm": "40mm Grenade", "rocket": "HE Rocket", "fuel": "Flamethrower Fuel", "bolt": "Crossbow Bolts", "cell": "Energy Cell", "arrow": "Broadhead Arrows", "flare": "Illumination Flares"};
+export const AMMO = {"9mm": "9mm Ammo", "magnum": ".357 Magnum / .45 Ammo", "556": "5.56mm Ammo", "762": "7.62mm Ammo", "cal12": "12 Gauge Shells", "50": ".50 Cal Ammo", "40mm": "40mm Grenade", "rocket": "HE Rocket", "fuel": "Flamethrower Fuel", "bolt": "Crossbow Bolts", "cell": "Energy Cell", "arrow": "Broadhead Arrows", "flare": "Illumination Flares", "ball": "Powder & Ball Cartridges"};
 
 // Grenades and rockets: set breakBlocks to true to let them destroy the terrain
 export const EXPLOSIONS = { breakBlocks: false, causeFire: false };
@@ -79,26 +86,26 @@ export const FLAMES = { burnBlocks: true };
 
 // Hand grenades: fuse, stuck and lasts in seconds, radius and reach in blocks
 export const GRENADES = {
-  gr_frag: {"name": "Harlan MK-4 Frag Grenade", "hud": 62, "kind": "frag", "fuse": 3.0, "radius": 3.2, "shrapnel": 9, "reach": 8},
-  gr_impact: {"name": "Volkov IG-5 Impact Grenade", "hud": 63, "kind": "impact", "fuse": 6.0, "radius": 2.5, "shrapnel": 6, "reach": 5},
-  gr_sticky: {"name": "Norden PX-4 Plastic Explosive", "hud": 64, "kind": "charge", "radius": 4.0, "shrapnel": 14, "reach": 8, "breaks": true, "limit": 16},
-  gr_smoke: {"name": "Norden SM-2 Smoke Grenade", "hud": 65, "kind": "smoke", "fuse": 1.8, "radius": 4.5, "lasts": 14},
-  gr_flash: {"name": "Kessler FB-7 Flashbang", "hud": 66, "kind": "flash", "fuse": 1.6, "radius": 14},
-  gr_fire: {"name": "Ravelin IN-3 Incendiary", "hud": 67, "kind": "fire", "fuse": 2.6, "radius": 3.4, "lasts": 9},
-  gr_gas: {"name": "Varga TG-4 Gas Grenade", "hud": 68, "kind": "gas", "fuse": 1.8, "radius": 4.0, "lasts": 12},
+  gr_frag: {"name": "Harlan MK-4 Frag Grenade", "hud": 69, "kind": "frag", "fuse": 3.0, "radius": 3.2, "shrapnel": 9, "reach": 8},
+  gr_impact: {"name": "Volkov IG-5 Impact Grenade", "hud": 70, "kind": "impact", "fuse": 6.0, "radius": 2.5, "shrapnel": 6, "reach": 5},
+  gr_sticky: {"name": "Norden PX-4 Plastic Explosive", "hud": 71, "kind": "charge", "radius": 4.0, "shrapnel": 14, "reach": 8, "breaks": true, "limit": 16},
+  gr_smoke: {"name": "Norden SM-2 Smoke Grenade", "hud": 72, "kind": "smoke", "fuse": 1.8, "radius": 4.5, "lasts": 14},
+  gr_flash: {"name": "Kessler FB-7 Flashbang", "hud": 73, "kind": "flash", "fuse": 1.6, "radius": 14},
+  gr_fire: {"name": "Ravelin IN-3 Incendiary", "hud": 74, "kind": "fire", "fuse": 2.6, "radius": 3.4, "lasts": 9},
+  gr_gas: {"name": "Varga TG-4 Gas Grenade", "hud": 75, "kind": "gas", "fuse": 1.8, "radius": 4.0, "lasts": 12},
 };
 
 // Remote Detonator: range in blocks. Plastic explosive opens walls; set breaks to false in gr_sticky to stop it
-export const DETONATOR = {"hud": 75, "range": 64};
+export const DETONATOR = {"hud": 82, "range": 64};
 
 // Healing items: time = seconds to use it, heal = health points (2 = one heart), absorb = level of the extra hearts (4 points each), absorbTime, regen, rush and cure in seconds
 export const MEDICINE = {
-  med_bandage: {"name": "Field Bandage", "hud": 69, "time": 3.0, "heal": 4, "sounds": [[0.06, "med_strappo"], [0.22, "med_benda"], [0.44, "med_benda"], [0.66, "med_benda"], [0.86, "med_strappo"]]},
-  med_kit: {"name": "First Aid Kit", "hud": 70, "time": 4.0, "heal": 10, "sounds": [[0.13, "med_zip"], [0.36, "med_strappo"], [0.62, "med_benda"], [0.88, "med_zip"]]},
-  med_trauma: {"name": "Trauma Kit", "hud": 71, "time": 6.0, "heal": 40, "absorb": 0, "absorbTime": 60, "sounds": [[0.09, "med_scatto"], [0.27, "med_strappo"], [0.51, "med_iniezione"], [0.72, "med_benda"], [0.92, "med_scatto"]]},
-  med_pills: {"name": "Painkillers", "hud": 72, "time": 2.4, "absorb": 1, "absorbTime": 60, "regen": 8, "sounds": [[0.14, "med_tappo"], [0.42, "med_pillole"], [0.56, "med_pillole"], [0.84, "med_tappo"]]},
-  med_adrenaline: {"name": "Adrenaline Injector", "hud": 73, "time": 1.6, "heal": 4, "rush": 12, "sounds": [[0.16, "med_tappo"], [0.5, "med_iniezione"]]},
-  med_antitoxin: {"name": "Antitoxin Syringe", "hud": 74, "time": 2.8, "heal": 2, "cure": 30, "sounds": [[0.42, "med_iniezione"]]},
+  med_bandage: {"name": "Field Bandage", "hud": 76, "time": 3.0, "heal": 4, "sounds": [[0.06, "med_strappo"], [0.22, "med_benda"], [0.44, "med_benda"], [0.66, "med_benda"], [0.86, "med_strappo"]]},
+  med_kit: {"name": "First Aid Kit", "hud": 77, "time": 4.0, "heal": 10, "sounds": [[0.13, "med_zip"], [0.36, "med_strappo"], [0.62, "med_benda"], [0.88, "med_zip"]]},
+  med_trauma: {"name": "Trauma Kit", "hud": 78, "time": 6.0, "heal": 40, "absorb": 0, "absorbTime": 60, "sounds": [[0.09, "med_scatto"], [0.27, "med_strappo"], [0.51, "med_iniezione"], [0.72, "med_benda"], [0.92, "med_scatto"]]},
+  med_pills: {"name": "Painkillers", "hud": 79, "time": 2.4, "absorb": 1, "absorbTime": 60, "regen": 8, "sounds": [[0.14, "med_tappo"], [0.42, "med_pillole"], [0.56, "med_pillole"], [0.84, "med_tappo"]]},
+  med_adrenaline: {"name": "Adrenaline Injector", "hud": 80, "time": 1.6, "heal": 4, "rush": 12, "sounds": [[0.16, "med_tappo"], [0.5, "med_iniezione"]]},
+  med_antitoxin: {"name": "Antitoxin Syringe", "hud": 81, "time": 2.8, "heal": 2, "cure": 30, "sounds": [[0.42, "med_iniezione"]]},
 };
 
 // Kills needed for each rank of a weapon (monsters and players), and what every rank gives: 0.03 = 3% less
@@ -115,7 +122,7 @@ export const GEAR = ["combat_helmet", "plate_carrier", "combat_pants", "combat_b
 export const VESTS = {"vest_soft": 0.15, "vest_patrol": 0.25, "vest_tactical": 0.35, "vest_ceramic": 0.5, "plate_carrier": 0.3, "bulwark_armor": 0.45, "wraith_cloak": 0.15, "mastiff_jacket": 0.45, "biosafe_suit": 0.05, "airborne_harness": 0.25, "exo_frame": 0.35};
 
 // Coatings (skins): the number is the last digit of the item id, 'item' is what the Weapon Mod Bench uses up
-export const SKINS = {"1": {"name": "All Black", "item": "coat_black"}, "2": {"name": "Crimson Tiger", "item": "coat_crimson"}, "3": {"name": "Ender", "item": "coat_ender"}, "4": {"name": "Woodland", "item": "coat_woodland"}};
+export const SKINS = {"1": {"name": "All Black", "item": "coat_black"}, "2": {"name": "Crimson Tiger", "item": "coat_crimson"}, "3": {"name": "Ender", "item": "coat_ender"}, "4": {"name": "Woodland", "item": "coat_woodland"}, "5": {"name": "Neon Circuit", "item": "coat_neon"}, "6": {"name": "Koi", "item": "coat_koi"}};
 
 // Unique weapons: made from a plain weapon with a unique module, on the Weapon Mod Bench. stats multiplies the values of the weapon, fov is added;
 // gifts: streak = every hit in a row on the same target adds step to the damage, max times, until seconds pass; refund = chance that a missed round comes back
@@ -149,9 +156,9 @@ export const SPECIAL_ROUNDS = {
 
 // Binoculars: zoom = fields of view (30 minimum), reach in blocks, mark in seconds
 export const BINOCULARS = {
-  bino_field: {"name": "Brenner 8x30 Binoculars", "hud": 76, "view": 8, "zoom": [42, 30], "kind": "compass"},
-  bino_range: {"name": "Norden RF-10 Rangefinder", "hud": 77, "view": 9, "zoom": [30], "kind": "range", "reach": 160, "mark": 20},
-  bino_thermal: {"name": "Norden TH-7 Thermal Binoculars", "hud": 78, "view": 10, "zoom": [42, 30], "kind": "thermal", "reach": 96},
+  bino_field: {"name": "Brenner 8x30 Binoculars", "hud": 83, "view": 8, "zoom": [42, 30], "kind": "compass"},
+  bino_range: {"name": "Norden RF-10 Rangefinder", "hud": 84, "view": 9, "zoom": [30], "kind": "range", "reach": 160, "mark": 20},
+  bino_thermal: {"name": "Norden TH-7 Thermal Binoculars", "hud": 85, "view": 10, "zoom": [42, 30], "kind": "thermal", "reach": 96},
 };
 
 // Supply crates called with a Supply Flare: minutes between two calls, chance of a weapon and of a unique module, loot = [item, least, most, weight]

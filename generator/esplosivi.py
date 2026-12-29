@@ -65,6 +65,41 @@ def scrivi_esplosivi(BP,RP,J,PNG,oggetto,icona,lang,attaccabile,presa_anim,gioca
     F="q.property('arsenale:face')"; y=lambda b:r4(b*16/SC_C)
     J(f"{RP}/animations/arsenale_carica.animation.json",{"format_version":"1.8.0","animations":{"animation.arsenale.charge.posa":{"loop":True,"bones":{"base":{"rotation":[f"{F} == 1 ? -90.0 : ({F} == 2 ? 90.0 : 0.0)",0.0,0.0],"position":[0.0,f"{F} == 0 ? {y(ALTO_M)} : ({F} == 2 ? {y(ALTO_S)} : 0.0)",0.0]},"spia":{"scale":"math.mod(q.life_time, 1.0) < 0.15 ? 1.0 : 0.0"}}}}})
     return mod
+BLOCCO='plastic_charge'
+def scrivi_blocco_carica(BP,RP,J,PNG,lang,m):
+    """la carica piazzata: un blocco con tre modelli (muro, pavimento, soffitto) girati nelle quattro direzioni. La spia lampeggia con una texture animata"""
+    import copy; from banchi import json as js
+    C=[q for q in m.cubi if q.bone in('carica','spia')]; sc=1.62; G=np.diag([-1.,1.,-1.])   # mezzo giro: la spia guarda a nord, verso -z
+    # le due di piatto partono dal modello che guarda a nord: davanti (-z) -> alto (+y) o basso (-y)
+    VERSI={'wall':G,'floor':np.array([[-1.,0,0],[0,0,-1.],[0,-1.,0]])@G,'ceiling':np.array([[-1.,0,0],[0,0,1.],[0,1.,0]])@G}
+    ang=lambda L:np.array([q.R@(np.array(s)*q.s/2)+q.c for q in L for s in((1,1,1),(-1,-1,-1),(1,-1,1),(-1,1,-1),(1,1,-1),(-1,-1,1),(1,-1,-1),(-1,1,1))]); box={}
+    for n,M in VERSI.items():
+        assert abs(np.linalg.det(M)-1)<1e-6; L=[]
+        for q in C: k=copy.copy(q); k.R=M@q.R; k.c=M@q.c*sc; k.s=q.s*sc; L.append(k)
+        P=ang(L); a,b=P.min(0),P.max(0); c=(a+b)/2; sposta=np.array([-c[0],8-c[1],-c[2]]); sposta={'wall':lambda v:(v[0],v[1],8-b[2]),'floor':lambda v:(v[0],-a[1],v[2]),'ceiling':lambda v:(v[0],16-b[1],v[2])}[n](sposta)
+        for k in L: k.c=k.c+np.array(sposta)
+        a,b=a+sposta,b+sposta; h=np.array([max(-a[0],b[0]),0,0]); box[n]={"origin":[r4(max(-8,-h[0])),r4(max(0,a[1])),r4(max(-8,a[2]))],"size":[r4(min(16,2*h[0])),r4(min(16,b[1])-max(0,a[1])),r4(min(8,b[2])-max(-8,a[2]))]}
+        o=Modello(BLOCCO); o.__dict__.update(m.__dict__); o.cubi=L; g=esporta_geo(o,f"geometry.arsenale.{BLOCCO}_{n}"); cubi=[]
+        for B in g['minecraft:geometry'][0]['bones']:
+            for q in B.get('cubes',[]):
+                for f in('origin','pivot'):
+                    if f in q: q[f][1]=r4(q[f][1]-ALT)
+                if B['name']=='spia': q['uv']={f:{"uv":[0,0],"uv_size":[m.W,m.W],"material_instance":"led"} for f in q['uv']}
+                cubi.append(q)
+        g['minecraft:geometry'][0]['bones']=[{"name":"charge","pivot":[0,0,0],"cubes":cubi}]; g['minecraft:geometry'][0]['description'].update(visible_bounds_width=2,visible_bounds_height=2,visible_bounds_offset=[0,.5,0]); J(f"{RP}/models/blocks/{BLOCCO}_{n}.geo.json",g)
+    t=m.tex; piena=t[...,3]>0; rgb=np.where(piena[...,None],t[...,:3],0).astype(np.uint8); pr=piena.astype(np.uint8)
+    for _i in range(6): k3=np.ones((3,3),np.uint8); nuova=cv2.dilate(pr,k3); g_=cv2.dilate(rgb,k3); rgb=np.where(pr[...,None]>0,rgb,np.where(nuova[...,None]>0,g_,0)); pr=nuova
+    rgb=np.where(pr[...,None]>0,rgb,t[piena][:,:3].mean(0)); PNG(f"{RP}/textures/blocks/arsenale/{BLOCCO}.png",np.dstack([rgb,np.full(piena.shape,255)]).astype(np.uint8))
+    led=np.zeros((32,16,4),np.uint8); led[...,3]=255; led[:16,:,:3]=(74,12,12); led[16:,:,:3]=(255,46,34); led[20:28,4:12,:3]=(255,150,120); PNG(f"{RP}/textures/blocks/arsenale/{BLOCCO}_led.png",led)
+    p=f"{RP}/textures/terrain_texture.json"; j=js.load(open(p)); j['texture_data'].update({f"arsenale_{BLOCCO}":{"textures":f"textures/blocks/arsenale/{BLOCCO}"},f"arsenale_{BLOCCO}_led":{"textures":f"textures/blocks/arsenale/{BLOCCO}_led"}}); J(p,j)
+    J(f"{RP}/textures/flipbook_textures.json",[{"flipbook_texture":f"textures/blocks/arsenale/{BLOCCO}_led","atlas_tile":f"arsenale_{BLOCCO}_led","ticks_per_frame":3,"frames":[1,0,0,0,0,0],"blend_frames":False}])
+    p=f"{RP}/blocks.json"; j=js.load(open(p)); j[f"arsenale:{BLOCCO}"]={"sound":"stone"}; J(p,j); lang.append((f"tile.arsenale:{BLOCCO}.name",GRANATE[CARICA][0]))
+    S="q.block_state('arsenale:side')"; T="q.block_state('arsenale:turn')"
+    J(f"{BP}/blocks/{BLOCCO}.json",{"format_version":"1.21.100","minecraft:block":{"description":{"identifier":f"arsenale:{BLOCCO}","menu_category":{"category":"none"},"states":{"arsenale:side":["wall","floor","ceiling"],"arsenale:turn":[0,1,2,3]}},
+      "components":{"minecraft:geometry":f"geometry.arsenale.{BLOCCO}_wall","minecraft:material_instances":{"*":{"texture":f"arsenale_{BLOCCO}","render_method":"opaque","ambient_occlusion":0.0},"led":{"texture":f"arsenale_{BLOCCO}_led","render_method":"opaque","ambient_occlusion":0.0,"face_dimming":False}},
+        "minecraft:collision_box":False,"minecraft:selection_box":box['wall'],"minecraft:destructible_by_mining":{"seconds_to_destroy":.35},"minecraft:destructible_by_explosion":False,"minecraft:light_dampening":0,"minecraft:map_color":"#5E5A3C","minecraft:loot":f"loot_tables/blocks/{BLOCCO}.json"},
+      "permutations":[{"condition":f"{S} == '{n}'","components":{"minecraft:geometry":f"geometry.arsenale.{BLOCCO}_{n}","minecraft:selection_box":box[n]}} for n in('floor','ceiling')]+[{"condition":f"{T} == {i}","components":{"minecraft:transformation":{"rotation":[0,r,0]}}} for i,r in((1,90),(2,180),(3,-90))]}})
+    J(f"{BP}/loot_tables/blocks/{BLOCCO}.json",{"pools":[{"rolls":1,"entries":[{"type":"item","name":f"arsenale:{CARICA}","weight":1}]}]}); print('blocco carica',box); return box
 if __name__=='__main__':
     import sys; from vedi_braccia import griglia; T=[]
     for k,xs in((CARICA,(0,.2,.42,.5,.62,.8)),('detonator',(0,.2,.34,.44,.52,.8))):

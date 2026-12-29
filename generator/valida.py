@@ -1,6 +1,6 @@
 import json,os,glob,re,sys
 from braccia import *
-O=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'packs');BP=O+'/UltimateCraft_Guns_BP';RP=O+'/UltimateCraft_Guns_RP'; err=[]
+O=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'build');BP=O+'/UltimateCraft_Guns_BP';RP=O+'/UltimateCraft_Guns_RP'; err=[]
 J=lambda p:json.load(open(p)); tutti=[p for p in glob.glob(BP+'/**/*.json',recursive=True)+glob.glob(RP+'/**/*.json',recursive=True)]; [J(p) for p in tutti]; print(len(tutti),'json ok')
 # schemi ufficiali
 import jsonschema; from referencing import Registry,Resource; from referencing.jsonschema import DRAFT7
@@ -20,6 +20,7 @@ ids={J(p)['minecraft:item']['description']['identifier'] for p in glob.glob(BP+'
 varianti={J(p)['minecraft:item']['description']['identifier'] for p in glob.glob(BP+'/items/varianti/*.json')}
 cat=[i for c in J(BP+'/item_catalog/crafting_item_catalog.json')['minecraft:crafting_items_catalog']['categories'] for g in c['groups'] for i in g['items']]
 blocchi={J(p)['minecraft:block']['description']['identifier'] for p in glob.glob(BP+'/blocks/*.json')}
+blocchi-={'arsenale:plastic_charge'}   # si piazza con l'oggetto, non sta nel catalogo
 if set(cat)!=ids|blocchi or len(cat)!=len(set(cat)): err.append(('catalogo',set(cat)^ids^blocchi))
 van=set()
 for p in glob.glob(os.environ.get('SAMPLES','/home/claude/ref/bs')+'/behavior_pack/recipes/*.json'):

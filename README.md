@@ -1,6 +1,6 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 61 firearms, bows and melee weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, unique weapons, sounds from real recordings, six hand grenades, plastic explosive with a remote detonator, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
+Minecraft Bedrock add-on (26.0 or newer): 68 firearms, bows and melee weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, unique weapons, sounds from real recordings, six hand grenades, plastic explosive with a remote detonator, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
 
 Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
@@ -27,7 +27,7 @@ Preview computed from the window file, not an in-game screenshot:
 Three workbenches, made on the normal crafting table, each with its own window built from Minecraft's own interface pieces, so it follows your texture pack:
 
 - **Gunsmith Parts Bench**: makes the materials and turns them into barrels, frames, mechanisms, stocks, sights, gear parts, ammunition, explosives and medical supplies. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
-- **Weapon Assembly Bench**: puts the parts together into the 43 firearms and the body gear. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
+- **Weapon Assembly Bench**: puts the parts together into the firearms and the body gear. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
 - **Weapon Mod Bench**: makes the attachments and the coatings and puts them on your weapons. Recipe: 4 iron ingots, 1 redstone dust, 2 planks, 1 crafting table, 1 chest.
 
 Melee weapons, ammunition, Steel Blend and bandages can also be made on the normal crafting table.
@@ -66,7 +66,7 @@ Some guns lack a slot: revolvers take no suppressor, guns with a built-in suppre
 
 ## Coatings
 
-A coating repaints a whole weapon, attachments included, whether they are mounted before or after. Make it in the Coatings tab of the Weapon Mod Bench, then tap it in the first tab: it goes in the Skin slot, and tapping the slot takes it off and gives it back. It works on all 56 weapons; melee weapons keep wear, enchantments and name.
+A coating repaints a whole weapon, attachments included, whether they are mounted before or after. Make it in the Coatings tab of the Weapon Mod Bench, then tap it in the first tab: it goes in the Skin slot, and tapping the slot takes it off and gives it back. It works on all 68 weapons; melee weapons keep wear, enchantments and name.
 
 | Coating | Look | Cost |
 |---|---|---|
@@ -74,6 +74,8 @@ A coating repaints a whole weapon, attachments included, whether they are mounte
 | Crimson Tiger | Deep red with black stripes | 2 red dye, 1 black dye, 2 iron nuggets |
 | Ender | Dark purple with bright teal cracks | 1 ender pearl, 1 black dye, 2 iron nuggets |
 | Woodland | Classic forest camouflage | 2 green dye, 1 coal, 2 iron nuggets |
+| Neon Circuit | Midnight blue with bright cyan and magenta tracks | 2 redstone, 1 black dye, 2 iron nuggets |
+| Koi | Pearl white with orange and black patches | 2 orange dye, 1 nether quartz, 2 iron nuggets |
 
 ![Coatings](docs/coatings.png)
 
@@ -158,11 +160,27 @@ The Kessler Plate Carrier stops 30%, the Bulwark Armor 45%. This comes on top of
 | Norden RG-1 Railgun | Charges for almost a second, then pierces up to six enemies |
 | Kessler P9 Burst | Three shots per pull |
 
+### Added in 3.0
+
+![Weapons added in 3.0](docs/new-weapons-3.png)
+
+| Weapon | Ammo | How it works |
+|---|---|---|
+| Brenner 1777 Flintlock | Powder & Ball | One heavy shot, then a slow reload from the muzzle |
+| Harlan 1766 Musket | Powder & Ball | One very strong long shot. The bayonet deals 7 damage up close |
+| Cordell Blunderbuss | Powder & Ball | Fourteen pellets at once, only good at short range |
+| Falk Trident 12 | 12 Gauge | Three barrels, three quick shots |
+| Norden P-57 Tactical | 9mm | 20 rounds that go through the first enemy |
+| Varga HX-64 Helical | 9mm | 64 rounds in a helical magazine |
+| Boarding Cutlass | - | Fast blade, its special move is a full spin |
+
+The three black powder weapons make a cloud of smoke and take coatings, but no attachments and no special ammo. Powder & Ball Cartridges are made in the Ammunition tab of the Gunsmith Parts Bench.
+
 ## Special ammo
 
 ![Special ammo](docs/special-ammo.png)
 
-Boxes of special rounds, for every gun that fires bullets or shells. Four at a time from the Ammunition tab of the Gunsmith Parts Bench.
+Boxes of special rounds, for every modern gun that fires bullets or shells. Four at a time from the Ammunition tab of the Gunsmith Parts Bench.
 
 | Box | Effect |
 |---|---|
@@ -201,8 +219,13 @@ Hold them and crouch to look. The **Brenner 8x30** has a compass, the **Norden R
 
 Open them from the first page of the Field Manual, or with `/ucge:settings`.
 
-- **Yours**: weapon crosshairs, hit marks, sprint pose, camera shake.
-- **Of the world**, only for whoever runs it: damage to mobs and to players, blocks broken by explosions, walls opened by plastic explosive, fires from the flamethrower, supply crates, endless ammo.
+- **Display**: layout of the weapon and ammo panel (ammo under or beside the weapon, only one of the two, hidden), size from 50% to 200%, corner of the screen, distance from the edges, crosshairs and their size, hit marks, green night vision screen.
+- **Handling**: automatic reload, aiming zoom, sprint pose, camera shake.
+- **This world**, only for whoever runs it: damage to mobs and to players, blocks broken by explosions, walls opened by plastic explosive, fires from the flamethrower, amount of smoke, sparks and casings, supply crates, endless ammo.
+
+Every page can go back to its starting values. Preview computed from the interface file, not an in-game screenshot:
+
+![Panel layouts](docs/hud-layouts.png)
 
 They are saved in the world and need no file editing. What they don't cover is in `scripts/config.js`.
 
@@ -277,8 +300,10 @@ A block that shows the damage of every shot, falloff included. The yellow centre
 
 ![Plastic explosive and detonator](docs/plastic-explosive.png)
 
-- **Norden PX-4 Plastic Explosive**: use it on a wall, floor or ceiling within reach. It stays there, even after you leave the world, until you fire it. Hit a charge of yours to take it back. If its block is removed it drops as an item. Up to 16 charges for each player.
+- **Norden PX-4 Plastic Explosive**: use it on a wall, floor or ceiling within reach. It becomes a block that faces the way you placed it, and stays there, even after you leave the world, until you fire it. Touch or break a charge of yours to take it back; other players can't. If its block is removed it drops as an item. Up to 16 charges for each player.
 - **Norden RD-2 Remote Detonator**: while you hold it, it finds your own charges within 64 blocks: marks point to them, also through walls, and the counter shows how many there are and how far the nearest is. Use fires them all, crouch and use fires only the one you are facing.
+
+![Plastic explosive on a wall, on the floor and on the ceiling](docs/plastic-explosive-block.png)
 
 This is the only explosive that breaks blocks by default. It can be turned off in the [settings](#settings); it also follows the `tntExplodes` game rule.
 
@@ -308,23 +333,24 @@ The Ravelin GL-6 fires grenades that fall in an arc, the Volkov RL-7 fires rocke
 
 All brands and model names are fictional.
 
-## Compressed version
+## Size
 
-`UltimateCraft: Guns Expansion [Compressed]` is a lighter twin with the same weapons, models, animations, sounds and scripts.
+Since 3.0.0 the compressed version is the official one, and the only one published.
 
-| | Normal | Compressed |
+| | Uncompressed | Official |
 |---|---|---|
-| Download | 52.8 MB | 28.7 MB |
-| Installed | 71.9 MB | 52.0 MB |
-| Weapon and gear textures, if all loaded in memory | 375 MB | 211 MB |
+| Download | 74.8 MB | 39.4 MB |
+| Installed | 96.8 MB | 67.5 MB |
+| Weapon and gear textures, if all loaded in memory | 560 MB | 311 MB |
 
-Images use 256-color palettes where the difference can't be seen (full color for the scopes), and model textures are repacked without empty space. It has its own identifiers, so it can be installed next to the normal version, but turn on **only one of the two in a world**: the items are the same. Kill counts, settings and loaded rounds are saved per version and don't move from one to the other.
+Images use 256-color palettes where the difference can't be seen (full color for the scopes), and model textures are repacked without empty space.
+
+**Updating**: it keeps the identity of the old `[Compressed]` packs, so worlds that used those update by themselves. In a world that used the normal version, turn off the old packs and turn on the new ones: items and weapons stay, while kill counts, settings and loaded rounds start again.
 
 ## Folders
 
 - `packs/` the two packs. They are generated: don't edit them by hand, except `scripts/config.js` (weapon and healing values) and `scripts/recipes.js` (workbench recipes) to try out different values.
-- `generator/` the Python code that creates models, textures, animations, sounds and packs. `python3 generator/costruisci.py` rebuilds `packs/` and the `.mcaddon` in `dist/` (needs numpy, scipy, numba, opencv-python, cairocffi, pillow and ffmpeg).
-- `packs/UltimateCraft_Guns_Compressed_*` the compressed version. `python3 generator/comprimi.py` makes it from the normal packs (also needs imagequant and pyoxipng).
+- `generator/` the Python code that creates models, textures, animations, sounds and packs. `costruisci.py` writes the uncompressed packs to `build/`, then `comprimi.py` makes `packs/` and the `.mcaddon` in `dist/` from them; run both from that folder (needs numpy, scipy, numba, opencv-python, cairocffi, pillow, imagequant, pyoxipng and ffmpeg).
 - `generator/verifica_pose.py` checks that the exported animations put weapon and arms where they should be.
 
 ## Compatibility

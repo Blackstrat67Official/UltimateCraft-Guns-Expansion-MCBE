@@ -42,6 +42,7 @@ def sparo(m,d):
     if 'tamburo' in ossi: A['tamburo']={'rot':[(0,(0,0,0)),(.12,(0,0,60))]}; A['cane']={'rot':[(0,(-30,0,0)),(.05,(30,0,0)),(.2,(0,0,0))]}; 
     if I['id']=='xb4': dur=.3; A['caricatore']={'pos':[(0,(0,0,0)),(.03,(0,0,-30)),(.031,(0,-60,0)),(dur,(0,-60,0))]}; A['corda']={'pos':[(0,(0,0,0)),(.03,(0,0,-9.6)),(.07,(0,0,-8.7)),(.11,(0,0,-9.4)),(dur,(0,0,-9.2))]}; A['rinculo']['rot']=[(0,(0,0,0)),(.04,(1.6,0,0)),(dur,(0,0,0))]; A['rinculo']['pos']=[(0,(0,0,0)),(.04,(0,0,.5)),(dur,(0,0,0))]
     if I['id']=='rl7': A['caricatore']={'pos':[(0,(0,-60,0)),(dur,(0,-60,0))]}; A['rinculo']['rot']=[(0,(0,0,0)),(.05,(5,0,0)),(dur,(0,0,0))]; A['rinculo']['pos']=[(0,(0,0,0)),(.05,(0,.3,1.6)),(dur,(0,0,0))]
+    if I.get('avancarica'): dur=max(dur,.45); A['cane']={'rot':[(0,(34,0,0)),(dur,(34,0,0))]}
     if 'canne_rot' in ossi: A={k_:v for k_,v in A.items()}; A['canne_rot']={'rot':[(0,(0,0,0)),(.05,(0,0,60))]}; dur=.05
     return A,round(dur,3)
 def ricarica(m,d):
@@ -60,6 +61,15 @@ def ricarica_(m,d):
         A['rinculo']={'rot':k((0,z),(.1,(-16,10,8)),(.86,(-14,10,8)),(1,z)),'pos':k((0,z),(.1,(-1.2,.8,.4)),(.86,(-1.2,.8,.4)),(1,z))}
         A['corda']={'pos':k((0,(0,0,-9.2)),(.22,(0,0,-9.2)),(.44,(0,0,.5)),(.48,z),(1,z))}; A['caricatore']={'pos':k((0,(0,-60,0)),(.6,(0,-60,0)),(.601,(-3,-5,2)),(.74,(0,.5,1.4)),(.82,z),(1,z))}
         A['mano_s']={'pos':k((0,z),(.2,g(-.8,2.4,-10.6)),(.44,g(-.8,2.4,-.9)),(.5,g(-1.4,1.2,-1)),(.58,g(-4,-7,3)),(.62,g(-3,-4.5,-4)),(.74,g(-.4,1.6,-5)),(.82,g(-.4,1.1,-6)),(.94,z),(1,z))}; return A,T
+    if I.get('avancarica'):   # arma dritta davanti, cartuccia nella canna, bacchetta fuori, dentro due volte e al suo posto, cane armato
+        yb,zb,lb=I['bacchetta']; yc,zc=I['bocca'][1:]; pist=I['classe']=='pistola'; h=np.array([-.55,-1.40,-.1]) if pist else np.array(m.pivot['mano_s'])+np.array([0,.55,.2]); g=lambda x,y,z:tuple(np.array([x,y,z])-h)
+        fu=4.2 if pist else 6.2; dy=yc-yb; dz=zc-zb   # quanto esce, e fino all'altezza della canna
+        R=(15,15,-18) if pist else (13,13,-16); P_=(-.2,-2.7,7.6) if pist else (1.6,-2.6,-zc*.98-4.6)   # la bocca viene vicino, bassa: il braccio sinistro resta attaccato al bordo dello schermo
+        A['rinculo']={'rot':k((0,z),(.10,R),(.82,R),(.90,(10,2,-4)),(1,z)),'pos':k((0,z),(.10,P_),(.82,P_),(.92,(0,0,.5)),(1,z))}
+        b=lambda y_,z_:(0,y_,z_); B=[(0,z),(.40,z),(.48,b(0,-fu+min(0,dz))),(.51,b(dy,-fu+min(0,dz))),(.58,b(dy,-fu*.18+dz*.6)),(.62,b(dy,-fu*.60+dz)),(.67,b(dy,-fu*.12+dz*.6)),(.72,b(dy,-fu+min(0,dz))),(.75,b(0,-fu+min(0,dz))),(.82,z),(1,z)]
+        A['bacchetta']={'pos':k(*B)}; su=lambda t:tuple(np.array(g(-.25,yb-.35,zb+.1))+val(B,t)); via=g(-4.5,-6.5,1.5); bc=g(-.6,yc-.5,zc-.7)
+        A['mano_s']={'pos':k((0,z),(.10,z),(.18,via),(.23,via),(.29,bc),(.36,bc),(.40,su(0)),*[(t,su(t)) for t in(.48,.51,.58,.62,.67,.72,.75,.82)],(.93,z),(1,z))}
+        A['cane']={'rot':k((0,(34,0,0)),(.84,(34,0,0)),(.90,(-8,0,0)),(.94,z),(1,z))}; return A,T
     if I['id']=='rl7':   # il razzo si infila dalla bocca
         A['rinculo']={'rot':k((0,z),(.14,(16,14,-10)),(.8,(16,14,-10)),(1,z)),'pos':k((0,z),(.14,(-1.5,1.6,1.5)),(.8,(-1.5,1.6,1.5)),(1,z))}
         A['caricatore']={'pos':k((0,(0,-60,0)),(.34,(0,-60,0)),(.341,(-3,-7,-9)),(.52,(0,0,-9)),(.60,(0,0,-8.4)),(.74,z),(1,z))}

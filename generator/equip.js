@@ -1,7 +1,7 @@
 // UltimateCraft: Guns Expansion - what the body gear does while it is worn (protection itself is in items/*.json)
 import { world, system, EquipmentSlot, EntityDamageCause } from "@minecraft/server";
 
-import { prefsOf } from "./settings.js";
+import { prefsOf, displayMarks } from "./settings.js";
 
 const SLOTS = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
 const KESSLER = new Set(["combat_helmet", "nv_helmet", "plate_carrier", "combat_pants", "combat_boots"]);
@@ -20,7 +20,7 @@ const bars = new Map(); // what the action bar of each player shows: the green s
 const goggles = (p) => perksOf(p).head === GOGGLES && !p.getDynamicProperty(GOGGLES_OFF), GREEN = "§3§1§3§r";
 const greenOf = (p) => attempt(() => (goggles(p) && prefsOf(p).green ? GREEN : "")) ?? "";
 /** every text of the action bar of this add-on goes through here */
-export function bar(p, text) { const green = greenOf(p); bars.set(p.id, { text, green, at: system.currentTick }); p.onScreenDisplay.setActionBar(text + green); }
+export function bar(p, text) { const green = greenOf(p); bars.set(p.id, { text, green, at: system.currentTick }); p.onScreenDisplay.setActionBar(text + green + (text.startsWith("ars:") ? attempt(() => displayMarks(p)) ?? "" : "")); }
 function keepGreen(p) { // nothing else is written with empty hands: the last text again, without the mark of a hit
   const b = bars.get(p.id), green = greenOf(p); if (!green && !b?.green) return; if (b && b.green === green && system.currentTick - b.at < 26) return;
   bar(p, b?.text.startsWith("ars:") ? b.text.replace(/§1§\d§1§r/, "") : "ars:000");

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0
+- The compressed version is now the official one. It keeps the identity of the `[Compressed]` packs: see "Size" in the README before updating a world that used the normal version.
+- Plastic explosive is now a real block, turned to match the wall, floor or ceiling you place it on. Only its owner can take it back, by touching or breaking it. Charges already placed turn into blocks by themselves.
+- Settings in three pages: Display, Handling and This world. New: layout, size, corner and position of the weapon and ammo panel, crosshair size, automatic reload, aiming zoom, amount of smoke, sparks and casings, and a way back to the starting values.
+- Seven new weapons: Brenner 1777 Flintlock, Harlan 1766 Musket and Cordell Blunderbuss, with black powder, their own ammo and a reload from the muzzle; Falk Trident 12, Norden P-57 Tactical, Varga HX-64 Helical and the Boarding Cutlass.
+- Two new coatings for every weapon: Neon Circuit and Koi.
+
 ## 2.9.0
 - Four new unique weapons with their own 3D models and gifts: Stormglass (from the Varga PDW-9), Event Horizon (Norden RG-1), Leviathan (Varga XS-12) and Eclipse (Reaper War Scythe).
 - Night vision goggles: green screen while they are on. Crouch and look straight up, or use `/ucge:goggles`, to switch them on or off. The green screen can be turned off in the settings.

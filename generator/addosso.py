@@ -6,7 +6,7 @@ from foglio_util import dec
 from dati import ARMI_FUOCO, ARMI_MISCHIA
 # troppo grandi o scomode da portare addosso: restano solo in mano
 ESCLUSE={'tempesta','ft2','motosega','tuono','alabarda','falce','artiglio'}
-FIANCO=['vipera','centurione','falco','scorpione','ombra','titano','sceriffo','mastino','tk30','p9b','sp12','coltello']
+FIANCO=['flint','p57','vipera','centurione','falco','scorpione','ombra','titano','sceriffo','mastino','tk30','p9b','sp12','coltello']
 SCHIENA=[i for i in [*ARMI_FUOCO,*ARMI_MISCHIA] if i not in ESCLUSE and i not in FIANCO]
 PERNO={'body':(0,24,0),'rightleg':(1.9,12,0)}
 def osso_di(id): return 'rightleg' if id in FIANCO else 'body' if id in SCHIENA else None

@@ -172,6 +172,15 @@ for p in glob.glob(BP+'/blocks/*.json'):
     P=np.array(P); d=np.ptp(P,axis=0); print(k,'cubi',len(g['bones'][0]['cubes']),'ingombro',d.round(2),'minimi',P.min(0).round(2),'texture',im.shape[:2]); assert (d<=30).all() and im.shape[0]==g['description']['texture_width']
     if f'tile.arsenale:{k}.name=' not in lang: print('nome blocco mancante',k)
 
+# espositore: ogni arma ha la sua entita', con modelli e texture che esistono
+_ps=set(re.findall(r'^  (\w+): \{',open(BP+'/scripts/poses.js').read(),re.M)); _en={os.path.basename(p)[6:-5] for p in glob.glob(BP+'/entities/mostra/*.json')}; print('espositore: armi',len(_ps),'entita uguali',_ps==_en=={os.path.basename(p)[6:-12] for p in glob.glob(RP+'/entity/mostra/*.json')})
+_rm=J(RP+'/render_controllers/arsenale_mostra.render_controllers.json')['render_controllers']
+for p in glob.glob(RP+'/entity/mostra/*.json'):
+    d=J(p)['minecraft:client_entity']['description']; [print('espositore: modello mancante',p,g) for g in d['geometry'].values() if g not in geo]; [print('espositore: texture mancante',p,t) for t in d['textures'].values() if not os.path.exists(f'{RP}/{t}.png')]
+    for r in d['render_controllers']:
+        c=_rm[r if isinstance(r,str) else next(iter(r))]; L_=c.get('arrays',{}).get('textures',{}).get('Array.pelli',c['textures'])
+        if c['geometry'].split('.',1)[1] not in d['geometry'] or any(x.split('.',1)[1] not in d['textures'] for x in L_): print('espositore: collegamento mancante',p,r)
+
 # modificatori: ogni variante ha oggetto, attachable, modelli, texture e controller di resa
 rcs={k for p in glob.glob(RP+'/render_controllers/*.json') for k in J(p)['render_controllers']}; gia=set(); nv=0
 for p in glob.glob(RP+'/attachables/varianti/*.json'):

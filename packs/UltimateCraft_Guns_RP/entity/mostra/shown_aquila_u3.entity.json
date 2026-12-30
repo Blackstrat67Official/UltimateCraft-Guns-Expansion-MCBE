@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"arsenale:shown_aquila_u3","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/arsenale/aquila_u3"},"geometry":{"default":"geometry.arsenale.mostra.aquila_u3"},"render_controllers":["controller.render.arsenale.mostra_unica"]}}}

@@ -356,8 +356,8 @@ Since 3.0.0 the compressed version is the official one, and the only one publish
 
 | | Uncompressed | Official |
 |---|---|---|
-| Download | 79.1 MB | 41.9 MB |
-| Installed | 104.4 MB | 74.2 MB |
+| Download | 80.1 MB | 42.7 MB |
+| Installed | 111.0 MB | 80.8 MB |
 | Weapon and gear textures, if all loaded in memory | 576 MB | 324 MB |
 
 Images use 256-color palettes where the difference can't be seen (full color for the scopes), and model textures are repacked without empty space.

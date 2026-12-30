@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"arsenale:shown_sceriffo_u2","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/arsenale/sceriffo_u2"},"geometry":{"default":"geometry.arsenale.mostra.sceriffo_u2"},"render_controllers":["controller.render.arsenale.mostra_unica"]}}}

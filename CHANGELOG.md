@@ -1,5 +1,8 @@
 # Changelog
 
+## 4.0.1
+- Fixed the Weapon Display, that kept the weapon but showed nothing: every weapon now has its own shape on the display, with its attachments and coating. Weapons already on a display appear by themselves after a few seconds.
+
 ## 4.0.0
 Needs Minecraft 26.70 or newer.
 - The workbenches have real slots: drag the items in and take the result out, with Minecraft's recipe book. No more windows made of buttons.

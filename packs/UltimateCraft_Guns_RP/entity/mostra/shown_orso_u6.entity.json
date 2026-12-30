@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"arsenale:shown_orso_u6","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/arsenale/orso_u6"},"geometry":{"default":"geometry.arsenale.mostra.orso_u6"},"render_controllers":["controller.render.arsenale.mostra_unica"]}}}

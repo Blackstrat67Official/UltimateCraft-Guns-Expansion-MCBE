@@ -1,32 +1,38 @@
 // UltimateCraft: Guns Expansion - the Weapon Display. The weapon is kept in the container of the block, so it drops by itself when the block breaks;
-// an entity without a body holds a copy of it in its hand: that is how attachments, coatings and unique weapons are shown as they are
-import { world, system, EquipmentSlot, ItemStack } from "@minecraft/server";
+// an entity with the shape of that weapon shows it, with the attachments and the coating it has
+import { world, system, EquipmentSlot } from "@minecraft/server";
 import { GUNS, MELEE } from "./config.js";
-import { parse } from "./mods.js";
+import { parse, mounted } from "./mods.js";
 import { POSES } from "./poses.js";
 
-const BLOCK = "arsenale:weapon_display", SHOWN = "arsenale:shown_weapon";
-const YAW = { south: 0, west: 90, north: 180, east: -90 };
+const BLOCK = "arsenale:weapon_display", SHOWN = "arsenale:shown_", FAMILY = "arsenale_mostra";
+const YAW = { south: 0, west: 90, north: 180, east: -90 }, FRONT = { south: [0, 1], west: [-1, 0], north: [0, -1], east: [1, 0] };
 const WALLS = new Set(["north", "south", "east", "west"]);
 /** @type {{ playSound: Function }} */
 let game;
 const busy = new Map();
-const attempt = (f) => { try { return f(); } catch { return undefined; } };
+const attempt = (f) => { try { return f(); } catch (e) { console.warn(`[UltimateCraft Guns] weapon display: ${e}`); return undefined; } };
 const isWeapon = (it) => { const w = parse(it?.typeId); return !!(GUNS[w.id] || MELEE[w.id]); };
 const boxOf = (block) => block.getComponent("minecraft:inventory")?.container;
-const shownAt = (block) => block.dimension.getEntities({ type: SHOWN, location: block.bottomCenter(), maxDistance: .6 });
+const within = (e, b) => Math.floor(e.location.x) === b.x && Math.floor(e.location.y) === b.y && Math.floor(e.location.z) === b.z;
+const shownAt = (block) => block.dimension.getEntities({ families: [FAMILY], location: block.center(), maxDistance: 1.2 }).filter((e) => within(e, block));
 
-/** makes the entity on the block hold what the block contains */
+/** puts on the block an entity with the shape of the weapon inside it: there is one for every weapon, attachments and coating are its properties */
 export function refresh(block) {
   const it = boxOf(block)?.getItem(0), [first, ...others] = shownAt(block); others.forEach((e) => e.remove());
   if (!isWeapon(it)) { first?.remove(); return; }
   if (first?.getDynamicProperty("item") === it.typeId) return;
-  const face = String(block.permutation.getState("minecraft:block_face")), wall = WALLS.has(face), turn = wall ? face : String(block.permutation.getState("minecraft:cardinal_direction"));
   first?.remove(); // a new entity: the weapon never slides from one place to another
-  const at = block.bottomCenter(), e = block.dimension.spawnEntity(/** @type {any} */ (SHOWN), at, { initialPersistence: true, initialRotation: YAW[turn] ?? 0 }), p = POSES[parse(it.typeId).id][wall ? 0 : 1];
-  e.setRotation({ x: 0, y: YAW[turn] ?? 0 }); e.setDynamicProperty("item", it.typeId);
-  ["rx", "ry", "rz", "px", "py", "pz", "size"].forEach((k, i) => e.setProperty(`arsenale:${k}`, p[i]));
-  const hands = attempt(() => e.getComponent("minecraft:equippable")); if (!hands || !attempt(() => hands.setEquipment(EquipmentSlot.Mainhand, new ItemStack(it.typeId, 1)))) e.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${it.typeId}`);
+  const w = parse(it.typeId), name = w.id + (w.unique ? `_u${w.unique}` : ""), pose = POSES[name];
+  const face = String(block.permutation.getState("minecraft:block_face")), wall = WALLS.has(face), turn = wall ? face : String(block.permutation.getState("minecraft:cardinal_direction"));
+  // the pose looks north: height and distance towards the back of the block
+  const [up, back] = pose.at[wall ? 0 : 1], [fx, fz] = FRONT[turn] ?? FRONT.north, c = block.center(), at = { x: c.x - fx * back, y: block.y + up, z: c.z - fz * back };
+  const e = block.dimension.spawnEntity(/** @type {any} */ (SHOWN + name), at, { initialPersistence: true, initialRotation: YAW[turn] ?? 180 }); e.setRotation({ x: 0, y: YAW[turn] ?? 180 });
+  if (!w.unique) {
+    e.setProperty("arsenale:skin", w.skin);
+    if (GUNS[w.id]) mounted(w.id, w.code).forEach((k, i) => { if (!k) return; e.setProperty(`arsenale:m${i}`, Number(w.code[i])); (pose.hides?.[k] ?? []).forEach((x) => e.setProperty(`arsenale:${x}`, true)); });
+  }
+  e.setDynamicProperty("item", it.typeId);
 }
 function use(p, block) {
   if (!p.isValid || !block.isValid || block.typeId !== BLOCK) return; const c = boxOf(block), hand = p.getComponent("minecraft:equippable"); if (!c || !hand) return;
@@ -47,6 +53,6 @@ export function registerDisplays(tools) {
   });
   world.beforeEvents.playerLeave.subscribe(({ player }) => { busy.delete(player.id); });
   system.runInterval(() => attempt(() => { // no display under it any more
-    for (const id of new Set(world.getAllPlayers().map((p) => p.dimension.id))) for (const e of world.getDimension(id).getEntities({ type: SHOWN })) { const b = attempt(() => e.dimension.getBlock(e.location)); if (b && b.typeId !== BLOCK) e.remove(); }
+    for (const id of new Set(world.getAllPlayers().map((p) => p.dimension.id))) for (const e of world.getDimension(id).getEntities({ families: [FAMILY] })) { const b = e.dimension.getBlock(e.location); if (b && b.typeId !== BLOCK) e.remove(); }
   }), 10);
 }

@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:p_sp12_grip"},"tags":["ucge_parts"],"pattern":["AB"],"key":{"A":{"item":"arsenale:bp_sp12"},"B":{"item":"arsenale:impugnatura"}},"unlock":{"context":"AlwaysUnlocked"},"result":[{"item":"arsenale:p_sp12_grip","count":1},{"item":"arsenale:bp_sp12","count":1}]}}

@@ -1,0 +1,1 @@
+{"format_version":"1.21.100","minecraft:item":{"description":{"identifier":"arsenale:bullet_cores","menu_category":{"category":"items"}},"components":{"minecraft:icon":{"textures":{"default":"arsenale_bullet_cores"}},"minecraft:display_name":{"value":"item.arsenale.bullet_cores.name"},"minecraft:max_stack_size":64}}}

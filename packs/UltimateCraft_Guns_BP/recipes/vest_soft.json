@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"arsenale:vest_soft"},"tags":["ucge_assembly"],"ingredients":[{"item":"arsenale:kevlar_fabric"},{"item":"arsenale:kevlar_fabric"},{"item":"arsenale:kevlar_fabric"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:vest_soft","count":1}}}

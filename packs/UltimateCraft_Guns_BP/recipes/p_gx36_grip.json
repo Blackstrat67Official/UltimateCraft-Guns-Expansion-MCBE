@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:p_gx36_grip"},"tags":["ucge_parts"],"pattern":["AB"],"key":{"A":{"item":"arsenale:bp_gx36"},"B":{"item":"arsenale:impugnatura"}},"unlock":{"context":"AlwaysUnlocked"},"result":[{"item":"arsenale:p_gx36_grip","count":1},{"item":"arsenale:bp_gx36","count":1}]}}

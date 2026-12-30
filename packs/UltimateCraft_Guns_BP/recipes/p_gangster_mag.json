@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:p_gangster_mag"},"tags":["ucge_parts"],"pattern":["AB"],"key":{"A":{"item":"arsenale:bp_gangster"},"B":{"item":"arsenale:drum_magazine"}},"unlock":{"context":"AlwaysUnlocked"},"result":[{"item":"arsenale:p_gangster_mag","count":1},{"item":"arsenale:bp_gangster","count":1}]}}

@@ -1,0 +1,1 @@
+{"format_version":"1.21.100","minecraft:item":{"description":{"identifier":"arsenale:p_p57_receiver","menu_category":{"category":"items"}},"components":{"minecraft:icon":{"textures":{"default":"arsenale_p_p57_receiver"}},"minecraft:display_name":{"value":"item.arsenale.p_p57_receiver.name"},"minecraft:max_stack_size":16}}}

@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:cacciatore"},"tags":["ucge_assembly"],"pattern":["ABC"],"key":{"A":{"item":"arsenale:p_cacciatore_barrel"},"B":{"item":"arsenale:p_cacciatore_receiver"},"C":{"item":"arsenale:p_cacciatore_stock"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:cacciatore","count":1}}}

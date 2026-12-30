@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"arsenale:bp_gl6"},"tags":["ucge_parts"],"ingredients":[{"item":"minecraft:paper"},{"item":"minecraft:paper"},{"item":"minecraft:lapis_lazuli"},{"item":"minecraft:gunpowder"},{"item":"minecraft:iron_nugget"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:bp_gl6","count":1}}}

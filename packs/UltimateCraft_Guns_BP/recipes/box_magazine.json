@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"arsenale:box_magazine"},"tags":["ucge_parts"],"ingredients":[{"item":"arsenale:polymer"},{"item":"minecraft:iron_nugget"},{"item":"minecraft:iron_nugget"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:box_magazine","count":1}}}

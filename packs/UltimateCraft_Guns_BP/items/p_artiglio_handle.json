@@ -1,0 +1,1 @@
+{"format_version":"1.21.100","minecraft:item":{"description":{"identifier":"arsenale:p_artiglio_handle","menu_category":{"category":"items"}},"components":{"minecraft:icon":{"textures":{"default":"arsenale_p_artiglio_handle"}},"minecraft:display_name":{"value":"item.arsenale.p_artiglio_handle.name"},"minecraft:max_stack_size":16}}}

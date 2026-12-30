@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:p_artico_sight"},"tags":["ucge_parts"],"pattern":["AB"],"key":{"A":{"item":"arsenale:bp_artico"},"B":{"item":"arsenale:rifle_scope"}},"unlock":{"context":"AlwaysUnlocked"},"result":[{"item":"arsenale:p_artico_sight","count":1},{"item":"arsenale:bp_artico","count":1}]}}

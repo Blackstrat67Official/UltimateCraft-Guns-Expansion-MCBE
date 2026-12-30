@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:falco"},"tags":["ucge_assembly"],"pattern":["A","B","C"],"key":{"A":{"item":"arsenale:p_falco_slide"},"B":{"item":"arsenale:p_falco_receiver"},"C":{"item":"arsenale:p_falco_mag"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:falco","count":1}}}

@@ -1,6 +1,6 @@
 # UltimateCraft: Guns Expansion (MCBE)
 
-Minecraft Bedrock add-on (26.0 or newer): 68 firearms, bows and melee weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, unique weapons, sounds from real recordings, six hand grenades, plastic explosive with a remote detonator, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
+Minecraft Bedrock add-on (26.70 or newer): 68 firearms, bows and melee weapons with detailed 3D models, held by the arms of your own player skin, 31 attachments made for each kind of gun, weapon coatings, unique weapons, sounds from real recordings, six hand grenades, plastic explosive with a remote detonator, animated healing items, wearable body gear, three workbenches and an in-game manual. No experiments required. Works with Vibrant Visuals: choose it as Graphics Mode in the video settings; every other resource pack in the world must support it too.
 
 Installable files are published in [Releases](../../releases): open the `.mcaddon` with Minecraft and enable both packs in your world.
 
@@ -24,13 +24,28 @@ Preview computed from the window file, not an in-game screenshot:
 
 ## Crafting
 
-Three workbenches, made on the normal crafting table, each with its own window built from Minecraft's own interface pieces, so it follows your texture pack:
+Four workbenches with real slots: drag the items in and take the result out. They use Minecraft's own windows, so the recipe book lists every recipe, fills the slots for you and follows your texture pack.
 
-- **Gunsmith Parts Bench**: makes the materials and turns them into barrels, frames, mechanisms, stocks, sights, gear parts, ammunition, explosives and medical supplies. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
-- **Weapon Assembly Bench**: puts the parts together into the firearms and the body gear. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
-- **Weapon Mod Bench**: makes the attachments and the coatings and puts them on your weapons. Recipe: 4 iron ingots, 1 redstone dust, 2 planks, 1 crafting table, 1 chest.
+- **Gunsmith Parts Bench**: materials, simple parts, weapon blueprints, the pieces of every weapon, attachments, coatings, unique modules and medicine. Recipe: 3 iron ingots, 4 planks, 1 crafting table, 1 redstone dust.
+- **Ammunition Lab**: casings, bullet cores and primers, then all the ammunition, arrows, flares, grenades and explosives. Recipe: 2 copper ingots, 1 iron ingot, 4 planks, 1 crafting table, 1 gunpowder.
+- **Weapon Assembly Bench**: puts the pieces together into weapons, and makes body gear and binoculars. Faint outlines in the slots show where each piece goes. Recipe: 2 iron ingots, 1 leather, 4 planks, 1 crafting table, 1 chest.
+- **Weapon Mod Bench**: a large slot for the weapon, with the optic, muzzle, rail, magazine, coating and module slots around it. Recipe: 4 iron ingots, 1 redstone dust, 2 planks, 1 crafting table, 1 chest.
 
-Melee weapons, ammunition, Steel Blend and bandages can also be made on the normal crafting table.
+![Workbenches](docs/workbenches.png)
+
+Preview computed from the interface files, not an in-game screenshot:
+
+![Windows of the workbenches](docs/workbench-windows.png)
+
+### From blueprint to weapon
+
+1. Make the **blueprint** of the weapon at the Gunsmith Parts Bench: 2 paper, 1 lapis lazuli and two or three cheap materials that change with the weapon.
+2. Put the blueprint in the first slot with the parts it asks for: you get one piece of that weapon, and the blueprint back.
+3. Lay all the pieces out on the Weapon Assembly Bench, like the weapon seen from the side.
+
+There are 240 pieces, two to six for each weapon, cut out of its own model. The Field Manual lists them on the page of each weapon.
+
+![Weapon pieces](docs/weapon-parts.png)
 
 ### Materials
 
@@ -43,13 +58,9 @@ Melee weapons, ammunition, Steel Blend and bandages can also be made on the norm
 | Carbon Fiber | 3 coal, 2 string and 1 polymer sheet make 2 |
 | Circuit Board | 2 redstone, 1 gold ingot, 1 copper ingot and 1 polymer sheet make 2 |
 
-Preview computed from the models and the window file, not an in-game screenshot:
-
-![Workbenches](docs/workbenches.png)
-
 ## Attachments
 
-Every gun has up to four slots: optic, muzzle, rail and magazine. Attachments fit only their own kind of weapon and are visible on the model. In the first tab of the Weapon Mod Bench, tap an attachment to mount it and tap a slot to take it off.
+Every gun has up to four slots: optic, muzzle, rail and magazine. Attachments fit only their own kind of weapon and are visible on the model. Make them at the Gunsmith Parts Bench. At the Weapon Mod Bench, drop the weapon in the large slot: what it wears appears around it. Drop an attachment in to mount it, take it out to remove it; what doesn't fit comes back to you.
 
 | | Optic | Muzzle | Rail | Magazine |
 |---|---|---|---|---|
@@ -66,7 +77,7 @@ Some guns lack a slot: revolvers take no suppressor, guns with a built-in suppre
 
 ## Coatings
 
-A coating repaints a whole weapon, attachments included, whether they are mounted before or after. Make it in the Coatings tab of the Weapon Mod Bench, then tap it in the first tab: it goes in the Skin slot, and tapping the slot takes it off and gives it back. It works on all 68 weapons; melee weapons keep wear, enchantments and name.
+A coating repaints a whole weapon, attachments included, whether they are mounted before or after. Make it at the Gunsmith Parts Bench, then drop it next to the weapon in the Weapon Mod Bench. Taking it out of its slot gives it back. It works on all 68 weapons; melee weapons keep wear, enchantments and name.
 
 | Coating | Look | Cost |
 |---|---|---|
@@ -174,13 +185,13 @@ The Kessler Plate Carrier stops 30%, the Bulwark Armor 45%. This comes on top of
 | Varga HX-64 Helical | 9mm | 64 rounds in a helical magazine |
 | Boarding Cutlass | - | Fast blade, its special move is a full spin |
 
-The three black powder weapons make a cloud of smoke and take coatings, but no attachments and no special ammo. Powder & Ball Cartridges are made in the Ammunition tab of the Gunsmith Parts Bench.
+The three black powder weapons make a cloud of smoke and take coatings, but no attachments and no special ammo. Powder & Ball Cartridges are made in the Ammunition Lab.
 
 ## Special ammo
 
 ![Special ammo](docs/special-ammo.png)
 
-Boxes of special rounds, for every modern gun that fires bullets or shells. Four at a time from the Ammunition tab of the Gunsmith Parts Bench.
+Boxes of special rounds, for every modern gun that fires bullets or shells. Four at a time from the Ammunition Lab.
 
 | Box | Effect |
 |---|---|
@@ -233,7 +244,7 @@ They are saved in the world and need no file editing. What they don't cover is i
 
 ![Unique weapons](docs/unique-weapons.png)
 
-A **unique module** turns a plain weapon into a one of a kind version, with its own model, colors, sound, values and gift. Make the module in the last tab of the Weapon Mod Bench, then mount it in the first tab: whatever was on the weapon comes back to you. Unique weapons take no attachments and no coatings; tap the module to take it off and get the plain weapon back.
+A **unique module** turns a plain weapon into a one of a kind version, with its own model, colors, sound, values and gift. Make the module at the Gunsmith Parts Bench, then drop it next to the weapon in the Weapon Mod Bench: whatever was on the weapon comes back to you. Unique weapons take no attachments and no coatings; take the module out to get the plain weapon back.
 
 | Unique weapon | Made from | Gift |
 |---|---|---|
@@ -257,6 +268,12 @@ The Opus is a CR-556 that broke and was mended with gold: it is the weapon of Cl
 ![Fiend](docs/unique-fiend.png)
 
 The Fiend is the weapon of Blackstrat67, the author of the add-on, and follows his skin: dark stone, a red cape, fire at the feet and a glowing core.
+
+## Weapon display
+
+![Weapon display](docs/weapon-display.png)
+
+Place it on a wall or on top of a block, then use it with a weapon in your hand: everyone sees the weapon there, with its attachments and coating. Use it again to take the weapon back or to swap it. When the display breaks, the weapon drops. Recipe: 2 iron ingots, 3 planks.
 
 ## Carrying a second weapon
 
@@ -339,9 +356,9 @@ Since 3.0.0 the compressed version is the official one, and the only one publish
 
 | | Uncompressed | Official |
 |---|---|---|
-| Download | 74.8 MB | 39.4 MB |
-| Installed | 96.8 MB | 67.5 MB |
-| Weapon and gear textures, if all loaded in memory | 560 MB | 311 MB |
+| Download | 79.1 MB | 41.9 MB |
+| Installed | 104.4 MB | 74.2 MB |
+| Weapon and gear textures, if all loaded in memory | 576 MB | 324 MB |
 
 Images use 256-color palettes where the difference can't be seen (full color for the scopes), and model textures are repacked without empty space.
 

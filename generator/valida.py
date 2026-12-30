@@ -31,8 +31,10 @@ for p in glob.glob(BP+'/recipes/*.json'):
         r=r['minecraft:recipe_furnace']; [err.append((p,x)) for x in(r['input'],r['output']) if x not in ids]; continue
     r=r.get('minecraft:recipe_shapeless') or r['minecraft:recipe_shaped']
     for i in r.get('ingredients') or r['key'].values():
+        if 'tag' in i and i['tag'] not in('minecraft:planks','minecraft:wool','minecraft:coals'): err.append((p,i))
         if 'item' in i and i['item'] not in ids and i['item'] not in van: err.append((p,i))
-    if r['result']['item'] not in ids|blocchi: err.append((p,'risultato'))
+    for x in r['result'] if isinstance(r['result'],list) else [r['result']]:
+        if x['item'] not in ids|blocchi: err.append((p,'risultato'))
 tx=J(RP+'/textures/item_texture.json')['texture_data']; lang=open(RP+'/texts/it_IT.lang').read()
 for i in ids:
     n=i.split(':')[1]
@@ -135,25 +137,29 @@ for f in glob.glob(BP+'/**/*.lang',recursive=True)+glob.glob(RP+'/**/*.lang',rec
         t_=re.sub(r"^\s*\w+: |//.*|arsenale\S*|\"(sound|action|tail|quiet)\": \"[^\"]*\"|\"reloadSounds\": \[\[.*?\]\]","",t_)
         if IT.search(t_): print('testo italiano',os.path.basename(f),r_.strip()[:90])
 
-# banchi: blocchi, finestra e ricette
-from finestra import S as POSTI, SEGNO
-js=open(BP+'/scripts/benches.js').read(); slot=dict((a,int(b)) for a,b in re.findall(r'(\w+): (\d+)',re.search(r'SLOT = \{([^}]*)\}',js)[1]))
-if slot!=POSTI: print('POSTI DIVERSI fra script e finestra',slot,POSTI)
-ui=J(RP+'/ui/server_form.json'); usati=set()
+# banchi: blocchi, caselle e ricette
+from finestra import SEGNO
+from banchi_ui import MODI
+js=open(BP+'/scripts/benches.js').read(); slot=dict((a,int(b)) for a,b in re.findall(r'(\w+): (\d+)',re.search(r'SLOT = \{([^}]*)\}',js)[1])); ordine=['weapon','optic','muzzle','rail','magazine','coating','module']
+if [slot[k] for k in ordine]!=list(range(7)) or [m_[0] for m_ in MODI]!=list(range(1,7)) or J(BP+'/blocks/mod_bench.json')['minecraft:block']['components']['minecraft:block_entity']['container']['slot_count']!=slot['total']: print('CASELLE DIVERSE fra script, finestra e blocco',slot)
 def giro(o):
-    if isinstance(o,dict):
-        for k,x in o.items():
-            if isinstance(x,str) and x.startswith('textures/ui/ucge/') and not os.path.exists(f'{RP}/{x}.png'): print('texture finestra mancante',x)
-            if k=='collection_index': usati.add(x)
-            giro(x)
+    if isinstance(o,dict): [giro(x) for x in o.values()]
     elif isinstance(o,list): [giro(x) for x in o]
-giro({k:x for k,x in ui.items() if k!='ucge_manual'}); print('posti della finestra',len(usati),'di',slot['total'], 'mancano',set(range(slot['total']))-usati)
-ric=open(BP+'/scripts/recipes.js').read(); van_tex=set()
-for t in set(re.findall(r'"(textures/[^"]+)"',ric)):
-    if 'arsenale' in t or 'ucge' in t:
-        if not os.path.exists(f'{RP}/{t}.png'): print('texture ricetta mancante',t)
+    elif isinstance(o,str) and o.startswith('textures/ui/ucge/') and not os.path.exists(f'{RP}/{o}.png'): print('texture finestra mancante',o)
+[giro(J(f)) for f in glob.glob(RP+'/ui/*.json')]
+ric=''.join(open(f).read() for f in glob.glob(BP+'/recipes/*.json')); firme={}
+for f in glob.glob(BP+'/recipes/*.json'):
+    for t_,r in J(f).items():
+        if t_ not in('minecraft:recipe_shaped','minecraft:recipe_shapeless'): continue
+        L_=[json.dumps(r['key'][c]) for x in r['pattern'] for c in x if c!=' '] if 'pattern' in r else [json.dumps({k:v for k,v in x.items() if k!='count'}) for x in r['ingredients']]
+        if len(L_)>9: print('ricetta troppo grande',f)
+        for g in r['tags']:
+            q=(g,tuple(sorted(L_)))
+            if q in firme: print('ricette uguali',f,firme[q])
+            firme[q]=os.path.basename(f)
+print('ricette',len(firme))
 for i in set(re.findall(r'"(arsenale:\w+)"',ric)):
-    if i not in ids: print('oggetto ricetta inesistente',i)
+    if i not in ids|blocchi: print('oggetto ricetta inesistente',i)
 for i in set(re.findall(r'"(minecraft:\w+)"',ric)):
     if i not in van: print('materiale non trovato nelle ricette vanilla',i)
 ter=J(RP+'/textures/terrain_texture.json')['texture_data']

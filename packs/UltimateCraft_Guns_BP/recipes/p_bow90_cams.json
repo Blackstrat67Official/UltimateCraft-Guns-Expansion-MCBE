@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:p_bow90_cams"},"tags":["ucge_parts"],"pattern":["ABB","BB "],"key":{"A":{"item":"arsenale:bp_bow90"},"B":{"item":"minecraft:string"}},"unlock":{"context":"AlwaysUnlocked"},"result":[{"item":"arsenale:p_bow90_cams","count":1},{"item":"arsenale:bp_bow90","count":1}]}}

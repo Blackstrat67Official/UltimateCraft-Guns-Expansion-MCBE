@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:p_cacciatore_barrel"},"tags":["ucge_parts"],"pattern":["AB"],"key":{"A":{"item":"arsenale:bp_cacciatore"},"B":{"item":"arsenale:canna"}},"unlock":{"context":"AlwaysUnlocked"},"result":[{"item":"arsenale:p_cacciatore_barrel","count":1},{"item":"arsenale:bp_cacciatore","count":1}]}}

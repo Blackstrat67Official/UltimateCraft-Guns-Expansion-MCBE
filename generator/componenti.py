@@ -73,6 +73,17 @@ def d_scheda(m):
     for i in range(5): [m.b((-.3+i*.45,.27,.2+s*1.35),(.2,.2,.5),'oro_l',bordo=False) for s in(1,-1)]
     m.b((-2.3,.5,1.2),(1.3,.7,.9),'nero'); m.cil((-2.4,.75,-1.3),1.0,1.2,'blu_o' if 'blu_o' in MAT else 'nero','y',12); m.cil((-2.4,1.38,-1.3),.9,.06,'acciaio_chiaro','y',12); m.b((2.8,.42,-1.4),(.6,.5,1.2),'rosso'); m.b((2.7,.36,1.3),(.8,.4,.8),'arancio')
     [m.b((-2.9+i*.72,.2,-2.42),(.42,.1,.5),'oro_l',bordo=False) for i in range(9)]; [m.b((x,.2,z),(l,.06,.14),'oro_l',bordo=False) for x,z,l in((-1.2,.9,1.6),(-1.3,-.5,1.8),(2.2,.4,1.0),(1.8,-1.9,2.2))]
+def d_bossoli(m):
+    for i,(x,z) in enumerate(((-2.2,-.8),(0,-1.4),(2.2,-.8),(-1.1,1.0),(1.1,1.0))): m.cil((x,1.7,z),1.7,3.4,'ottone_l','y',12); m.cil((x,.1,z),1.95,.36,'ottone_l','y',12); m.cil((x,3.44,z),1.2,.1,'nero','y',12)
+def d_nuclei(m):
+    for x,z in((-2.0,-.7),(0,-1.3),(2.0,-.7),(-1.0,1.0),(1.0,1.0)):
+        m.cil((x,.9,z),1.6,1.8,'rame_l','y',12)
+        for i in range(6): m.cil((x,2.0+i*.34,z),1.55*(1-(i/6.4)**2),.36,'rame_l','y',12)
+def d_inneschi(m):
+    m.b((0,0,0),(7.2,.8,5.2),'polimero_l'); m.b((0,.5,0),(6.6,.3,4.6),'nero',bordo=False)
+    for i in range(5):
+        for j in range(3): x,z=-2.5+i*1.25,-1.5+j*1.5; m.cil((x,.85,z),.95,.5,'cromo' if (i+j)%4 else 'ottone_l','y',12); m.cil((x,1.14,z),.42,.1,'rosso','y',8)
+MAT.setdefault('rame_l',((190,104,66),.08,.3,.6,'metallo'))
 RM_=euler(24,0,0)@euler(0,-34,0)
 # id: nome, disegno, vista, descrizione, costo
 I,CU,AU,NU,RE,CO,PL,GL,QZ,LE,WO,IB,RB,DI='iron','copper','gold','nugget','redstone','coal','planks','glass','quartz','leather','wool','iron_block','redstone_block','diamond'
@@ -106,14 +117,20 @@ COMPONENTI={
  'kevlar_fabric':("Kevlar Fabric",d_kevlar,RGx(150,24,0),"Tough woven cloth for body gear.",{WO:1,'string':2,PM:1}),
  'ballistic_plate':("Ballistic Plate",d_piastra,RGx(150,10,-8),"Stops bullets. Goes inside vests and helmets.",{ST:2,QZ:1}),
  'optic_tube':("Night Vision Tube",d_tubo,RGx(140,14,-10),"Turns faint light into a clear picture.",{GL:1,CB:1,CU:1}),
+
+ 'casings':("Brass Casings",d_bossoli,RM_,"Empty cases for every cartridge. Made in the Ammunition Lab.",{BR:1}),
+ 'bullet_cores':("Bullet Cores",d_nuclei,RM_,"Copper jacketed bullets, ready to be loaded. Made in the Ammunition Lab.",{I:1,CU:1}),
+ 'primers':("Primers",d_inneschi,RM_,"They light the powder. Made in the Ammunition Lab.",{RE:1,'gunpowder':1,NU:1}),
 }
-MATERIE=['steel_blend',ST,BR,PM,CF,'raw_titanium',TI,CB]; RESA={'steel_blend':2,BR:2,PM:2,CF:2,CB:2}   # quanti se ne fanno alla volta
+LABORATORIO=['casings','bullet_cores','primers']
+MATERIE=['steel_blend',ST,BR,PM,CF,'raw_titanium',TI,CB]; RESA={'steel_blend':2,BR:2,PM:2,CF:2,CB:2,'casings':4,'bullet_cores':4,'primers':8}   # quanti se ne fanno alla volta
 FORNACE={ST:'steel_blend',TI:'raw_titanium'}; TROVATI=['raw_titanium']
 # materiali: nome, icona nel gioco, oggetti accettati (o finale del nome per le famiglie)
 MATERIALI={I:("Iron Ingot","items/iron_ingot","iron_ingot"),CU:("Copper Ingot","items/copper_ingot","copper_ingot"),AU:("Gold Ingot","items/gold_ingot","gold_ingot"),NU:("Iron Nugget","items/iron_nugget","iron_nugget"),RE:("Redstone Dust","items/redstone_dust","redstone"),
  CO:("Coal","items/coal","coal|charcoal"),PL:("Planks","blocks/planks_oak","*_planks"),GL:("Glass","blocks/glass","glass"),QZ:("Nether Quartz","items/quartz","quartz"),'string':("String","items/string","string"),LE:("Leather","items/leather","leather"),WO:("Wool","blocks/wool_colored_white","*_wool"),
- IB:("Block of Iron","blocks/iron_block","iron_block"),RB:("Block of Redstone","blocks/redstone_block","redstone_block"),DI:("Diamond","items/diamond","diamond"),'gunpowder':("Gunpowder","items/gunpowder","gunpowder"),'paper':("Paper","items/paper","paper"),'red_dye':("Red Dye","items/dye_powder_red","red_dye"),'stick':("Stick","items/stick","stick"),'flint':("Flint","items/flint","flint"),'slime':("Slimeball","items/slimeball","slime_ball"),'rotten_flesh':("Rotten Flesh","items/rotten_flesh","rotten_flesh"),'green_dye':("Green Dye","items/dye_powder_green","green_dye"),'orange_dye':("Orange Dye","items/dye_powder_orange","orange_dye"),'yellow_dye':("Yellow Dye","items/dye_powder_yellow","yellow_dye"),'wheat':("Wheat","items/wheat","wheat"),'ender_pearl':("Ender Pearl","items/ender_pearl","ender_pearl"),'sugar':("Sugar","items/sugar","sugar"),'dried_kelp':("Dried Kelp","items/dried_kelp","dried_kelp"),'brown_mushroom':("Brown Mushroom","blocks/mushroom_brown","brown_mushroom"),'black_dye':("Black Dye","items/dye_powder_black_new","black_dye|ink_sac"),'obsidian':("Obsidian","blocks/obsidian","obsidian"),'prismarine_shard':("Prismarine Shard","items/prismarine_shard","prismarine_shard")}
-SCHEDE_PARTI=[("Materials",ST,[k for k in MATERIE if k not in FORNACE and k not in TROVATI]),("Barrels & Mechanisms",'canna',['short_barrel','canna','heavy_barrel','polymer_frame','steel_receiver','meccanismo','bolt_carrier','revolver_cylinder','box_magazine','drum_magazine','rotary_motor']),
+ IB:("Block of Iron","blocks/iron_block","iron_block"),RB:("Block of Redstone","blocks/redstone_block","redstone_block"),DI:("Diamond","items/diamond","diamond"),'gunpowder':("Gunpowder","items/gunpowder","gunpowder"),'paper':("Paper","items/paper","paper"),'red_dye':("Red Dye","items/dye_powder_red","red_dye"),'stick':("Stick","items/stick","stick"),'flint':("Flint","items/flint","flint"),'slime':("Slimeball","items/slimeball","slime_ball"),'rotten_flesh':("Rotten Flesh","items/rotten_flesh","rotten_flesh"),'green_dye':("Green Dye","items/dye_powder_green","green_dye"),'orange_dye':("Orange Dye","items/dye_powder_orange","orange_dye"),'yellow_dye':("Yellow Dye","items/dye_powder_yellow","yellow_dye"),'wheat':("Wheat","items/wheat","wheat"),'ender_pearl':("Ender Pearl","items/ender_pearl","ender_pearl"),'sugar':("Sugar","items/sugar","sugar"),'dried_kelp':("Dried Kelp","items/dried_kelp","dried_kelp"),'brown_mushroom':("Brown Mushroom","blocks/mushroom_brown","brown_mushroom"),'black_dye':("Black Dye","items/dye_powder_black_new","black_dye|ink_sac"),'obsidian':("Obsidian","blocks/obsidian","obsidian"),'prismarine_shard':("Prismarine Shard","items/prismarine_shard","prismarine_shard"),
+ 'lapis':("Lapis Lazuli","items/dye_powder_blue","lapis_lazuli"),'bone':("Bone","items/bone","bone"),'gold_block':("Block of Gold","blocks/gold_block","gold_block"),'copper_block':("Block of Copper","blocks/copper_block","copper_block"),'coal_block':("Block of Coal","blocks/coal_block","coal_block"),'quartz_block':("Block of Quartz","blocks/quartz_block_side","quartz_block"),'hay_block':("Hay Bale","blocks/hay_block_side","hay_block"),'prismarine':("Prismarine","blocks/prismarine_rough","prismarine"),'tnt':("TNT","blocks/tnt_side","tnt")}
+SCHEDE_PARTI_VECCHIE=[("Materials",ST,[k for k in MATERIE if k not in FORNACE and k not in TROVATI]),("Barrels & Mechanisms",'canna',['short_barrel','canna','heavy_barrel','polymer_frame','steel_receiver','meccanismo','bolt_carrier','revolver_cylinder','box_magazine','drum_magazine','rotary_motor']),
  ("Grips & Stocks",'wood_stock',['impugnatura','wood_stock','tactical_stock']),("Optics & Gear Parts",'rifle_scope',['reflex_sight','rifle_scope','suppressor','kevlar_fabric','ballistic_plate','optic_tube']),("Ammunition",'muni_556',['muni_'+k for k in MUNI]),("Special Ammo",'amo_inc',[])]
 C_,S_,H_,P_,R_,T_,B_,Y_,X_,D_,O_,G_,W_,K_,F_,Z_,Q_='canna','short_barrel','heavy_barrel','polymer_frame','steel_receiver','meccanismo','bolt_carrier','revolver_cylinder','box_magazine','drum_magazine','rotary_motor','impugnatura','wood_stock','tactical_stock','reflex_sight','rifle_scope','suppressor'
 def _(*a): o={}; [o.__setitem__(x,o.get(x,0)+1) if isinstance(x,str) else o.update({x[0]:x[1]}) for x in a]; return o
@@ -131,3 +148,5 @@ ASSEMBLAGGIO={
 assert set(ASSEMBLAGGIO)==set(ARMI_FUOCO) and all(len(v)<=8 for v in ASSEMBLAGGIO.values())
 _M={'K':CO,'S':'stick','F':'flint','d':QZ,'R':RE,'n':NU,'Q':CU,'P':'gunpowder','I':I,'H':'paper','r':'red_dye'}
 COSTO_MUNI={k:_(*[_M[c] for c in ing]) for k,(_n,_q,ing) in MUNI.items()}
+_c,_n,_p,_g='casings','bullet_cores','primers','gunpowder'
+COSTO_MUNI.update({'9mm':_(_n,_g,_c,_p),'magnum':_((_n,2),_g,_c,_p),'556':_(_n,_g,(_c,2),_p),'762':_((_n,2),(_g,2),(_c,2),_p),'50':_((_n,3),(_g,2),(_c,3),_p),'cal12':_((NU,2),'paper',_g,_c,_p),'40mm':_((I,2),(_g,3),(_c,2),_p),'rocket':_((ST,2),(_g,3),_p,RE)})

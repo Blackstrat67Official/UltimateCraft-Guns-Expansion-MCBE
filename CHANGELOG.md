@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.0
+Needs Minecraft 26.70 or newer.
+- The workbenches have real slots: drag the items in and take the result out, with Minecraft's recipe book. No more windows made of buttons.
+- New Ammunition Lab: casings, bullet cores and primers, then all the ammo, arrows, flares, grenades and explosives.
+- Every weapon is built from its own pieces: 240 pieces and 68 blueprints. The blueprint is not used up.
+- Weapon Mod Bench: drop the weapon in the middle and its attachments, coating or module around it; take them out to remove them.
+- New Weapon Display, for a wall or the top of a block, shows a weapon as it is, attachments and coating included.
+- Attachments, coatings and unique modules are now made at the Gunsmith Parts Bench; some recipes were adjusted to fit nine slots.
+- Weapon Mod Benches placed before this version: break them and place them again if they don't open.
+
 ## 3.0.0
 - The compressed version is now the official one. It keeps the identity of the `[Compressed]` packs: see "Size" in the README before updating a world that used the normal version.
 - Plastic explosive is now a real block, turned to match the wall, floor or ceiling you place it on. Only its owner can take it back, by touching or breaking it. Charges already placed turn into blocks by themselves.

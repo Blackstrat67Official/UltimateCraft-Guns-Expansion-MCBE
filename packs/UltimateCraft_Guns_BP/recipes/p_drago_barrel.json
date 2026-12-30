@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:p_drago_barrel"},"tags":["ucge_parts"],"pattern":["AB"],"key":{"A":{"item":"arsenale:bp_drago"},"B":{"item":"arsenale:heavy_barrel"}},"unlock":{"context":"AlwaysUnlocked"},"result":[{"item":"arsenale:p_drago_barrel","count":1},{"item":"arsenale:bp_drago","count":1}]}}

@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:tk30"},"tags":["ucge_assembly"],"pattern":["A","B","C"],"key":{"A":{"item":"arsenale:p_tk30_slide"},"B":{"item":"arsenale:p_tk30_receiver"},"C":{"item":"arsenale:p_tk30_mag"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:tk30","count":1}}}

@@ -222,3 +222,13 @@ def feritoie(m,x,y,z0,z1,n,h=.34,mat='nero'):
             for t in(1,-1): m.b((s*(x+.012),y+t*(h/2+.035),z),(.03,.07,L*.76),'polimero_grigio',facce=f+['up','down'],bordo=False)
 def anello_cinghia(m,x,y,z,mat='acciaio_medio'):
     m.tubo((x,y,z),.62,.12,.12,mat,'x',8); m.b((x*.8,y+.3,z),(abs(x)*.4+.1,.2,.24),mat)
+
+# ---------------------------------------------------------------- pezzi dell'arma: chi disegna un pezzo ne segna anche il gruppo (lo usa parti_arma.py)
+def _segna(f,gr):
+    def g(m,*a,**k):
+        v=m.gr; m.gr=v or gr
+        try: return f(m,*a,**k)
+        finally: m.gr=v
+    return g
+for _g,_n in(('canna','canna spegnifiamma freno silenziatore bocca mirino_ant'),('calcio','calcio_telescopico calcio_legno'),('impugnatura','impugnatura'),('castello','guardia grilletto mirino_post'),('astina','astina_scanalata'),('caricatore','caricatore_dritto caricatore_curvo caricatore_polimero nastro'),('ottica','punto_rosso olografico cannocchiale')):
+    for _k in _n.split(): globals()[_k]=_segna(globals()[_k],_g)

@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"arsenale:polymer"},"tags":["ucge_parts"],"ingredients":[{"item":"minecraft:dried_kelp"},{"item":"minecraft:dried_kelp"},{"tag":"minecraft:coals"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:polymer","count":2}}}

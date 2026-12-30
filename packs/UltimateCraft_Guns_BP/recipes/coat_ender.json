@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"arsenale:coat_ender"},"tags":["ucge_parts"],"ingredients":[{"item":"minecraft:ender_pearl"},{"item":"minecraft:black_dye"},{"item":"minecraft:iron_nugget"},{"item":"minecraft:iron_nugget"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:coat_ender","count":1}}}

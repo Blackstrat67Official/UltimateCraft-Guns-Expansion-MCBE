@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:sp12"},"tags":["ucge_assembly"],"pattern":["AB ","  C"],"key":{"A":{"item":"arsenale:p_sp12_barrel"},"B":{"item":"arsenale:p_sp12_receiver"},"C":{"item":"arsenale:p_sp12_grip"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:sp12","count":1}}}

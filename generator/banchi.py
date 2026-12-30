@@ -84,6 +84,46 @@ def banco_modifiche(m):
     for i in range(6): m.b((-6.4+i*2.5,16.2,6.5),(1.7,1.9,.7),('arancio','polimero_grigio','rosso','polimero_grigio','arancio','polimero_grigio')[i]); m.b((-6.4+i*2.5,16.6,6.1),(1.1,.5,.1),'bianco',bordo=False)
     m.bb((-3.0,26.9,4.6),(3.0,27.5,7.6),'acciaio_medio'); m.bb((-2.6,26.75,4.8),(2.6,26.95,7.0),'luce_lampada')
 MAT['blu_m']=((44,74,108),.10,.40,.25,'polimero')
+def banco_munizioni(m):
+    """laboratorio: pressa per ricaricare, bossoli, polvere, scatole di cartucce"""
+    MAT.setdefault('vetro_p',((150,176,170),.04,.05,.6,'piatto')); MAT.setdefault('polvere_n',((40,38,36),.3,.1,.05,'piatto'))
+    m.bb((-7.6,0,-7.0),(-5.4,12.2,7.4),'legno_scuro'); m.bb((5.4,0,-7.0),(7.6,12.2,7.4),'legno_scuro'); m.bb((-5.4,.6,6.2),(5.4,12.2,7.0),'legno_scuro'); m.bb((-5.4,1.0,-6.4),(5.4,1.8,6.2),'legno')
+    m.bb((-5.4,9.2,-6.9),(5.4,12.2,-6.3),'legno'); cassetto(m,-5.0,-.2,9.6,11.9,-6.9,'legno_scuro'); cassetto(m,.2,5.0,9.6,11.9,-6.9,'legno_scuro')
+    # sotto: fusti di polvere e cassa di munizioni
+    m.cil((-2.9,4.4,-1.6),4.6,5.2,'rosso_f' if 'rosso_f' in MAT else 'rosso','y',12); m.cil((-2.9,7.1,-1.6),4.8,.4,'acciaio_nero','y',12); m.cil((-2.9,2.0,-1.6),4.8,.4,'acciaio_nero','y',12); m.b((-2.9,4.5,-4.0),(1.7,1.7,.1),'arancio',(0,0,45),bordo=False)
+    m.bb((.4,1.8,-5.0),(5.0,5.6,2.6),'polimero_verde'); m.bb((.3,4.8,-5.1),(5.1,5.9,2.7),'polimero_verde'); m.bb((1.6,3.0,-5.16),(3.8,4.0,-5.0),'ottone',bordo=False); m.bb((2.2,5.9,-2.0),(3.2,6.5,-.4),'acciaio_nero')
+    # piano
+    m.bb((-8,12.2,-8),(8,14,8),'legno_chiaro'); m.bb((-7.98,12.5,-8.07),(7.98,13.4,-7.9),'ottone'); m.bb((-2.2,14,-7.2),(7.2,14.12,-1.4),'tappeto')
+    # pressa a leva
+    m.bb((-7.0,14,-2.6),(-2.8,14.8,3.2),'rosso'); m.bb((-6.4,14.8,1.2),(-3.4,22.6,2.8),'rosso'); m.bb((-6.4,20.8,-2.4),(-3.4,22.8,2.8),'rosso'); m.cil((-4.9,20.2,-.9),1.5,1.4,'cromo','y',12); m.cil((-4.9,19.2,-.9),.9,1.0,'acciaio_medio','y',12)
+    m.cil((-4.9,16.0,-.9),1.2,2.4,'cromo','y',12); m.cil((-4.9,17.3,-.9),2.0,.4,'acciaio','y',12); m.cil((-4.9,18.0,-.9),.62,1.1,'ottone','y',10); m.cil((-4.9,18.7,-.9),.5,.5,'rame_l','y',10)
+    m.b((-2.6,18.4,.2),(.5,6.6,.5),'acciaio_medio',(0,0,-24)); m.cil((-1.25,21.6,.2),1.3,1.3,'polimero','y',10); m.b((-3.4,15.6,.2),(1.6,.6,.6),'acciaio_medio')
+    # tramoggia di polvere sopra la pressa
+    m.cil((-4.9,24.2,-.6),2.2,2.8,'vetro_p','y',12); m.cil((-4.9,23.7,-.6),1.9,1.7,'polvere_n','y',12); m.cil((-4.9,25.8,-.6),2.4,.5,'acciaio_nero','y',12)
+    # vassoio con bossoli, uno pieno e uno da riempire; cartucce finite in fila
+    m.bb((-1.6,14.12,-6.6),(2.6,14.9,-3.6),'legno')
+    for i in range(4):
+        for j in range(3): m.cil((-1.0+i*1.02,15.3,-6.0+j*1.0),.66,1.3,'ottone','y',8); (i+j)%3 and m.cil((-1.0+i*1.02,16.15,-6.0+j*1.0),.5,.5,'rame_l','y',8)
+    for i in range(5): m.cil((3.7+i*.75,15.1,-6.2),.62,1.9,'ottone','y',8); m.cil((3.7+i*.75,16.3,-6.2),.46,.7,'rame_l','y',8)
+    for i in range(4): m.cil((3.9+i*.9,14.95,-4.2),.8,1.6,'rosso','y',8); m.cil((3.9+i*.9,14.3,-4.2),.86,.4,'ottone','y',8)
+    # scatole impilate, bilancia
+    m.bb((3.0,14,1.2),(7.4,16.4,4.0),'carta'); m.bb((3.2,16.4,1.4),(7.2,18.6,3.8),'polimero_verde'); m.bb((3.0,14.7,1.12),(7.4,15.5,1.2),'rosso',bordo=False); m.bb((3.8,17.1,1.32),(6.6,17.9,1.4),'ottone',bordo=False)
+    m.bb((-1.2,14,-.6),(2.0,14.9,2.0),'acciaio_nero'); m.cil((.4,15.3,.7),.4,.8,'acciaio_medio','y',8); m.cil((.4,15.8,.7),2.4,.2,'cromo','y',12); m.cil((.4,15.98,.7),1.5,.24,'polvere_n','y',10); m.bb((-.6,14.25,-.68),(1.4,14.7,-.6),'verde',bordo=False)
+    # pannello con le tabelle dei calibri
+    m.bb((-7.9,14,6.9),(7.9,26,7.7),'legno_scuro'); m.bb((-7.9,25.4,6.6),(7.9,26,7.8),'legno'); m.bb((-.4,17.6,6.72),(7.0,24.8,6.9),'carta')
+    for i,(h,d) in enumerate(((2.0,.62),(2.6,.7),(3.6,.6),(4.4,.8),(5.4,1.0))): x=.6+i*1.36; m.b((x,18.4+h*.36,6.66),(d,h*.72,.1),'ottone',bordo=False); m.b((x,18.4+h*.72+h*.14,6.66),(d*.72,h*.28,.1),'rame_l',bordo=False)
+    for y in(18.0,24.2): m.bb((.0,y,6.68),(6.6,y+.14,6.72),'nero',facce=['north'],bordo=False)
+def espositore(m,muro):
+    """tavola con due ganci (muro) o basetta con due forcelle: l'arma vera la mostra un'entita' (espositore.py)"""
+    if muro:
+        m.bb((-7.6,3.6,6.9),(7.6,12.4,8),'legno_scuro'); m.bb((-7.0,4.2,6.5),(7.0,11.8,6.95),'legno'); m.bb((-2.0,4.6,6.38),(2.0,5.5,6.5),'ottone',bordo=False)
+        for x in(-4.6,4.6): m.bb((x-.75,5.9,6.2),(x+.75,9.4,6.55),'acciaio_nero'); m.bb((x-.4,6.5,2.9),(x+.4,7.2,6.4),'acciaio_nero'); m.bb((x-.4,6.5,2.5),(x+.4,8.4,3.0),'acciaio_nero'); m.bb((x-.5,7.2,3.0),(x+.5,7.4,6.2),'cuoio'); m.vite(x,8.8,6.2,.5) if False else m.cil((x,8.7,6.14),.55,.12,'acciaio_chiaro','z',8)
+    else:
+        m.bb((-7.2,0,-3.2),(7.2,1.3,3.2),'legno_scuro'); m.bb((-6.7,1.3,-2.7),(6.7,1.8,2.7),'legno'); m.bb((-2.0,.35,-3.32),(2.0,1.0,-3.2),'ottone',bordo=False)
+        for x in(-4.6,4.6):
+            m.bb((x-.8,1.8,-1.2),(x+.8,2.3,1.2),'acciaio_nero'); m.bb((x-.4,2.2,-.45),(x+.4,8.6,.45),'acciaio_nero'); m.bb((x-.4,8.5,-1.9),(x+.4,9.2,1.9),'acciaio_nero')
+            for s in(1,-1): m.bb((x-.4,8.6,s*1.9-.25),(x+.4,10.4,s*1.9+.25),'acciaio_nero')
+            m.bb((x-.5,9.2,-1.6),(x+.5,9.4,1.6),'cuoio')
 def bersaglio(m):
     """bersaglio tondo su un telaio di legno; il centro del disco sta a 8.6 pixel da terra"""
     MAT.setdefault('bianco_t',((226,222,210),.10,.15,.10,'polimero')); MAT.setdefault('rosso_t',((186,40,34),.10,.15,.12,'polimero')); MAT.setdefault('giallo_t',((240,196,60),.06,.15,.15,'polimero'))
@@ -95,7 +135,10 @@ def bersaglio(m):
 BANCHI={'range_target':("Range Target",bersaglio,'metal','#C8C4B8',0,(["PRP","PWP","S S"],{'P':'#planks','R':'minecraft:red_dye','W':'minecraft:iron_ingot','S':'minecraft:stick'})),
  'parts_bench':("Gunsmith Parts Bench",banco_parti,'metal','#5A6470',4,(["III","WTW","WRW"],{'I':'minecraft:iron_ingot','W':'#planks','T':'minecraft:crafting_table','R':'minecraft:redstone'})),
  'assembly_bench':("Weapon Assembly Bench",banco_assemblaggio,'wood','#6B4A30',7,(["ILI","WTW","WCW"],{'I':'minecraft:iron_ingot','L':'minecraft:leather','W':'#planks','T':'minecraft:crafting_table','C':'minecraft:chest'})),
- 'mod_bench':("Weapon Mod Bench",banco_modifiche,'metal','#2C4A6C',8,(["IRI","ITI","WCW"],{'I':'minecraft:iron_ingot','R':'minecraft:redstone','W':'#planks','T':'minecraft:crafting_table','C':'minecraft:chest'}))}
+ 'mod_bench':("Weapon Mod Bench",banco_modifiche,'metal','#2C4A6C',8,(["IRI","ITI","WCW"],{'I':'minecraft:iron_ingot','R':'minecraft:redstone','W':'#planks','T':'minecraft:crafting_table','C':'minecraft:chest'})),
+ 'ammo_bench':("Ammunition Lab",banco_munizioni,'wood','#8A6A3C',5,(["CIC","WTW","WGW"],{'C':'minecraft:copper_ingot','I':'minecraft:iron_ingot','W':'#planks','T':'minecraft:crafting_table','G':'minecraft:gunpowder'}))}
+# banchi con la finestra di lavoro del gioco: etichetta delle ricette (ricette.py)
+DI_LAVORO={'parts_bench':'ucge_parts','ammo_bench':'ucge_ammo','assembly_bench':'ucge_assembly'}; CASELLE_MODS=7; NUOVO="1.26.40"   # formato dei blocchi con un contenitore (dalla 26.70)
 def modello_banco(k):
     m=Modello(k); m.info['classe']='banco'; BANCHI[k][1](m); cuoci(m,9,256)
     # i vuoti dell'atlante prendono il colore vicino: da lontano il gioco sfuma la texture e i bordi diventerebbero neri
@@ -115,10 +158,13 @@ def scrivi_banchi(BP,RP,J,PNG,lang):
         m=modello_banco(k); out[k]=m; J(f"{RP}/models/blocks/{k}.geo.json",geo_banco(m,k)); PNG(f"{RP}/textures/blocks/arsenale/{k}.png",m.tex); terr[f"arsenale_{k}"]={"textures":f"textures/blocks/arsenale/{k}"}; suoni[f"arsenale:{k}"]={"sound":suono}; lang.append((f"tile.arsenale:{k}.name",nome))
         J(f"{BP}/blocks/{k}.json",{"format_version":"1.21.100","minecraft:block":{"description":{"identifier":f"arsenale:{k}","menu_category":{"category":"items"},"traits":{"minecraft:placement_direction":{"enabled_states":["minecraft:cardinal_direction"],"y_rotation_offset":180}}},
           "components":{"minecraft:geometry":f"geometry.arsenale.{k}","minecraft:material_instances":{"*":{"texture":f"arsenale_{k}","render_method":"opaque","ambient_occlusion":0.0}},"minecraft:collision_box":{"origin":[-8,0,-8],"size":[16,14,16]},"minecraft:selection_box":{"origin":[-8,0,-8],"size":[16,16,16]},
-            "minecraft:destructible_by_mining":{"seconds_to_destroy":1.5},"minecraft:destructible_by_explosion":{"explosion_resistance":6},"minecraft:light_dampening":0,"minecraft:light_emission":luce,"minecraft:map_color":colore,"arsenale:bench":{}},
+            "minecraft:destructible_by_mining":{"seconds_to_destroy":1.5},"minecraft:destructible_by_explosion":{"explosion_resistance":6},"minecraft:light_dampening":0,"minecraft:light_emission":luce,"minecraft:map_color":colore},
           "permutations":[{"condition":f"q.block_state('minecraft:cardinal_direction') == '{d}'","components":{"minecraft:transformation":{"rotation":[0,r,0]}}} for d,r in(('north',0),('west',90),('south',180),('east',-90))]}})
+        if k in DI_LAVORO: p=f"{BP}/blocks/{k}.json"; j=json.load(open(p)); j['minecraft:block']['components']["minecraft:crafting_table"]={"table_name":nome,"crafting_tags":[DI_LAVORO[k]]}; J(p,j)
+        if k=='mod_bench':
+            p=f"{BP}/blocks/{k}.json"; j=json.load(open(p)); j['format_version']=NUOVO; c=j['minecraft:block']['components']; c['minecraft:collision_box']=[c['minecraft:collision_box']]; c['minecraft:block_entity']={"container":{"slot_count":CASELLE_MODS,"title":nome}}; J(p,j)
         if k=='range_target':
-            p=f"{BP}/blocks/{k}.json"; b=json.load(open(p)); c=b['minecraft:block']['components']; c.pop('arsenale:bench'); c['minecraft:collision_box']=c['minecraft:selection_box']={"origin":[-7,0,-7],"size":[14,16,14]}; c['minecraft:destructible_by_mining']={"seconds_to_destroy":.8}; J(p,b)
+            p=f"{BP}/blocks/{k}.json"; b=json.load(open(p)); c=b['minecraft:block']['components']; c['minecraft:collision_box']=c['minecraft:selection_box']={"origin":[-7,0,-7],"size":[14,16,14]}; c['minecraft:destructible_by_mining']={"seconds_to_destroy":.8}; J(p,b)
         J(f"{BP}/recipes/{k}.json",{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":f"arsenale:{k}"},"tags":["crafting_table"],"pattern":forma,"key":{c:({"tag":"minecraft:planks"} if v=='#planks' else {"item":v}) for c,v in chiavi.items()},"unlock":[{"item":"minecraft:iron_ingot"}],"result":{"item":f"arsenale:{k}","count":1}}})
     J(f"{RP}/textures/terrain_texture.json",{"resource_pack_name":"ultimatecraft_guns","texture_name":"atlas.terrain","padding":8,"num_mip_levels":4,"texture_data":terr}); J(f"{RP}/blocks.json",suoni); return out
 if __name__=='__main__':

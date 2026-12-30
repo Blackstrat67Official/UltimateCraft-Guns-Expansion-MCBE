@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:tempesta"},"tags":["ucge_assembly"],"pattern":["AB"," C"],"key":{"A":{"item":"arsenale:p_tempesta_barrel"},"B":{"item":"arsenale:p_tempesta_receiver"},"C":{"item":"arsenale:p_tempesta_motor"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:tempesta","count":1}}}

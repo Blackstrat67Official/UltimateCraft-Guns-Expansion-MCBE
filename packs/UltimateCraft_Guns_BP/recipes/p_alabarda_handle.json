@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:p_alabarda_handle"},"tags":["ucge_parts"],"pattern":["ABB","B  "],"key":{"A":{"item":"arsenale:bp_alabarda"},"B":{"item":"minecraft:stick"}},"unlock":{"context":"AlwaysUnlocked"},"result":[{"item":"arsenale:p_alabarda_handle","count":1},{"item":"arsenale:bp_alabarda","count":1}]}}

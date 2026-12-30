@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:bow55"},"tags":["ucge_assembly"],"pattern":["A","B","C"],"key":{"A":{"item":"arsenale:p_bow55_limbs"},"B":{"item":"arsenale:p_bow55_riser"},"C":{"item":"arsenale:p_bow55_cams"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:bow55","count":1}}}

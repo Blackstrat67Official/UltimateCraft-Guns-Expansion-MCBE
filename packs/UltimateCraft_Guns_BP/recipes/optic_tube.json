@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"arsenale:optic_tube"},"tags":["ucge_parts"],"ingredients":[{"item":"minecraft:glass"},{"item":"arsenale:circuit_board"},{"item":"minecraft:copper_ingot"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:optic_tube","count":1}}}

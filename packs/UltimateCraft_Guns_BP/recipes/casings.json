@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"arsenale:casings"},"tags":["ucge_ammo"],"ingredients":[{"item":"arsenale:brass_ingot"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:casings","count":4}}}

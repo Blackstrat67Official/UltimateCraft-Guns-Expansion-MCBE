@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shapeless":{"description":{"identifier":"arsenale:short_barrel"},"tags":["ucge_parts"],"ingredients":[{"item":"arsenale:steel_ingot"}],"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:short_barrel","count":1}}}

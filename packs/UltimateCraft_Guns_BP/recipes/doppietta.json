@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:doppietta"},"tags":["ucge_assembly"],"pattern":["ABC"],"key":{"A":{"item":"arsenale:p_doppietta_barrel"},"B":{"item":"arsenale:p_doppietta_receiver"},"C":{"item":"arsenale:p_doppietta_stock"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:doppietta","count":1}}}

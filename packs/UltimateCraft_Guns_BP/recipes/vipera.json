@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:vipera"},"tags":["ucge_assembly"],"pattern":["A","B","C"],"key":{"A":{"item":"arsenale:p_vipera_slide"},"B":{"item":"arsenale:p_vipera_receiver"},"C":{"item":"arsenale:p_vipera_mag"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:vipera","count":1}}}

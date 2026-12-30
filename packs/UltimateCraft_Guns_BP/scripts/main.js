@@ -3,6 +3,7 @@ import { world, system, EquipmentSlot, EntityDamageCause, GameMode, ItemStack, M
 import { GUNS, MELEE, AMMO, EXPLOSIONS, GEAR, VESTS, MODS, SKINS, UNIQUES, SPECIAL_AMMO, SPECIAL_ROUNDS, BINOCULARS, SOUND_LEAD, GRENADES, MEDICINE, MATERIALS, TITANIUM, MASTERY } from "./config.js";
 import { parse, statsOf, bladeOf, hudOf } from "./mods.js";
 import { registerBenches, pointsAtBench } from "./benches.js";
+import { registerDisplays } from "./displays.js";
 import { perksOf, shieldFromBlast, bar, switchGoggles } from "./gear.js";
 import { setupGrenades, throwGrenade, countGrenades, burnGround } from "./grenades.js";
 import { setupCharges, placeCharge, showCharges, isDetonator, detonate, showDetonator, pointCharges } from "./charges.js";
@@ -802,9 +803,10 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 world.beforeEvents.playerLeave.subscribe(({ player }) => { const s = states.get(player.id); if (s && GUNS[s.weapon]) attempt(() => player.setDynamicProperty(`colpi_${s.weapon}`, s.rounds[s.weapon])); states.delete(player.id); });
 
 // ---------------------------------------------------------------- /ucge:kit <category>
+registerDisplays({ playSound });
 registerBenches({ playSound, isCreative, beforeOpen(p) { const s = stateOf(p); s.held = false; s.tapped = s.burst = -999; } });
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
-  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee", "benches", "gear", "binoculars", "attachments", "coatings", "uniques", "ammo", "grenades", "medical", "materials", "manual"];
+  const categories = [...new Set(Object.values(GUNS).map((g) => g.group)), "melee", "benches", "gear", "binoculars", "attachments", "coatings", "uniques", "ammo", "grenades", "medical", "materials", "blueprints", "manual"];
   r.registerEnum("ucge:category", categories);
   r.registerCommand({ name: "ucge:settings", description: "Opens the settings of the Guns Expansion", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false }, (origin) => {
     const p = /** @type {import("@minecraft/server").Player} */ (origin.sourceEntity); if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "This command must be run by a player" };
@@ -818,11 +820,12 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: r }) => {
     const p = /** @type {import("@minecraft/server").Player} */ (origin.sourceEntity); if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "This command must be run by a player" };
     system.run(() => {
       const give = (t, n = 1) => { const left = p.getComponent("minecraft:inventory").container.addItem(new ItemStack(NS + t, n)); if (left) p.dimension.spawnItem(left, p.location); };
-      if (category === "benches") return ["parts_bench", "assembly_bench", "mod_bench", "range_target"].forEach((k) => give(k));
+      if (category === "benches") return ["parts_bench", "ammo_bench", "assembly_bench", "mod_bench", "weapon_display", "range_target"].forEach((k) => give(k));
       if (category === "attachments") return Object.keys(MODS).forEach((k) => give(k));
       if (category === "grenades") { Object.keys(GRENADES).forEach((k) => give(k, 16)); give("detonator", 1); return; }
       if (category === "medical") return Object.keys(MEDICINE).forEach((k) => give(k, 16));
       if (category === "materials") return MATERIALS.forEach((k) => give(k, 64));
+      if (category === "blueprints") return [...Object.keys(GUNS), ...Object.keys(MELEE)].forEach((k) => give(`bp_${k}`));
       if (category === "manual") return give("field_manual");
       if (category === "ammo") return [...Object.keys(AMMO).map((k) => `muni_${k}`), ...Object.keys(SPECIAL_AMMO), ...Object.keys(SPECIAL_ROUNDS)].forEach((k) => give(k, k === "muni_rocket" || SPECIAL_AMMO[k] || k === "fl_supply" ? 16 : 64));
       if (category === "binoculars") return Object.keys(BINOCULARS).forEach((k) => give(k));

@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"arsenale:tri12"},"tags":["ucge_assembly"],"pattern":["AB ","  C"],"key":{"A":{"item":"arsenale:p_tri12_barrel"},"B":{"item":"arsenale:p_tri12_receiver"},"C":{"item":"arsenale:p_tri12_grip"}},"unlock":{"context":"AlwaysUnlocked"},"result":{"item":"arsenale:tri12","count":1}}}

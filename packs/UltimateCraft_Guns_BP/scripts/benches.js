@@ -1,183 +1,170 @@
-// UltimateCraft: Guns Expansion - workbenches. The recipes are in scripts/recipes.js
-// The window is an ActionFormData drawn by ui/server_form.json: every button has a fixed place, given by its position in the list (SLOT)
-import { system, world, ItemStack } from "@minecraft/server";
-import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
-import { BENCHES, MATERIALS } from "./recipes.js";
-import { GUNS, MELEE, MODS, AMMO, SKINS, UNIQUES } from "./config.js";
-import { parse, itemOf, fits as modFits, hasSlot, mounted, withMod, statsOf, bladeOf, bars, nameOf, SLOTS, SKIN_SLOT } from "./mods.js";
+// UltimateCraft: Guns Expansion - the Weapon Mod Bench. Its slots are the container of the block itself, drawn around the weapon by ui/data_driven_container_screen.json
+// Slot 0 holds the weapon. While someone has the bench open, slots 1-6 show what is mounted on it, as items marked "Mounted" that can be taken out:
+// taking one out removes it from the weapon, dropping one in mounts it. When the bench closes those copies go away and only the weapon stays inside
+import { world, system, ItemStack } from "@minecraft/server";
+import { GUNS, MELEE, MODS, SKINS, UNIQUES } from "./config.js";
+import { parse, itemOf, fits, mounted, withMod, nameOf, SKIN_SLOT } from "./mods.js";
 
-const TITLE = "§u§c§g§e", SELECTED = "§0§1", READY = "§0§2", LOCKED = "§0§3"; // invisible marks read by the window
-const TABS = 8, CELLS = 20, COSTS = 8;
-const SLOT = { tab: 0, cell: 8, craft: 28, craftMany: 29, result: 30, name: 31, statNames: 32, statValues: 33, about: 34, category: 35, cost: 36, message: 44, total: 45 };
-const MAX_BATCH = 8;
-const open = new Set();
+const BENCH = "arsenale:mod_bench", NS = "arsenale:", MARK = "§r§8Mounted";
+const SLOT = { weapon: 0, optic: 1, muzzle: 2, rail: 3, magazine: 4, coating: 5, module: 6, total: 7 };
 /** @type {{ playSound: Function, isCreative: Function, beforeOpen: Function }} */
 let game;
+/** @type {Map<string, any>} benches open now */
+const open = new Map();
+/** pieces that went away together with the weapon they were on: player id -> Map(piece -> how many) */
+const debts = new Map();
+/** players who used a bench: their "Mounted" pieces are turned back into plain ones */
+const recent = new Map();
 
-const benchOf = (typeId) => (typeId?.startsWith("arsenale:") ? BENCHES[typeId.slice(9)] : undefined);
-export function pointsAtBench(p) {
-  if (open.has(p.id)) return true; if (p.isSneaking) return false;
-  try { return !!benchOf(p.getBlockFromViewDirection({ maxDistance: 6 })?.block.typeId); } catch { return false; }
-}
+const isWeapon = (it) => { const w = parse(it?.typeId); return !!(GUNS[w.id] || MELEE[w.id]); };
+const marked = (it) => !!it && it.getLore()[0] === MARK;
+const plainId = (it) => it.typeId.slice(NS.length);
+const piece = (id, mark = false) => { const it = new ItemStack(NS + id, 1); if (mark) it.setLore([MARK]); return it; };
+const bag = (p) => p.getComponent("minecraft:inventory")?.container;
+const keyOf = (block) => `${block.dimension.id}|${block.x}|${block.y}|${block.z}`;
+const boxOf = (block) => block.isValid && block.typeId === BENCH ? block.getComponent("minecraft:inventory")?.container : undefined;
 
-// ---------------------------------------------------------------- inventory
-const fits = (material, typeId) => material.items ? material.items.includes(typeId) : typeId.startsWith("minecraft:") && typeId.endsWith(material.suffix);
-const container = (p) => p.getComponent("minecraft:inventory")?.container;
-function count(p, material) {
-  const c = container(p); let n = 0; if (!c) return 0;
-  for (let i = 0; i < c.size; i++) { const it = c.getItem(i); if (it && fits(material, it.typeId)) n += it.amount; }
-  return n;
+/** what is on a weapon, one entry for each slot of the bench */
+function worn(w) {
+  const list = Array(SLOT.total).fill(""); if (!w.id) return list;
+  if (w.unique) { list[SLOT.module] = UNIQUES[w.unique].module; return list; }
+  if (GUNS[w.id]) mounted(w.id, w.code).forEach((k, i) => { list[SLOT.optic + i] = k; });
+  if (w.skin) list[SLOT.coating] = SKINS[w.skin].item; return list;
 }
-function take(p, material, amount) {
-  const c = container(p);
-  for (let i = 0; i < c.size && amount > 0; i++) {
-    const it = c.getItem(i); if (!it || !fits(material, it.typeId)) continue;
-    if (it.amount <= amount) { amount -= it.amount; c.setItem(i, undefined); } else { it.amount -= amount; amount = 0; c.setItem(i, it); }
-  }
+/** @returns {{ slot: number, value: number } | undefined} where a piece goes on this weapon */
+function placeOf(w, id) {
+  if (w.unique) return undefined;
+  if (MODS[id]) return GUNS[w.id] && fits(w.id, id) ? { slot: SLOT.optic + MODS[id].slot, value: MODS[id].index } : undefined;
+  const skin = Object.keys(SKINS).find((n) => SKINS[n].item === id); if (skin) return { slot: SLOT.coating, value: Number(skin) };
+  const unique = Object.keys(UNIQUES).find((n) => UNIQUES[n].module === id && UNIQUES[n].weapon === w.id); return unique ? { slot: SLOT.module, value: Number(unique) } : undefined;
 }
-function give(p, typeId, amount) {
-  while (amount > 0) {
-    const it = new ItemStack(typeId, 1); it.amount = Math.min(amount, it.maxAmount); amount -= it.amount;
-    const left = container(p)?.addItem(it); if (left) p.dimension.spawnItem(left, p.location);
-  }
-}
-const craftable = (p, recipe) => game.isCreative(p) ? MAX_BATCH : Math.min(MAX_BATCH, ...recipe.cost.map(([m, n]) => Math.floor(count(p, MATERIALS[m]) / n)));
-
-// ---------------------------------------------------------------- window
-// colors: §2 green, §4 dark red; everything else keeps the dark grey of the vanilla containers
-const bar = (v) => { const n = Math.max(1, Math.min(24, Math.round(v * 24))); return `§2${"|".repeat(n)}§8${".".repeat(24 - n)}`; };
-function buildForm(p, bench, view) {
-  const tab = bench.tabs[view.tab], recipe = tab.recipes[view.cell], creative = game.isCreative(p), able = craftable(p, recipe), stats = recipe.stats ?? [];
-  const slots = Array.from({ length: SLOT.total }, () => ["", undefined]);
-  bench.tabs.forEach((t, i) => { slots[SLOT.tab + i] = [t.name + (i === view.tab ? SELECTED : ""), t.icon]; });
-  tab.recipes.forEach((r, i) => { slots[SLOT.cell + i] = [r.name + (i === view.cell ? SELECTED : "") + (craftable(p, r) ? READY : ""), r.icon]; });
-  slots[SLOT.craft] = [(recipe.count > 1 ? `CRAFT x${recipe.count}` : "CRAFT") + (able ? "" : LOCKED)];
-  if (able > 1 && !recipe.stats) slots[SLOT.craftMany] = [`x${able * recipe.count}`];
-  slots[SLOT.result] = [recipe.name + (able ? READY : ""), recipe.icon];
-  slots[SLOT.name] = [recipe.name]; slots[SLOT.about] = [recipe.about]; slots[SLOT.statNames] = [stats.map((s) => s[0]).join("\n")]; slots[SLOT.statValues] = [stats.map((s) => bar(s[1])).join("\n")];
-  slots[SLOT.category] = [tab.name]; slots[SLOT.message] = [view.message];
-  recipe.cost.forEach(([m, n], i) => { const have = count(p, MATERIALS[m]); slots[SLOT.cost + i] = [`${creative || have >= n ? "§2" : "§4"}${creative ? n : Math.min(have, 99)}/${n}`, MATERIALS[m].icon]; });
-  const form = new ActionFormData().title(TITLE + bench.theme).body(`${bench.name}: ${recipe.name}`);
-  for (const [label, icon] of slots) form.button(label, icon);
-  return form;
-}
-// ---------------------------------------------------------------- attachments and coatings
-// the same places of the window, used differently: first two rows = weapons carried, last two = attachments that fit, coatings and unique modules
-// a unique module turns the plain weapon into another one, that takes nothing else; taking it off gives the plain weapon back
-const WEAPON_CELLS = 10, UNIQUE_SLOT = 5;
-function carriedWeapons(p) {
-  const c = container(p), list = []; if (!c) return list;
-  for (let i = 0; i < c.size && list.length < WEAPON_CELLS; i++) { const w = parse(c.getItem(i)?.typeId); if (GUNS[w.id] || MELEE[w.id]) list.push({ slot: i, ...w }); }
-  return list;
-}
-const has = (p, id) => count(p, { items: [`arsenale:${id}`] }) > 0;
-/** @returns {{ item: string, name: string, slot: number, value: number }[]} what the player carries that goes on this weapon */
-function carriedPieces(p, { id, unique }) {
-  if (unique) return []; const modules = Object.entries(UNIQUES).filter(([, u]) => u.weapon === id && has(p, u.module)).map(([n, u]) => ({ item: u.module, name: u.moduleName, slot: UNIQUE_SLOT, value: Number(n) }));
-  const coats = Object.entries(SKINS).filter(([, s]) => has(p, s.item)).map(([n, s]) => ({ item: s.item, name: s.name, slot: SKIN_SLOT, value: Number(n) }));
-  const mods = Object.keys(MODS).filter((k) => modFits(id, k) && has(p, k)).map((k) => ({ item: k, name: MODS[k].name, slot: MODS[k].slot, value: MODS[k].index }));
-  return [...modules, ...coats, ...mods].slice(0, CELLS - WEAPON_CELLS);
-}
-/** what is on the weapon now, one place per slot */
-const wornBy = (w) => w.unique ? ["", "", "", "", UNIQUES[w.unique].module] : [...(GUNS[w.id] ? mounted(w.id, w.code) : ["", "", "", ""]), w.skin ? SKINS[w.skin].item : ""];
-const takes = ({ id, unique }, slot) => unique ? slot === SKIN_SLOT : slot === SKIN_SLOT || (!!GUNS[id] && hasSlot(id, slot));
-const iconOf = (w) => `textures/items/arsenale/${w.id}${w.unique ? `_u${w.unique}` : (w.code === "0000" ? "" : "_mod") + (w.skin ? `_s${w.skin}` : "")}`;
-const labelOf = (w) => nameOf(w.id, w.skin, w.unique);
-const pieceName = (item) => MODS[item]?.name ?? Object.values(SKINS).find((s) => s.item === item)?.name ?? "";
-const describe = (w) => { if (w.unique) return UNIQUES[w.unique].short; if (!GUNS[w.id]) return "A melee weapon takes a coating only."; const g = statsOf(w.id, w.code); return `${g.magazine} rounds, ${AMMO[g.ammo]}`; };
-const meleeBars = (w) => { const b = bladeOf(w.id, w.unique); return [["Damage", Math.min(1, b.damage / 14)], ["Special", Math.max(.1, 1 - b.cooldown / 10)]]; };
-function buildInstallForm(p, bench, view) {
-  const weapons = carriedWeapons(p); view.cell = Math.max(0, Math.min(view.cell, weapons.length - 1)); const w = weapons[view.cell];
-  const slots = Array.from({ length: SLOT.total }, () => ["", undefined]);
-  bench.tabs.forEach((t, i) => { slots[SLOT.tab + i] = [t.name + (i === view.tab ? SELECTED : ""), t.icon]; });
-  slots[SLOT.category] = ["Your weapons"]; slots[SLOT.message] = [w ? view.message : "Carry a weapon to modify it here."];
-  weapons.forEach((g, i) => { slots[SLOT.cell + i] = [labelOf(g) + (i === view.cell ? SELECTED : ""), iconOf(g)]; });
-  if (w) {
-    const list = GUNS[w.id] ? bars(statsOf(w.id, w.code, w.unique)) : meleeBars(w);
-    slots[SLOT.about] = [w.unique ? "Nothing fits this one" : "Pieces you carry"]; slots[SLOT.result] = [labelOf(w), `textures/ui/ucge/${w.id}${w.unique ? `_u${w.unique}` : w.skin ? `_s${w.skin}` : ""}`]; slots[SLOT.name] = [labelOf(w)];
-    carriedPieces(p, w).forEach((k, i) => { slots[SLOT.cell + WEAPON_CELLS + i] = [k.name, `textures/items/arsenale/${k.item}`]; });
-    wornBy(w).forEach((k, i) => { slots[SLOT.cost + i] = [(w.unique && i === SKIN_SLOT ? "Module" : SLOTS[i]) + (takes(w, i) ? "" : LOCKED), k ? `textures/items/arsenale/${k}` : undefined]; });
-    slots[SLOT.statNames] = [list.map((s) => s[0]).join("\n")]; slots[SLOT.statValues] = [list.map((s) => bar(s[1])).join("\n")];
-  }
-  const form = new ActionFormData().title(TITLE + bench.install).body(`${bench.name}${w ? `: ${labelOf(w)}` : ""}`);
-  for (const [label, icon] of slots) form.button(label, icon);
-  return form;
-}
-/** changes one slot of a weapon: a different item takes its place, with the same name, wear and enchantments */
-function change(p, w, slot, value, unique = 0) {
-  const c = container(p), old = c.getItem(w.slot); if (!old || parse(old.typeId).id !== w.id) return false;
-  const code = slot === SKIN_SLOT ? w.code : withMod(w.code, slot, value), skin = slot === SKIN_SLOT ? value : w.skin;
+/** the slot of a piece without a weapon on the bench */
+const homeOf = (id) => MODS[id] ? SLOT.optic + MODS[id].slot : Object.values(SKINS).some((s) => s.item === id) ? SLOT.coating : Object.values(UNIQUES).some((u) => u.module === id) ? SLOT.module : -1;
+/** the same weapon with one slot changed: name, wear and enchantments stay */
+function changed(old, w, slot, value) {
+  const code = slot >= SLOT.optic && slot <= SLOT.magazine ? withMod(w.code, slot - SLOT.optic, value) : slot === SLOT.module ? "0000" : w.code, skin = slot === SLOT.coating ? value : slot === SLOT.module ? 0 : w.skin, unique = slot === SLOT.module ? value : 0;
   const fresh = new ItemStack(itemOf(w.id, code, skin, unique), 1); if (old.nameTag) fresh.nameTag = old.nameTag;
   if (unique) fresh.setLore(["§6Unique weapon", ...UNIQUES[unique].lore.map((x) => `§7${x}`)]); else if (GUNS[w.id]) fresh.setLore(mounted(w.id, code).filter(Boolean).map((k) => `§7${MODS[k].name}`)); else fresh.setLore(w.unique ? [] : old.getLore());
   const wear = old.getComponent("minecraft:durability"), wearNow = fresh.getComponent("minecraft:durability"); if (wear && wearNow) wearNow.damage = Math.min(wear.damage, wearNow.maxDurability - 1);
   const spells = old.getComponent("minecraft:enchantable")?.getEnchantments() ?? []; if (spells.length) fresh.getComponent("minecraft:enchantable")?.addEnchantments(spells);
-  fresh.keepOnDeath = old.keepOnDeath; fresh.lockMode = old.lockMode; c.setItem(w.slot, fresh); return true;
+  fresh.keepOnDeath = old.keepOnDeath; fresh.lockMode = old.lockMode; return fresh;
 }
-/** @returns {string} what happened; starts with §2 when something changed */
-function pressInstall(p, view, n) {
-  const weapons = carriedWeapons(p), w = weapons[view.cell], cell = n - SLOT.cell;
-  if (cell >= 0 && cell < WEAPON_CELLS) { if (weapons[cell]) { view.cell = cell; return describe(weapons[cell]); } return view.message; }
-  if (!w) return "";
-  if (cell >= WEAPON_CELLS && cell < CELLS) {
-    const k = carriedPieces(p, w)[cell - WEAPON_CELLS]; if (!k) return view.message;
-    if (k.slot === UNIQUE_SLOT) { // what was on the plain weapon goes back to the inventory
-      const worn = wornBy(w).filter(Boolean); if (!change(p, w, SKIN_SLOT, 0, k.value)) return "";
-      take(p, { items: [`arsenale:${k.item}`] }, 1); for (const x of worn) give(p, `arsenale:${x}`, 1); return `§2Unique weapon ready: ${UNIQUES[k.value].name}`;
+function giveBack(s, it) {
+  const p = s.viewers.find((v) => v.isValid); if (marked(it)) it.setLore([]);
+  const left = p ? bag(p)?.addItem(it) : it; if (left) s.block.dimension.spawnItem(left, p ? p.location : s.block.center());
+}
+const owe = (s, id) => { for (const p of s.viewers) { const m = debts.get(p.id) ?? new Map(); m.set(id, (m.get(id) ?? 0) + 1); debts.set(p.id, m); break; } };
+/** a copy that left with its weapon and comes back alone: it is worth nothing */
+function pays(s, it) {
+  if (!marked(it)) return false; const id = plainId(it);
+  for (const p of s.viewers) { const m = debts.get(p.id), n = m?.get(id) ?? 0; if (n > 0) { if (n > 1) m.set(id, n - 1); else m.delete(id); return true; } } return false;
+}
+const say = (s, text) => { for (const p of s.viewers) if (p.isValid) p.onScreenDisplay.setActionBar(text); };
+const sound = (s, name) => { const p = s.viewers.find((v) => v.isValid); if (p) game.playSound(p, name, .8); };
+
+/** writes in slots 1-6 what the weapon wears; pieces waiting there for no reason go back to the player */
+function layOut(s, c, w) {
+  const list = worn(w); s.type = c.getItem(0)?.typeId ?? ""; s.list = list;
+  for (let i = 1; i < SLOT.total; i++) {
+    const it = c.getItem(i), id = list[i];
+    if (it && !(marked(it) && plainId(it) === id)) { if (!marked(it)) giveBack(s, it); c.setItem(i, undefined); }
+    if (id && !(it && marked(it) && plainId(it) === id)) c.setItem(i, piece(id, true));
+  }
+}
+/** takes the copies away: the weapon is alone in the bench, or there is no weapon at all */
+function clearCopies(c) { for (let i = 1; i < SLOT.total; i++) if (marked(c.getItem(i))) c.setItem(i, undefined); }
+
+/** the weapon was taken out with everything it wears: its copies go too, wherever they are */
+function retire(s, c) {
+  for (const id of s.list.filter(Boolean)) {
+    const i = Array.from({ length: SLOT.total }, (_, k) => k).find((k) => { const it = c.getItem(k); return marked(it) && plainId(it) === id; });
+    if (i === undefined) owe(s, id); else c.setItem(i, undefined);
+  }
+}
+function step(s) {
+  const c = boxOf(s.block); if (!c) return false;
+  let top = c.getItem(SLOT.weapon);
+  // the weapon can be dropped in any slot
+  if (!isWeapon(top)) for (let i = 1; i < SLOT.total; i++) {
+    const it = c.getItem(i); if (!isWeapon(it)) continue;
+    c.setItem(i, undefined); if (top) giveBack(s, top); c.setItem(SLOT.weapon, it); top = it; break;
+  }
+  if (!isWeapon(top)) {
+    if (s.type) { retire(s, c); s.type = ""; s.list = worn({ id: "" }); }
+    for (let i = 0; i < SLOT.total; i++) { // pieces may wait here for a weapon
+      const it = c.getItem(i); if (!it) continue; const home = homeOf(plainId(it)); if (it.typeId.startsWith(NS) && home === i && !marked(it)) continue;
+      c.setItem(i, undefined); if (pays(s, it)) continue; if (it.typeId.startsWith(NS) && home > 0 && !c.getItem(home)) { it.setLore([]); c.setItem(home, it); } else giveBack(s, it);
     }
-    const old = wornBy(w)[k.slot]; if (old === k.item) return `${k.name} is already on this weapon.`;
-    if (!change(p, w, k.slot, k.value)) return "";
-    take(p, { items: [`arsenale:${k.item}`] }, 1); if (old) give(p, `arsenale:${old}`, 1);
-    return k.slot === SKIN_SLOT ? `§2Painted ${k.name}` : `§2Mounted ${k.name}`;
+    return true;
   }
-  const slot = n - SLOT.cost;
-  if (slot >= 0 && slot < SLOTS.length) {
-    const k = wornBy(w)[slot]; if (w.unique && !k) return "A unique weapon cannot be changed. Tap its module to take it off.";
-    if (!k) return slot === SKIN_SLOT ? "Skin: factory finish. Tap a coating on the left." : takes(w, slot) ? `${SLOTS[slot]}: empty. Tap an attachment on the left.` : `This weapon has no ${SLOTS[slot].toLowerCase()} slot.`;
-    if (!change(p, w, slot, 0)) return ""; give(p, `arsenale:${k}`, 1); return `§2Removed ${w.unique ? UNIQUES[w.unique].moduleName : pieceName(k)}`;
+  let w = parse(top.typeId), waiting = [];
+  if (top.typeId !== s.type) { // another weapon: the copies of the one before go away, the pieces that wait are mounted below
+    if (s.type) retire(s, c); for (let i = 1; i < SLOT.total; i++) { const it = c.getItem(i); if (it) { waiting.push(it); c.setItem(i, undefined); } }
+    layOut(s, c, w);
   }
-  return view.message;
+  let news = false;
+  for (let i = 1; i < SLOT.total; i++) { // copies taken out, pieces dropped in
+    const it = c.getItem(i), was = s.list[i]; if (it ? marked(it) && plainId(it) === was : !was) continue;
+    if (it) { waiting.push(it); c.setItem(i, undefined); }
+    if (was) { top = changed(top, w, i, 0); w = parse(top.typeId); news = true; sound(s, "arsenale.via_bolt"); }
+  }
+  for (const it of waiting) {
+    if (pays(s, it)) continue;
+    const id = it.typeId.startsWith(NS) ? plainId(it) : "", to = id ? placeOf(w, id) : undefined;
+    if (!to) { giveBack(s, it); say(s, isWeapon(it) ? "§7One weapon at a time" : `§7This does not fit the ${nameOf(w.id, 0, w.unique)}`); sound(s, "arsenale.vuoto"); continue; }
+    const before = worn(w); if (before[to.slot] === id) { giveBack(s, it); continue; }
+    top = changed(top, w, to.slot, to.value); w = parse(top.typeId); news = true;
+    (to.slot === SLOT.module ? before.filter(Boolean) : [before[to.slot]]).forEach((k) => { if (k) giveBack(s, piece(k)); });
+    if (it.amount > 1) { it.amount -= 1; giveBack(s, it); }
+    sound(s, to.slot === SLOT.module ? "arsenale.dono" : to.slot === SLOT.coating ? "arsenale.spruzzo" : "arsenale.dentro_bolt");
+  }
+  if (news) { c.setItem(SLOT.weapon, top); layOut(s, c, w); }
+  return true;
 }
-function craft(p, recipe, times) {
-  if (craftable(p, recipe) < times) {
-    const missing = recipe.cost.filter(([m, n]) => count(p, MATERIALS[m]) < n).map(([m, n]) => `${n - count(p, MATERIALS[m])} ${MATERIALS[m].name}`);
-    game.playSound(p, "arsenale.vuoto", .7); return `§4Missing: ${missing.slice(0, 2).join(", ")}${missing.length > 2 ? ` and ${missing.length - 2} more` : ""}`;
+/** "Mounted" pieces in the bag become plain ones, or disappear if they left together with their weapon */
+function tidy(p) {
+  const c = bag(p); if (!c) return; const owed = debts.get(p.id);
+  for (let i = 0; i < c.size; i++) {
+    const it = c.getItem(i); if (!marked(it)) continue; const id = plainId(it), n = owed?.get(id) ?? 0; c.setItem(i, undefined);
+    if (n > 0) { if (n > 1) owed.set(id, n - 1); else owed.delete(id); continue; }
+    it.setLore([]); const left = c.addItem(it); if (left) p.dimension.spawnItem(left, p.location);
   }
-  if (!game.isCreative(p)) for (const [m, n] of recipe.cost) take(p, MATERIALS[m], n * times);
-  give(p, `arsenale:${recipe.id}`, recipe.count * times);
-  const amount = recipe.count * times; return `§2Crafted ${amount > 1 ? `${amount} x ` : ""}${recipe.name}`;
+  if (owed && !owed.size) debts.delete(p.id);
 }
-const pause = (ticks) => new Promise((done) => system.runTimeout(() => done(undefined), ticks));
-async function openBench(p, block, bench) {
-  if (open.has(p.id)) return; open.add(p.id); game.beforeOpen(p);
-  const first = bench.tabs[0].install ? "Tap a piece on the left to put it on, tap a slot to take it off." : bench.hint, view = { tab: 0, cell: 0, message: first }, { typeId, dimension } = block, centre = block.center();
-  try {
-    for (let busy = 0; p.isValid;) {
-      const answer = await (bench.tabs[view.tab].install ? buildInstallForm : buildForm)(p, bench, view).show(p);
-      if (!p.isValid) return;
-      if (answer.canceled) { if (answer.cancelationReason !== FormCancelationReason.UserBusy || ++busy > 20) return; await pause(4); continue; }
-      busy = 0;
-      const gone = !block.isValid || block.typeId !== typeId || p.dimension.id !== dimension.id || Math.hypot(p.location.x - centre.x, p.location.y - centre.y, p.location.z - centre.z) > 8;
-      if (gone) return;
-      const n = answer.selection ?? -1, tab = bench.tabs[view.tab], recipe = tab.recipes[view.cell];
-      if (n < SLOT.tab + TABS) { if (bench.tabs[n]) { view.tab = n; view.cell = 0; view.message = bench.tabs[n].install ? first : bench.hint; } }
-      else if (tab.install) {
-        view.message = pressInstall(p, view, n);
-        if (view.message.startsWith("§2")) game.playSound(p, view.message.startsWith("§2Unique") ? "arsenale.dono" : view.message.startsWith("§2Painted") ? "arsenale.spruzzo" : view.message.startsWith("§2Mounted") ? bench.sounds[1] : bench.sounds[0], .8);
-      }
-      else if (n < SLOT.cell + CELLS) { if (tab.recipes[n - SLOT.cell]) { view.cell = n - SLOT.cell; view.message = bench.hint; } }
-      else if (n >= SLOT.cost && n < SLOT.cost + COSTS && recipe.cost[n - SLOT.cost]) { const [m, need] = recipe.cost[n - SLOT.cost]; view.message = `${MATERIALS[m].name}\nYou have ${count(p, MATERIALS[m])}, you need ${need}`; }
-      else if (n === SLOT.craft || n === SLOT.craftMany) {
-        view.message = craft(p, recipe, n === SLOT.craft ? 1 : Math.max(1, craftable(p, recipe)));
-        if (view.message.startsWith("§2")) for (const [i, sound] of bench.sounds.entries()) system.runTimeout(() => { if (p.isValid) game.playSound(p, sound, .7); }, i * 6);
-      }
-    }
-  } catch (e) { if (p.isValid) console.warn(`[UltimateCraft Guns] bench window: ${e}`); }
-  finally { open.delete(p.id); }
+/** copies that fell on the ground because the bench broke while it was open */
+function sweepDrops(dim, at) {
+  for (const e of dim.getEntities({ type: "minecraft:item", location: at, maxDistance: 4 })) if (marked(e.getComponent("minecraft:item")?.itemStack)) e.remove();
+}
+function close(key, s) { open.delete(key); const c = boxOf(s.block); if (c) clearCopies(c); else sweepDrops(s.dimension, s.at); }
+
+const TABLES = new Set(["parts_bench", "ammo_bench", "assembly_bench", "mod_bench", "weapon_display"].map((k) => NS + k));
+/** a tap on a bench or on a weapon display is not a shot */
+export function pointsAtBench(p) {
+  if (p.isSneaking) return false; try { return TABLES.has(p.getBlockFromViewDirection({ maxDistance: 6 })?.block.typeId ?? ""); } catch { return false; }
 }
 export function registerBenches(tools) {
   game = tools;
-  system.beforeEvents.startup.subscribe(({ blockComponentRegistry: r }) => r.registerCustomComponent("arsenale:bench", {
-    onPlayerInteract({ player, block }) { const bench = benchOf(block.typeId); if (player && bench) system.run(() => { openBench(player, block, bench); }); },
-  }));
-  world.beforeEvents.playerLeave.subscribe(({ player }) => { open.delete(player.id); });
+  world.afterEvents.blockContainerOpened.subscribe(({ block, openSource }) => {
+    const p = openSource.entity; if (p?.typeId !== "minecraft:player" || block.typeId !== BENCH) return;
+    game.beforeOpen(p); recent.set(p.id, system.currentTick); const key = keyOf(block); let s = open.get(key);
+    if (!s) { s = { block, dimension: block.dimension, at: block.center(), viewers: [], type: "", list: worn({ id: "" }) }; open.set(key, s); const c = boxOf(block); if (c) clearCopies(c); }
+    s.viewers = [...s.viewers.filter((v) => v.isValid && v.id !== p.id), p];
+  });
+  world.afterEvents.blockContainerClosed.subscribe(({ block, closeSource }) => {
+    const key = keyOf(block), s = open.get(key); if (!s) return; recent.set(closeSource.entity?.id, system.currentTick);
+    try { step(s); } catch { /* the block is gone */ }
+    s.viewers = closeSource.entity ? s.viewers.filter((v) => v.isValid && v.id !== closeSource.entity.id) : []; if (!s.viewers.length) close(key, s);
+  });
+  system.runInterval(() => {
+    for (const [key, s] of open) {
+      s.viewers = s.viewers.filter((v) => v.isValid && Math.hypot(v.location.x - s.at.x, v.location.y - s.at.y, v.location.z - s.at.z) < 12);
+      let there = false; try { there = step(s); } catch (e) { console.warn(`[UltimateCraft Guns] mod bench: ${e}`); }
+      if (!there || !s.viewers.length) close(key, s);
+    }
+  }, 1);
+  system.runInterval(() => { // until a minute after the bench was used
+    if (!recent.size) return; for (const p of world.getAllPlayers()) if (recent.has(p.id)) tidy(p);
+    for (const [id, t] of recent) if (system.currentTick - t > 1200 && ![...open.values()].some((s) => s.viewers.some((v) => v.id === id))) { recent.delete(id); debts.delete(id); }
+  }, 10);
+  world.afterEvents.playerBreakBlock.subscribe(({ brokenBlockPermutation, block }) => { if (brokenBlockPermutation.type.id !== BENCH) return; const dim = block.dimension, at = block.center(); sweepDrops(dim, at); system.runTimeout(() => sweepDrops(dim, at), 2); });
 }

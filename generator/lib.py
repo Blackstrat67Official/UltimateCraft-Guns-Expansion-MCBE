@@ -17,11 +17,11 @@ FACCE={'north':((0,0,-1),(-1,0,0),(0,-1,0)),'south':((0,0,1),(1,0,0),(0,-1,0)),
        'east':((1,0,0),(0,0,-1),(0,-1,0)),'west':((-1,0,0),(0,0,1),(0,-1,0)),
        'up':((0,1,0),(1,0,0),(0,0,1)),'down':((0,-1,0),(1,0,0),(0,0,-1))}
 class Cubo:
-    __slots__='c s R bone mat facce bordo uv lum dec lungo'.split()
-    def __init__(s): s.dec=None; s.lum=0; s.lungo=None
+    __slots__='c s R bone mat facce bordo uv lum dec lungo gr'.split()   # gr: pezzo dell'arma a cui appartiene (parti_arma.py)
+    def __init__(s): s.gr=None; s.dec=None; s.lum=0; s.lungo=None
 class Modello:
     def __init__(m,nome):
-        m.nome=nome; m.cubi=[]; m.T=np.eye(4); m.bone='corpo'; m.pivot={}; m.genitore={}; m.info={}
+        m.nome=nome; m.cubi=[]; m.T=np.eye(4); m.bone='corpo'; m.pivot={}; m.genitore={}; m.info={}; m.gr=None
     @contextmanager
     def tr(m,rot=(0,0,0),piv=(0,0,0),sposta=(0,0,0)):
         old=m.T; R=euler(*rot); p=np.array(piv,float)
@@ -39,7 +39,7 @@ class Modello:
         """scatola: centro, dimensioni, materiale"""
         q=Cubo(); R=m.T[:3,:3]@euler(*rot)
         q.c=m.T[:3,:3]@np.array(c,float)+m.T[:3,3]; q.s=np.maximum(np.array(s,float),0.02); q.R=R
-        q.bone=m.bone; q.mat=mat; q.facce=facce or list(FACCE); q.bordo=bordo; q.uv={}; q.lum=0
+        q.bone=m.bone; q.mat=mat; q.facce=facce or list(FACCE); q.bordo=bordo; q.uv={}; q.lum=0; q.gr=m.gr
         m.cubi.append(q); return q
     def bb(m,a,z,mat,**k):
         a=np.array(a,float); z=np.array(z,float)
@@ -97,7 +97,7 @@ def smussa(m,cmax=.17,minimo=.42):
         if not q.bordo or len(q.facce)<6 or q.mat in PIATTI or mn<minimo or q.bone in('ottica','fiamma','punto'): out.append(q); continue
         c=min(cmax,.17*mn); nome={0:('west','east'),1:('down','up'),2:('north','south')}
         def nuovo(sz,facce,R=None,c0=None,bordo=True):
-            n=Cubo(); n.s=np.maximum(np.array(sz,float),.02); n.R=q.R if R is None else R; n.c=q.c.copy() if c0 is None else c0; n.bone=q.bone; n.mat=q.mat; n.facce=list(facce); n.bordo=bordo; n.uv={}; n.lum=0; out.append(n)
+            n=Cubo(); n.s=np.maximum(np.array(sz,float),.02); n.R=q.R if R is None else R; n.c=q.c.copy() if c0 is None else c0; n.bone=q.bone; n.mat=q.mat; n.facce=list(facce); n.bordo=bordo; n.uv={}; n.lum=0; n.gr=q.gr; out.append(n)
         sa=s.copy(); sa[a]-=2*c; nuovo(sa,nome[b]+nome[k])
         sb=s.copy(); sb[b]-=2*c; sb[k]-=.008; nuovo(sb,nome[a]+nome[k])
         ax=np.eye(3)[k]

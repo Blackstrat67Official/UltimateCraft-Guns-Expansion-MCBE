@@ -78,7 +78,7 @@ class Finestra:
             else: s.va(n,q,X,Y,W,H,j,l)
         if t=='stack_panel' and px>X+W+.01: avvisi.append(('fila oltre il bordo',nome,px-X,W))
     def disegna(s):
-        M=20; im=Image.new('RGBA',((318+2*M)*K,(188+2*M)*K),(96,120,92,255)); s.va('radice',UI['ucge_benches'],M,M,318,188,0,0)
+        M=20; im=Image.new('RGBA',((318+2*M)*K,(188+2*M)*K),(96,120,92,255)); s.va('radice',UI['ucge_pagine'],M,M,318,188,0,0)
         for e in sorted(s.L,key=lambda e:e[:2]):
             if e[2]=='i':
                 _,_,_,x,y,w,h,p=e; t=nove(tex(p),w,h,p); im.alpha_composite(t,(round(x*K),round(y*K)))
